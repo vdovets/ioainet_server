@@ -17,9 +17,10 @@ services:
       - portainer_data:/data
       # Docker API для управления стеками; на этапе 3.2 (socket-proxy) заменить на прокси.
       - /var/run/docker.sock:/var/run/docker.sock
-    # Проверка живости (HTTPS самоподписанный, поэтому -k).
+    # Проверка живости: в образе Portainer CE 2.45.6 нет shell/wget/curl (только бинарник),
+    # поэтому проверяем сам бинарник; HTTP-статус :9443 проверяется снаружи (setup-pm/health-smoke).
     healthcheck:
-      test: ["CMD-SHELL", "wget --no-check-certificate -q -O /dev/null https://127.0.0.1:9443/api/system/status || exit 1"]
+      test: ["CMD", "/portainer", "--version"]
       interval: 30s
       timeout: 5s
       retries: 5

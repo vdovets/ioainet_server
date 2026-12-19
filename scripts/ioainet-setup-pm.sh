@@ -46,7 +46,8 @@ api_call() {
   [ -n "$auth" ] && cmd="$cmd -H 'Authorization: $auth'"
   out=""
   if [ -n "$payload" ]; then
-    out=$(printf '%s' "$payload" | ssh_run "$cmd --data-binary @-")
+    printf '%s' "$payload" > "$TMPD/payload.json"
+    out=$(ssh_run "$cmd --data-binary @-" < "$TMPD/payload.json")
   else
     out=$(ssh_run "$cmd")
   fi
@@ -55,12 +56,13 @@ api_call() {
 }
 
 json_get() { # json_get '<json>' '<node js expression on d>'
-  JSON_IN="$1" node -e '
+  local input="$1"
+  node -e '
 let s=""; process.stdin.on("data", c => s += c).on("end", () => {
   const d = JSON.parse(s);
   const v = eval(process.argv[1]);
   console.log(typeof v === "object" ? JSON.stringify(v) : v);
-});' "$2" <<<"$JSON_IN"
+});' "$2" <<<"$input"
 }
 
 echo "[0/5] Ожидание Portainer :9443 и NPM :81 (loopback)"
@@ -132,38 +134,48 @@ NEW_NPW_FILE="$SEC/.npm_admin_password.new"
 [ -s "$N_PW_FILE" ] || { genpw > "$N_PW_FILE"; chmod 600 "$N_PW_FILE"; }
 N_PW="$(cat "$N_PW_FILE")"
 N_TOKEN=""
-# Пробуем: 1) уже настроенную почту, 2) дефолтную учётку.
-for pair in "$LE_EMAIL:$N_PW" "admin@example.com:changeme" "admin@example.com:$N_PW"; do
-  id="${pair%%:*}"; sec="${pair#*:}"
-  payload="$(ID="$id" SECRET="$sec" node -e 'console.log(JSON.stringify({identity:process.env.ID,secret:process.env.SECRET}))')"
+login_npm() { # login_npm <email> <password>
+  local payload
+  payload="$(ID="$1" SECRET="$2" node -e 'console.log(JSON.stringify({identity:process.env.ID,secret:process.env.SECRET}))')"
   api_call "$N_BASE" POST /tokens "" "$payload"
-  if [ "$API_CODE" = 200 ] && [[ "$API_BODY" == *'"token"'* ]]; then
+}
+# 1) Уже настроенная учётка info@ioainet.io.
+login_npm "$LE_EMAIL" "$N_PW"
+if [ "$API_CODE" = 200 ] && [[ "$API_BODY" == *'"token"'* ]]; then
+  N_TOKEN="$(json_get "$API_BODY" 'd.token')"
+  echo "NPM: вход настроенной учёткой $LE_EMAIL"
+else
+  # 2) Новый NPM (>=2.17): мастер первого запуска — POST /api/users в setup-режиме.
+  setup_payload="$(EMAIL="$LE_EMAIL" NEW="$N_PW" node -e 'console.log(JSON.stringify({name:"ioainet admin",nickname:"ioainet",email:process.env.EMAIL,auth:{type:"password",secret:process.env.NEW}}))')"
+  api_call "$N_BASE" POST /users "" "$setup_payload"
+  if [ "$API_CODE" = 201 ] || [ "$API_CODE" = 200 ]; then
+    echo "NPM: первичный администратор создан (setup-режим)"
+    login_npm "$LE_EMAIL" "$N_PW"
+    [ "$API_CODE" = 200 ] || { echo "NPM login new email: $API_CODE $API_BODY" >&2; exit 1; }
     N_TOKEN="$(json_get "$API_BODY" 'd.token')"
-    if [ "$sec" = "changeme" ]; then
+  else
+    # 3) Старый NPM с дефолтной учёткой admin@example.com / changeme.
+    login_npm "admin@example.com" "changeme"
+    if [ "$API_CODE" = 200 ] && [[ "$API_BODY" == *'"token"'* ]]; then
       echo "NPM: вход дефолтной учёткой — меняем пароль/почту"
-      # Смена пароля (текущий пароль changeme → новый из secrets).
+      N_TOKEN="$(json_get "$API_BODY" 'd.token')"
       auth_payload="$(NEW="$N_PW" node -e 'console.log(JSON.stringify({type:"password",current:"changeme",secret:process.env.NEW}))')"
       api_call "$N_BASE" PUT /users/me/auth "Bearer $N_TOKEN" "$auth_payload"
       [ "$API_CODE" = 200 ] || { echo "NPM auth change: $API_CODE $API_BODY" >&2; exit 1; }
-      # Логин с новым паролем и смена e-mail/имени.
-      p2="$(ID="$id" SECRET="$N_PW" node -e 'console.log(JSON.stringify({identity:process.env.ID,secret:process.env.SECRET}))')"
-      api_call "$N_BASE" POST /tokens "" "$p2"
+      login_npm "admin@example.com" "$N_PW"
       [ "$API_CODE" = 200 ] || { echo "NPM login new pw: $API_CODE $API_BODY" >&2; exit 1; }
       N_TOKEN="$(json_get "$API_BODY" 'd.token')"
       upd="$(EMAIL="$LE_EMAIL" node -e 'console.log(JSON.stringify({email:process.env.EMAIL,name:"ioainet admin"}))')"
       api_call "$N_BASE" PUT /users/me "Bearer $N_TOKEN" "$upd"
       [ "$API_CODE" = 200 ] || { echo "NPM user update: $API_CODE $API_BODY" >&2; exit 1; }
-      # Финальный логин уже по новой почте.
-      p3="$(ID="$LE_EMAIL" SECRET="$N_PW" node -e 'console.log(JSON.stringify({identity:process.env.ID,secret:process.env.SECRET}))')"
-      api_call "$N_BASE" POST /tokens "" "$p3"
+      login_npm "$LE_EMAIL" "$N_PW"
       [ "$API_CODE" = 200 ] || { echo "NPM login new email: $API_CODE $API_BODY" >&2; exit 1; }
       N_TOKEN="$(json_get "$API_BODY" 'd.token')"
-      echo "NPM: учётка info@ioainet.io настроена (пароль в secrets/npm_admin_password)"
+    else
+      echo "NPM: не удалось войти и создать первого администратора: $API_CODE $API_BODY" >&2; exit 1
     fi
-    break
   fi
-done
-[ -n "$N_TOKEN" ] || { echo "NPM: не удалось войти (ни новая, ни дефолтная учётка)" >&2; exit 1; }
+fi
 
 echo "[3/5] NPM: Access List «Tunnel only»"
 api_call "$N_BASE" GET /nginx/access-lists "Bearer $N_TOKEN" ""

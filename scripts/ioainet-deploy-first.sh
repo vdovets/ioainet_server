@@ -35,7 +35,7 @@ echo "[2/5] Бэкап существующих /opt/stacks (если есть)"
 ssh_run "$SUDO sh -c 'ts=\$(date -u +%Y%m%dT%H%M%SZ); mkdir -p /opt/backups; for s in portainer nginx portal; do [ -d /opt/stacks/\$s ] && tar -C /opt/stacks -czf /opt/backups/\$s-\$ts.tar.gz \$s && echo \"backup: /opt/backups/\$s-\$ts.tar.gz\"; done; true'"
 
 echo "[3/5] Копирование рабочих копий infra/{portainer,nginx,portal} в /opt/stacks"
-tar -C infra -czf - "${STACKS[@]}" | ssh_run "$SUDO sh -c 'mkdir -p /opt/stacks && tar -C /opt/stacks -xzf -'"
+tar -C infra -czf - "${STACKS[@]}" | ssh_run "$SUDO sh -c 'mkdir -p /opt/stacks && tar -C /opt/stacks -xzf - && chmod -R a+rX /opt/stacks/portal/html && chmod 644 /opt/stacks/*/docker-compose.yml'"
 
 echo "[4/5] Валидация compose на сервере"
 for s in "${STACKS[@]}"; do
