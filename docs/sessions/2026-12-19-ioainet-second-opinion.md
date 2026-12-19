@@ -8,7 +8,7 @@
 - Второе мнение: карта — `docs/second-opinion/map.md`; 9 запросов — `docs/second-opinion/requests/`; ответы — `docs/second-opinion/responses/` (шаблон + заглушки, `verified:false`).
 - Решения/стеки/правила обновлены; коммит локальный (push ждёт ключ GitHub).
 
-Статус: запрос 01 отправлен 19.12 18:03 MSK через MCP `laptop/sensor_ask` (Perplexity Pro), ответ получен и сохранён дословно в `responses/01-roadmap.md` (`verified:false`, conversation `3ac34f4d-67e4-49fb-97b8-8825ddddd9e5`); 02–08 запланированы с разными интервалами (19–22.12.2026, MSK; schedule this_session) — см. `map.md`. Ничего на новом сервере не разворачивалось.
+Статус: получены ответы 01 (18:03), 09 (18:14) и 10 (18:17) MSK через MCP `laptop/sensor_ask` (Perplexity Pro); ответы сохранены дословно в `responses/` (`verified:false`), анализ — `docs/second-opinion/analysis.md`. 02–08 запланированы с разными интервалами (19–22.12.2026, MSK; schedule this_session) — см. `map.md`. Ничего на новом сервере не разворачивалось.
 
 Дальше:
 - по расписанию отправлять блоки 02–08, сохранять ответы дословно в `responses/` (`verified:false`), обновлять map/session; при недоступности MCP — brief в `inbox/` владельцу;

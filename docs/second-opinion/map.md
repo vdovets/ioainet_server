@@ -28,11 +28,14 @@ ID сессий и имён владельца); один запрос — од�
 | 06 | **Пошаговый подробный план действий** | [requests/06-step-by-step-plan.md](requests/06-step-by-step-plan.md) | [responses/06-step-by-step-plan.md](responses/06-step-by-step-plan.md) | запланирован (след. день) | 21.12, 11:20 |
 | 07 | **Доп.: ресурсы/стоимость/бюджеты и переусложнение** | [requests/07-resources-overengineering.md](requests/07-resources-overengineering.md) | [responses/07-resources-overengineering.md](responses/07-resources-overengineering.md) | запланирован (+5ч45м) | 21.12, 17:05 |
 | 08 | **Доп.: безопасность AI/MCP/плагинов (supply chain, prompt injection)** | [requests/08-ai-plugin-security.md](requests/08-ai-plugin-security.md) | [responses/08-ai-plugin-security.md](responses/08-ai-plugin-security.md) | запланирован (через день) | 22.12, 12:35 |
+| 09 | **Стык VS Code (code-server) и DSH + внутренние агенты VS Code** | [requests/09-vscode-dsh-agents.md](requests/09-vscode-dsh-agents.md) | [responses/09-vscode-dsh-agents.md](responses/09-vscode-dsh-agents.md) | **отправлен 19.12 18:14; ответ получен (verified:false)** | 19.12, 18:14 |
+| 10 | **Общая память и общее рабочее пространство + что могли упустить** | [requests/10-memory-workspace-missed.md](requests/10-memory-workspace-missed.md) | [responses/10-memory-workspace-missed.md](responses/10-memory-workspace-missed.md) | **отправлен 19.12 18:17 (после SSLError-ретрая); ответ получен (verified:false)** | 19.12, 18:17 |
 
 Статусы обновляются в request-файле и в этой таблице после каждого шага. Ответы —
 `verified:false` до проверки владельцем/агентом; сырые ответы сохраняются дословно
 в файле ответа (плюс метаданные: дата/время, канал, модель/режим, id беседы, остаток
 квоты).
+**Анализ по блокам (моё мнение: согласен / берём / учитываем / спорно):** [analysis.md](analysis.md) — сейчас разобраны 01, 09, 10; 02–08 дополняются по мере ответов.
 
 ## Что спрашиваем в каждом блоке
 
@@ -111,3 +114,5 @@ ID сессий и имён владельца); один запрос — од�
 | 08 | 22.12 12:35 | `schedule-aa418616-66c4-4368-be42-eb6c60514bef` |
 
 Интервалы разные: 1ч20м, 3ч47м, 10ч55м, 5ч35м, 4ч35м, 15ч05м, 5ч45м, 19ч30м. Если MCP-сенсор недоступен в момент запуска — бриф уходит в `inbox/second-opinion-NN.md` владельцу, ответ не выдумывается.
+
+**09 и 10** отправлены вручную 19.12 в 18:14 и 18:17 MSK (без расписания; 10 — после SSLError-ретрая), ответы получены; 02–08 остаются на расписании.
