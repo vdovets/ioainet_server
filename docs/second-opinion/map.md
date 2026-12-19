@@ -19,7 +19,7 @@ ID сессий и имён владельца); один запрос — од�
 
 | # | Блок | Запрос (файл) | Ответ (файл) | Статус | План (MSK, разные интервалы) |
 |---|---|---|---|---|---|
-| 01 | **Дорожная карта и общая структура** | [requests/01-roadmap.md](requests/01-roadmap.md) | [responses/01-roadmap.md](responses/01-roadmap.md) | отправляется сейчас | 19.12, 18:00 |
+| 01 | **Дорожная карта и общая структура** | [requests/01-roadmap.md](requests/01-roadmap.md) | [responses/01-roadmap.md](responses/01-roadmap.md) | **отправлен 19.12 18:03; ответ получен (verified:false)** | 19.12, 18:03 |
 | 02 | **Связи, стыковка, доступы, взаимосвязи** | [requests/02-connections-access.md](requests/02-connections-access.md) | [responses/02-connections-access.md](responses/02-connections-access.md) | запланирован (+1ч23м) | 19.12, 19:23 |
 | 03 | **Обживание и стратегия безопасности сервера** | [requests/03-habitation-security.md](requests/03-habitation-security.md) | [responses/03-habitation-security.md](responses/03-habitation-security.md) | запланирован (+3ч47м) | 19.12, 23:10 |
 | 04a | **Код стеков/контейнеров — скелет и MCP-слой** | [requests/04a-stacks-core.md](requests/04a-stacks-core.md) | [responses/04a-stacks-core.md](responses/04a-stacks-core.md) | запланирован (след. утро) | 20.12, 10:05 |
@@ -95,3 +95,19 @@ ID сессий и имён владельца); один запрос — од�
 - Ответы — в `responses/`; шаблон — `responses/_template.md`.
 - В `inbox/second-opinion-*.md` (gitignored) — копии брифов для ручной отправки, если
   MCP-сенсор недоступен.
+
+## Расписание (создано 19.12.2026, target=this_session, один запуск)
+
+| Блок | Дата/время MSK | ID расписания |
+|---|---|---|
+| 01 | 19.12 18:03 | отправлен вручную (ответ получен) |
+| 02 | 19.12 19:23 | `schedule-80a9e7bb-744b-44a1-af1e-fc320f94a9d2` |
+| 03 | 19.12 23:10 | `schedule-a5a4a72c-d09a-4ef6-a1d6-ae6dae6f0df1` |
+| 04a | 20.12 10:05 | `schedule-3416c354-e201-48e7-bac5-3ddd6071bdaa` |
+| 04b | 20.12 15:40 | `schedule-ee0fe8e1-4a38-4995-bf0d-9a6018975afd` |
+| 05 | 20.12 20:15 | `schedule-cf7e2c42-d6ea-4e60-b8e5-96552702ad8a` |
+| 06 | 21.12 11:20 | `schedule-47a4bbfd-a052-43b2-998b-c49281937bfb` |
+| 07 | 21.12 17:05 | `schedule-3d78e68b-f3b6-4dee-b780-5d96a1f15dc6` |
+| 08 | 22.12 12:35 | `schedule-aa418616-66c4-4368-be42-eb6c60514bef` |
+
+Интервалы разные: 1ч20м, 3ч47м, 10ч55м, 5ч35м, 4ч35м, 15ч05м, 5ч45м, 19ч30м. Если MCP-сенсор недоступен в момент запуска — бриф уходит в `inbox/second-opinion-NN.md` владельцу, ответ не выдумывается.

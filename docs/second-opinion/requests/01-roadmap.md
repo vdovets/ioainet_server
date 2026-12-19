@@ -1,7 +1,7 @@
 ---
 id: 01
 block: Дорожная карта и общая структура
-status: черновик (готов к отправке)
+status: отправлен 2026-12-19 18:03 MSK; ответ получен (см. responses/01-roadmap.md, verified:false)
 mode: standard
 response: responses/01-roadmap.md
 sanitized: true
