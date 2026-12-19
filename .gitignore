@@ -1,0 +1,20 @@
+# Секреты и приватные ключи — никогда в git
+secrets/
+ops/ssh/id_*
+ops/ssh/known_hosts*
+*.env
+*.key
+*.pem
+*.p12
+
+# Рабочие каталоги и бэкапы
+inbox/
+var/
+tmp/
+*.log
+*.bak-*
+*.bak
+
+# Служебное
+node_modules/
+.DS_Store

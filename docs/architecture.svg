@@ -1,0 +1,312 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1500" viewBox="0 0 1920 1500" font-family="'DejaVu Sans',Arial,sans-serif">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+</defs>
+<rect x="0" y="0" width="1920" height="1500" fill="#f7f6f2"/>
+<text x="40" y="38" font-size="22" font-weight="bold" fill="#1f2937">offlinenet.io — карта инфраструктуры (снимок 19.12.2026)</text>
+<text x="40" y="59" font-size="12" fill="#475569">Хост stratum · Ubuntu 26.04.1 · 6 vCPU / 12 GB / 151 GB · IP 82.23.177.216 · 43 контейнера / 23 compose-группы · источник: живой сервер + vdovets/Stratum</text>
+<rect x="40" y="72" width="580" height="178" rx="12" fill="none" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6 5"/>
+<text x="52" y="90" font-size="11" font-weight="bold" fill="#475569" text-anchor="start">ВНЕШНИЙ МИР</text>
+<rect x="55" y="96" width="250" height="52" rx="8" fill="#eef2f7" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="64" y="112" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">Браузер владельца</text>
+<text x="64" y="126" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">agents / core / status / logs / btc</text>
+<rect x="320" y="96" width="285" height="52" rx="8" fill="#eef2f7" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="329" y="112" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">Telegram</text>
+<text x="329" y="126" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">чаты и темы = сессии DSH</text>
+<text x="329" y="138.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">бот @stratumagent_bot</text>
+<rect x="55" y="156" width="250" height="52" rx="8" fill="#eef2f7" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="64" y="172" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">Внешние отправители</text>
+<text x="64" y="186" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">hooks (HMAC) · MCP (токен)</text>
+<text x="64" y="198.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">API · формы · TradingView</text>
+<rect x="320" y="156" width="285" height="52" rx="8" fill="#eef2f7" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="329" y="172" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">DNS: reg.ru + icedns</text>
+<text x="329" y="186" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">*.offlinenet.io → 82.23.177.216</text>
+<text x="329" y="198.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">MX/SPF/DKIM/DMARC — reg.ru</text>
+<rect x="55" y="216" width="550" height="30" rx="8" fill="#eef2f7" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="64" y="232" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">Браузеры посетителей журнала / публичных страниц (counter)</text>
+<rect x="640" y="72" width="580" height="178" rx="12" fill="none" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6 5"/>
+<text x="652" y="90" font-size="11" font-weight="bold" fill="#475569" text-anchor="start">ВХОД / EDGE</text>
+<rect x="655" y="96" width="550" height="62" rx="8" fill="#fdf1e0" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="664" y="112" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">NPM — nginx-proxy-manager:2.17.1 (контейнер infra)</text>
+<text x="664" y="126" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">80/443 · TLS Let’s Encrypt · HSTS · block-exploits · WebSocket · ACL Stratum_admin (Basic)</text>
+<text x="664" y="138.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">core→portal:80 · agents→dsh:3080 · status→kuma:3001 · logs→dozzle:8080 · searxng→search:8080</text>
+<text x="664" y="151" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">btc→btc-dashboard:8099 · plane→plane-proxy:80 · mcp→stratum-mcp · hooks→ingress:8099</text>
+<rect x="655" y="170" width="260" height="58" rx="8" fill="#fdf1e0" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="664" y="186" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">SSH :2222</text>
+<text x="664" y="200" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">пользователь agent, только ключ</text>
+<text x="664" y="212" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">PermitRootLogin prohibit-password</text>
+<text x="664" y="224" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">UFW: 2222/80/443</text>
+<rect x="935" y="170" width="270" height="58" rx="8" fill="#fdf1e0" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="944" y="186" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">x-ui :8443 (REALITY)</text>
+<text x="944" y="200" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">резервный VPN, панель 127.0.0.1:2053</text>
+<text x="944" y="212" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">Docker-publish обходит ufw — помнить</text>
+<rect x="1240" y="72" width="640" height="178" rx="12" fill="none" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6 5"/>
+<text x="1252" y="90" font-size="11" font-weight="bold" fill="#475569" text-anchor="start">УПРАВЛЕНИЕ И КОНТРОЛЬ</text>
+<rect x="1255" y="96" width="300" height="56" rx="8" fill="#e9f1fb" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="1264" y="112" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">GitHub: vdovets/Stratum</text>
+<text x="1264" y="126" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">infra/ · scripts/ · docs/ · PR/CI</text>
+<text x="1264" y="138.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">релизы: тег &lt;проект&gt;-v&lt;версия&gt;</text>
+<rect x="1575" y="96" width="290" height="56" rx="8" fill="#e9f1fb" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="1584" y="112" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">Portainer CE :9443 (контейнер)</text>
+<text x="1584" y="126" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">API-токен /run/secrets/portainer-token</text>
+<text x="1584" y="138.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">live compose: /data/compose/&lt;id&gt;/…</text>
+<rect x="1255" y="162" width="610" height="42" rx="8" fill="#e9f1fb" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="1264" y="178" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">Публичные маршруты Portainer (infra.) и code-server (code.) выключены 18.12 — доступ через SSH-туннель/VPN</text>
+<rect x="1255" y="214" width="610" height="30" rx="8" fill="#e9f1fb" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="1264" y="230" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">NPM-панель: nginx.offlinenet.io (логин + 2FA) · Kuma: status.offlinenet.io · Beszel: beszel.offlinenet.io</text>
+<rect x="40" y="270" width="1190" height="975" rx="14" fill="#f7f5ef" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="55" y="290" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">ХОСТ stratum · Ubuntu 26.04.1 LTS · 6 vCPU / 12 GB / 151 GB · Docker 29 · live-restore · default-address-pools 172.20.0.0/16 (size 24)</text>
+<text x="55" y="306" font-size="9.5" font-weight="normal" fill="#475569" text-anchor="start">UFW active (2222/80/443; 172.20.0.1:8099/8410/8411/11434 из 172.20.0.0/16) · fail2ban · auditd (6 правил) · unattended-upgrades · swap 2×4G · BBR / swappiness 10</text>
+<rect x="55" y="318" width="1160" height="470" rx="10" fill="#eaf3ea" stroke="#86a789" stroke-width="1.3"/>
+<text x="68" y="336" font-size="11" font-weight="bold" fill="#22543d" text-anchor="start">proxy_net — 172.20.0.0/24 (Docker external) · имя контейнера = DNS-имя · все публичные сервисы</text>
+<rect x="70" y="346" width="214" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="79" y="362" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">dsh — DSH web</text>
+<text x="79" y="376" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">stratum/dsh:0.2.2-rc.5-pwm3</text>
+<text x="79" y="388.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">agents.offlinenet.io :3080</text>
+<text x="79" y="401" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">/workspace + /root/.dsh + /run/secrets:ro</text>
+<rect x="298" y="346" width="214" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="307" y="362" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">tgbridge — Telegram-мост</text>
+<text x="307" y="376" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">stratum/dsh:…pwm · тонкий клиент</text>
+<text x="307" y="388.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">HTTP /api + WS /api/remote.mux</text>
+<text x="307" y="401" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">:8098 /health /tags /inventory</text>
+<rect x="526" y="346" width="214" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="535" y="362" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">tgbridge-test</text>
+<text x="535" y="376" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">stratum/dsh:…pwm</text>
+<text x="535" y="388.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">полигон второго бота</text>
+<text x="535" y="401" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">в публичный статус не входит</text>
+<rect x="754" y="346" width="214" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="763" y="362" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">portal — nginx:1.27</text>
+<text x="763" y="376" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">core.offlinenet.io (ACL)</text>
+<text x="763" y="388.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">69 страниц + live JSON</text>
+<text x="763" y="401" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">статика из /opt/stacks/portal/html</text>
+<rect x="982" y="346" width="214" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="991" y="362" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">kuma — uptime-kuma:2.5.12</text>
+<text x="991" y="376" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">status.offlinenet.io</text>
+<text x="991" y="388.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">мониторы + push бэкапов</text>
+<text x="991" y="401" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">алерты → Telegram</text>
+<rect x="70" y="430" width="214" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="79" y="446" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">dozzle v8.14.12</text>
+<text x="79" y="460" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">logs.offlinenet.io (ACL)</text>
+<text x="79" y="472.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">логи контейнеров</text>
+<text x="79" y="485" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">docker.sock:ro</text>
+<rect x="298" y="430" width="214" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="307" y="446" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">beszel 0.21.2 + agent</text>
+<text x="307" y="460" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">beszel.offlinenet.io</text>
+<text x="307" y="472.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">агент: host-сеть + docker.sock</text>
+<text x="307" y="485" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">CPU/RAM/диск/сеть</text>
+<rect x="526" y="430" width="214" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="535" y="446" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">search — searxng (digest)</text>
+<text x="535" y="460" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">searxng.offlinenet.io (ACL)</text>
+<text x="535" y="472.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">метапоиск, JSON API</text>
+<text x="535" y="485" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">том search_cache</text>
+<rect x="754" y="430" width="214" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="763" y="446" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">search-mcp node:22</text>
+<text x="763" y="460" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">MCP-поиск + история</text>
+<text x="763" y="472.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">:8080/mcp</text>
+<text x="763" y="485" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">app: infra/search-mcp</text>
+<rect x="982" y="430" width="214" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="991" y="446" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">stratum-mcp node:24</text>
+<text x="991" y="460" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">MCP-мост к данным проекта</text>
+<text x="991" y="472.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">mcp.offlinenet.io / api.stratum.is</text>
+<text x="991" y="485" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">токены: secrets/tokens.json</text>
+<rect x="70" y="514" width="214" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="79" y="530" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">stt — whisper small</text>
+<text x="79" y="544" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">openai-whisper-asr (digest)</text>
+<text x="79" y="556.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">голос → текст, :9000/asr</text>
+<text x="79" y="569" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">кеш /opt/stacks/stt/cache</text>
+<rect x="298" y="514" width="214" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="307" y="530" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">ingress node:22</text>
+<text x="307" y="544" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">hooks.offlinenet.io/v1/events</text>
+<text x="307" y="556.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">HMAC по сырому телу, X-Source,</text>
+<text x="307" y="569" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">Idempotency-Key, 256КБ, карантин</text>
+<rect x="526" y="514" width="214" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="535" y="530" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">plane-hook node:22</text>
+<text x="535" y="544" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">события Plane → агент</text>
+<text x="535" y="556.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">сеть plane_default + proxy_net</text>
+<text x="535" y="569" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">секреты plane-hook/secrets</text>
+<rect x="754" y="514" width="214" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="763" y="530" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">counter python:3.13-slim</text>
+<text x="763" y="544" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">counter.offlinenet.io (публичный)</text>
+<text x="763" y="556.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">GeoIP + salt</text>
+<text x="763" y="569" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">счётчик посещений журнала</text>
+<rect x="982" y="514" width="214" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="991" y="530" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">btc-dashboard :8099</text>
+<text x="991" y="544" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">stratum/btc-dashboard:0.2.1</text>
+<text x="991" y="556.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">btc.offlinenet.io (ACL)</text>
+<text x="991" y="569" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">читает btc_btc_internal</text>
+<rect x="70" y="598" width="214" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="79" y="614" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">code — code-server 4.146</text>
+<text x="79" y="628" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">code.offlinenet.io ВЫКЛ (18.12)</text>
+<text x="79" y="640.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">доступ через туннель</text>
+<text x="79" y="653" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">/opt/stacks/code/{projects,data}</text>
+<rect x="298" y="598" width="214" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="307" y="614" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">school nginx:1.27</text>
+<text x="307" y="628" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">ai-school.offlinenet.io (ACL)</text>
+<text x="307" y="640.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">статический сайт</text>
+<text x="307" y="653" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">/opt/stacks/school</text>
+<rect x="526" y="598" width="214" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="535" y="614" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">spiral-site nginx:1.27</text>
+<text x="535" y="628" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">spiral.stratum.is</text>
+<text x="535" y="640.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">витрина Spiral Stratum</text>
+<text x="535" y="653" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">/opt/stacks/spiral-site</text>
+<rect x="754" y="598" width="214" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="763" y="614" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">stub nginx:1.27</text>
+<text x="763" y="628" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">stratum.is + www</text>
+<text x="763" y="640.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">stratumuniverse.com / stratumworld.com</text>
+<text x="763" y="653" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">one./ai.stratum.is — заглушки</text>
+<rect x="982" y="598" width="214" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="991" y="614" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">ollama (ollama:latest)</text>
+<text x="991" y="628" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">172.20.0.1:11434 — не интернет</text>
+<text x="991" y="640.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">локальная LLM</text>
+<text x="991" y="653" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">том ollama_ollama-models</text>
+<rect x="70" y="682" width="214" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="79" y="698" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">autoheal 1.2.0</text>
+<text x="79" y="712" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">рестарт unhealthy-контейнеров</text>
+<text x="79" y="724.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">метка autoheal=true</text>
+<text x="79" y="737" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">docker.sock</text>
+<rect x="298" y="682" width="214" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="307" y="698" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">dsh-laptop-proxy (node:22)</text>
+<text x="307" y="712" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">172.20.0.1:8410/8411</text>
+<text x="307" y="724.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">мост к ноутбуку</text>
+<text x="307" y="737" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">SOCKS/XRDP-туннели</text>
+<rect x="526" y="682" width="214" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="535" y="698" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">memory-index (stratum/dsh)</text>
+<text x="535" y="712" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">ночной индекс памяти</text>
+<text x="535" y="724.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">тот же /workspace</text>
+<text x="535" y="737" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">по таймеру</text>
+<rect x="754" y="682" width="214" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="763" y="698" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">spiral-gateway (stratum/dsh)</text>
+<text x="763" y="712" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">шлюз Spiral → Plane</text>
+<text x="763" y="724.5" font-size="9.5" font-weight="normal" fill="#1f2937" text-anchor="start">config.json + plane.env</text>
+<rect x="982" y="682" width="214" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="991" y="698" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">NPM/Portainer — вне сетки</text>
+<text x="991" y="712" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">npm: jc21/nginx-proxy-manager:2.17.1</text>
+<text x="991" y="723.8" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">portainer: portainer-ce:2.45.5</text>
+<text x="991" y="735.6" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">оба в proxy_net</text>
+<rect x="55" y="800" width="580" height="290" rx="10" fill="#f1ecf7" stroke="#9b87b8" stroke-width="1.2"/>
+<text x="68" y="820" font-size="11" font-weight="bold" fill="#4c1d95" text-anchor="start">plane_default — Plane CE (13 контейнеров, тома plane_*)</text>
+<rect x="70" y="832" width="270" height="55" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="79" y="848" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">plane-proxy-1 :80</text>
+<text x="79" y="862" font-size="9.3" font-weight="normal" fill="#1f2937" text-anchor="start">вход plane.offlinenet.io</text>
+<text x="79" y="874.3" font-size="9.3" font-weight="normal" fill="#1f2937" text-anchor="start">также в proxy_net</text>
+<rect x="350" y="832" width="270" height="55" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="359" y="848" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">plane-web / admin / space / live</text>
+<text x="359" y="862" font-size="9.3" font-weight="normal" fill="#1f2937" text-anchor="start">frontend: stable</text>
+<rect x="70" y="895" width="270" height="55" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="79" y="911" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">plane-api / worker / beat / migrator</text>
+<text x="79" y="925" font-size="9.3" font-weight="normal" fill="#1f2937" text-anchor="start">makeplane/plane-backend:stable</text>
+<rect x="350" y="895" width="270" height="55" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="359" y="911" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">plane-plane-db (postgres:15.7)</text>
+<text x="359" y="925" font-size="9.3" font-weight="normal" fill="#1f2937" text-anchor="start">+ redis (valkey 7.2) + mq (rabbitmq 3.13)</text>
+<rect x="70" y="958" width="550" height="55" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="79" y="974" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">plane-plane-minio-1 (pgsty/silo)</text>
+<text x="79" y="988" font-size="9.3" font-weight="normal" fill="#1f2937" text-anchor="start">объекты: plane_uploads, анонимный том; логи plane_logs_*; proxy_config/data</text>
+<rect x="70" y="1021" width="550" height="55" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="79" y="1037" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">plane-hook (отдельный compose)</text>
+<text x="79" y="1051" font-size="9.3" font-weight="normal" fill="#1f2937" text-anchor="start">события Plane; сеть plane_default + proxy_net; секреты plane-hook/secrets</text>
+<rect x="650" y="800" width="250" height="290" rx="10" fill="#f1ecf7" stroke="#9b87b8" stroke-width="1.2"/>
+<text x="663" y="820" font-size="11" font-weight="bold" fill="#4c1d95" text-anchor="start">btc_btc_internal</text>
+<rect x="665" y="832" width="220" height="55" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="674" y="848" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">btc-db</text>
+<text x="674" y="862" font-size="9.3" font-weight="normal" fill="#1f2937" text-anchor="start">timescale/timescaledb:2.31.2-pg17</text>
+<text x="674" y="874.3" font-size="9.3" font-weight="normal" fill="#1f2937" text-anchor="start">/opt/stacks/btc/pgdata</text>
+<rect x="665" y="895" width="220" height="55" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="674" y="911" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">btc-collector</text>
+<text x="674" y="925" font-size="9.3" font-weight="normal" fill="#1f2937" text-anchor="start">stratum/btc-collector:0.1.2</text>
+<text x="674" y="937.3" font-size="9.3" font-weight="normal" fill="#1f2937" text-anchor="start">дамп 03:10 в btc/backup</text>
+<rect x="665" y="958" width="220" height="118" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="674" y="974" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">БД наружу не смотрит</text>
+<text x="674" y="988" font-size="9.3" font-weight="normal" fill="#1f2937" text-anchor="start">btc-dashboard и btc-collector</text>
+<text x="674" y="1000.3" font-size="9.3" font-weight="normal" fill="#1f2937" text-anchor="start">дополнительно в proxy_net</text>
+<text x="674" y="1012.6" font-size="9.3" font-weight="normal" fill="#1f2937" text-anchor="start">секрет db_password — файлом</text>
+<text x="674" y="1024.9" font-size="9.3" font-weight="normal" fill="#1f2937" text-anchor="start">TimescaleDB, healthcheck</text>
+<rect x="915" y="800" width="225" height="155" rx="10" fill="#f1ecf7" stroke="#9b87b8" stroke-width="1.2"/>
+<text x="928" y="820" font-size="11" font-weight="bold" fill="#4c1d95" text-anchor="start">x-ui_xui_net</text>
+<rect x="930" y="832" width="195" height="55" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="939" y="848" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">x-ui (ghcr.io/mhsanaei/3x-ui)</text>
+<text x="939" y="862" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">v3.12.0 · :8443 REALITY</text>
+<text x="939" y="874" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">панель 127.0.0.1:2053</text>
+<rect x="930" y="895" width="195" height="48" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="939" y="911" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">резервный VPN</text>
+<text x="939" y="925" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">данные: /opt/stacks/x-ui/db</text>
+<rect x="915" y="965" width="225" height="125" rx="10" fill="#eaf3ea" stroke="#86a789" stroke-width="1.2"/>
+<text x="928" y="985" font-size="11" font-weight="bold" fill="#22543d" text-anchor="start">ollama_default</text>
+<rect x="930" y="997" width="195" height="80" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="939" y="1013" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">ollama</text>
+<text x="939" y="1027" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">ollama:latest</text>
+<text x="939" y="1039" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">порт 172.20.0.1:11434</text>
+<text x="939" y="1051" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">том ollama_ollama-models</text>
+<text x="939" y="1063" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">не публикуется в интернет</text>
+<rect x="1240" y="270" width="640" height="225" rx="10" fill="#fdeeea" stroke="#d6a99b" stroke-width="1.2"/>
+<text x="1254" y="292" font-size="11.5" font-weight="bold" fill="#7c2d12" text-anchor="start">БЭКАПЫ И ВОССТАНОВЛЕНИЕ (хост, systemd)</text>
+<text x="1254" y="310" font-size="9.6" font-weight="normal" fill="#1f2937" text-anchor="start">stratum-backup.timer 03:30 → restic /opt/backups/restic (7д / 4нед / 6мес)</text>
+<text x="1254" y="322.6" font-size="9.6" font-weight="normal" fill="#1f2937" text-anchor="start">stratum-offsite.py → Яндекс Диск: части 250МБ + манифест/sha256, 7 комплектов</text>
+<text x="1254" y="335.2" font-size="9.6" font-weight="normal" fill="#1f2937" text-anchor="start">backup-freshness (ежечасно, порог 36ч) + backup-drift 05:22 → push в Kuma</text>
+<text x="1254" y="347.8" font-size="9.6" font-weight="normal" fill="#1f2937" text-anchor="start">plane-db-dump 03:00 · plane-minio-mirror 03:05 · btc-db-dump 03:10</text>
+<text x="1254" y="360.4" font-size="9.6" font-weight="normal" fill="#1f2937" text-anchor="start">restore-drill 15-е 04:30: файлы + sha256 + PRAGMA integrity + Plane/BTC + MinIO</text>
+<text x="1254" y="373" font-size="9.6" font-weight="normal" fill="#1f2937" text-anchor="start">исключено: stt/cache, stt/data, geoip*.csv (~850МБ), *.log</text>
+<text x="1254" y="385.6" font-size="9.6" font-weight="normal" fill="#1f2937" text-anchor="start">секрет: /root/.restic-pass (600) + менеджер паролей; офсайт — Яндекс Диск</text>
+<rect x="1240" y="505" width="640" height="225" rx="10" fill="#eef7f6" stroke="#8bb8b1" stroke-width="1.2"/>
+<text x="1254" y="527" font-size="11.5" font-weight="bold" fill="#134e4a" text-anchor="start">НАБЛЮДЕНИЕ И ОБСЛУЖИВАНИЕ</text>
+<text x="1254" y="545" font-size="9.6" font-weight="normal" fill="#1f2937" text-anchor="start">stratum_dispatcher_collect.py (таймер 60с) → /var/lib/stratum/dispatcher/*.json</text>
+<text x="1254" y="557.6" font-size="9.6" font-weight="normal" fill="#1f2937" text-anchor="start">копии → portal/html/{admin,dispatcher}/status.json → /admin.html, /dispatcher.html</text>
+<text x="1254" y="570.2" font-size="9.6" font-weight="normal" fill="#1f2937" text-anchor="start">Kuma: сервисы + push бэкапов + срок сертификатов −21д → алерты Telegram</text>
+<text x="1254" y="582.8" font-size="9.6" font-weight="normal" fill="#1f2937" text-anchor="start">Beszel (host, docker.sock) · Dozzle (docker.sock:ro) · портал live-страницы</text>
+<text x="1254" y="595.4" font-size="9.6" font-weight="normal" fill="#1f2937" text-anchor="start">trivy-scan вс 05:00 · host-patches 1-е вс 04:30 · audit.timer / auditd / access-audit</text>
+<text x="1254" y="608" font-size="9.6" font-weight="normal" fill="#1f2937" text-anchor="start">52 systemd-таймера · unattended-upgrades · fail2ban · ufw · SSH только ключ</text>
+<text x="1254" y="620.6" font-size="9.6" font-weight="normal" fill="#1f2937" text-anchor="start">диспетчер: PSI / RAM+swap / контейнеры / алерты; правила ufw — только рекомендации</text>
+<rect x="1240" y="740" width="640" height="225" rx="10" fill="#f8fafc" stroke="#b6c2cf" stroke-width="1.2"/>
+<text x="1254" y="762" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">ДАННЫЕ, СЕКРЕТЫ, ДОСТУП</text>
+<text x="1254" y="780" font-size="9.6" font-weight="normal" fill="#1f2937" text-anchor="start">/srv/stratum/volume → /workspace (репо Stratum, inbox, симлинки ключей)</text>
+<text x="1254" y="792.6" font-size="9.6" font-weight="normal" fill="#1f2937" text-anchor="start">/opt/stacks/&lt;стек&gt;/… — конфиги и данные; /opt/stacks/dsh/{home,secrets}</text>
+<text x="1254" y="805.2" font-size="9.6" font-weight="normal" fill="#1f2937" text-anchor="start">секреты — файлы 600 + Portainer Env; в git не попадают; check-secrets перед PR</text>
+<text x="1254" y="817.8" font-size="9.6" font-weight="normal" fill="#1f2937" text-anchor="start">ключи: SSH stratum/agent, GitHub deploy; 2FA: NPM, reg.ru, Hostkey</text>
+<text x="1254" y="830.4" font-size="9.6" font-weight="normal" fill="#1f2937" text-anchor="start">Portainer API-токен в /run/secrets; NPM API — через контейнер npm</text>
+<text x="1254" y="843" font-size="9.6" font-weight="normal" fill="#1f2937" text-anchor="start">кастомные образы stratum/* собираются локально (Dockerfile в репо)</text>
+<rect x="1240" y="975" width="640" height="270" rx="10" fill="#e9f1fb" stroke="#9db8d6" stroke-width="1.2"/>
+<text x="1254" y="997" font-size="11.5" font-weight="bold" fill="#1e3a8a" text-anchor="start">ПОРТАЛ core.offlinenet.io — 69 страниц (docs/portal/registry.json)</text>
+<text x="1254" y="1015" font-size="9.6" font-weight="normal" fill="#1f2937" text-anchor="start">NPM: core.offlinenet.io → portal:80, ACL Stratum_admin (Basic)</text>
+<text x="1254" y="1027.6" font-size="9.6" font-weight="normal" fill="#1f2937" text-anchor="start">Инфраструктура: /admin /dispatcher /resources /monitoring /backup /dns /mail /recovery /engine</text>
+<text x="1254" y="1040.2" font-size="9.6" font-weight="normal" fill="#1f2937" text-anchor="start">Контроль: /rules /scripts /inventory /inventory-engine /control /plugins /security /sessions</text>
+<text x="1254" y="1052.8" font-size="9.6" font-weight="normal" fill="#1f2937" text-anchor="start">  /releases /code-review /registry /recon /incidents /backlog /commands /github /coordination</text>
+<text x="1254" y="1065.4" font-size="9.6" font-weight="normal" fill="#1f2937" text-anchor="start">DSH/бот: /dsh /agent /mcp /tools /perplexity /second-opinion /memory /models /catalog</text>
+<text x="1254" y="1078" font-size="9.6" font-weight="normal" fill="#1f2937" text-anchor="start">Сборка: docs/portal/build.py + registry.json → /opt/stacks/portal/html</text>
+<text x="1254" y="1090.6" font-size="9.6" font-weight="normal" fill="#1f2937" text-anchor="start">Прокси в tgbridge:8098: /tags/export, /inventory/state|run|schedule, /scripts/state|toggle</text>
+<text x="1254" y="1103.2" font-size="9.6" font-weight="normal" fill="#1f2937" text-anchor="start">HTML с no-store; JS только на живых страницах (tags/admin/dispatcher)</text>
+<path d="M 305 122 L 655 122" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="480" y="112" font-size="10" fill="#475569" text-anchor="middle" style="paint-order:stroke;stroke:#f7f6f2;stroke-width:4px">HTTPS (браузер → NPM)</text>
+<path d="M 305 182 L 655 150" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="480" y="174" font-size="10" fill="#475569" text-anchor="middle" style="paint-order:stroke;stroke:#f7f6f2;stroke-width:4px">HTTPS: hooks / MCP / API</text>
+<path d="M 605 182 L 655 138" fill="none" stroke="#475569" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+<text x="620" y="148" font-size="9" font-weight="normal" fill="#475569" text-anchor="middle">DNS A</text>
+<path d="M 605 231 L 655 155" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="640" y="250" font-size="9" font-weight="normal" fill="#475569" text-anchor="middle">HTTPS</text>
+<path d="M 462 148 L 462 262 L 410 262 L 410 346" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="545" y="258" font-size="10" fill="#475569" text-anchor="middle" style="paint-order:stroke;stroke:#f7f6f2;stroke-width:4px">Telegram Bot API (исходящий)</text>
+<path d="M 300 380 L 286 380" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="293" y="370" font-size="8.5" font-weight="normal" fill="#1f2937" text-anchor="middle">HTTP/WS</text>
+<path d="M 900 158 L 900 318" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="900" y="264" font-size="10" fill="#475569" text-anchor="middle" style="paint-order:stroke;stroke:#f7f6f2;stroke-width:4px">HTTPS → upstream по имени сервиса:порт в proxy_net</text>
+<path d="M 752 463 L 742 463" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="744" y="455" font-size="8.5" font-weight="normal" fill="#1f2937" text-anchor="middle">JSON</text>
+<path d="M 640 788 L 640 800" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M 860 788 L 790 800" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M 1555 124 L 1575 124" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="1565" y="114" font-size="10" fill="#475569" text-anchor="middle" style="paint-order:stroke;stroke:#f7f6f2;stroke-width:4px">PR/скрипты</text>
+<path d="M 1410 152 L 1410 270" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="1410" y="258" font-size="10" fill="#475569" text-anchor="middle" style="paint-order:stroke;stroke:#f7f6f2;stroke-width:4px">IaC: infra/, scripts/</text>
+<path d="M 1720 152 L 1720 270" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="1720" y="258" font-size="10" fill="#475569" text-anchor="middle" style="paint-order:stroke;stroke:#f7f6f2;stroke-width:4px">API-токен → docker.sock (стеки)</text>
+<rect x="40" y="1260" width="1840" height="210" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="55" y="1282" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">СВЯЗИ (кратко)</text>
+<text x="55" y="1300" font-size="10.2" font-weight="normal" fill="#1f2937" text-anchor="start">1. DNS *.offlinenet.io A 82.23.177.216 → NPM :443 (TLS/ACL) → proxy_net: core→portal:80 · agents→dsh:3080 · status→kuma:3001 · logs→dozzle:8080 · searxng→search:8080 · btc→btc-dashboard:8099</text>
+<text x="55" y="1313.2" font-size="10.2" font-weight="normal" fill="#1f2937" text-anchor="start">   · plane→plane-proxy:80 · mcp→stratum-mcp:8090 · hooks→ingress:8099 · ai-school→school:80 · counter→counter:8080 · nginx→npm:81 (панель).</text>
+<text x="55" y="1326.4" font-size="10.2" font-weight="normal" fill="#1f2937" text-anchor="start">2. Браузер владельца → agents.offlinenet.io → dsh:3080 (токен). Telegram → tgbridge → HTTP /api + WS /api/remote.mux → dsh. Голос: tgbridge → stt:9000/asr.</text>
+<text x="55" y="1339.6" font-size="10.2" font-weight="normal" fill="#1f2937" text-anchor="start">3. Агент → search-mcp:8080/mcp → searxng:8080 (JSON). Внешние события: hooks → ingress:8099 (HMAC, X-Source, Idempotency-Key, 256КБ, rate limit) → inbox/events → карточка в Telegram;</text>
+<text x="55" y="1352.8" font-size="10.2" font-weight="normal" fill="#1f2937" text-anchor="start">   ход агента — только по человеку или белому списку пассивных типов. MCP наружу: mcp.offlinenet.io / api.stratum.is → stratum-mcp:8090 (токены).</text>
+<text x="55" y="1366" font-size="10.2" font-weight="normal" fill="#1f2937" text-anchor="start">4. Plane: plane.offlinenet.io → plane-proxy:80 → plane_default (web/admin/space/live → api/worker/beat/migrator → pg/redis/mq/minio); plane-hook связывает Plane с агентом.</text>
+<text x="55" y="1379.2" font-size="10.2" font-weight="normal" fill="#1f2937" text-anchor="start">5. BTC: btc-dashboard → btc_btc_internal (btc-db TimescaleDB + btc-collector). БД наружу не смотрит. 6. Хост: systemd-таймеры → restic → Яндекс Диск; Kuma push/алерты;</text>
+<text x="55" y="1392.4" font-size="10.2" font-weight="normal" fill="#1f2937" text-anchor="start">   dispatcher collector → JSON портала; Portainer API + live compose; GitHub PR/CI → скрипты. 7. Периметр: снаружи NPM 80/443, SSH 2222 (ключ), x-ui 8443; 2053/3389 — loopback;</text>
+<text x="55" y="1405.6" font-size="10.2" font-weight="normal" fill="#1f2937" text-anchor="start">   11434/8099/8410/8411 — 172.20.0.1 (docker). Docker-publish обходит ufw — учитывать при переносе.</text>
+</svg>
