@@ -8,7 +8,7 @@
 - Токен владельца: `secrets/portainer_api_token` (600), проверен: `admin`, Role 1; endpoint `local` id=3.
 - NPM 2.17.1 развёрнут через Portainer API стеком `nginx` (stack id=1, endpoint 3), healthy; 80/443 наружу, 81 loopback.
 - Владелец сам создал администратора NPM и включил 2FA на своей учётке.
-- Агентская учётка NPM проверена по БД (read-only): `Agent_ioainet_io@stratum.is` (id=2) существует, активна, roles=[], права `manage`: proxy_hosts, redirection_hosts, dead_hosts, streams, access_lists, certificates; запись auth `password` есть. Локально `secrets/npm_agent_email` = `Agent_ioainet_io` (без домена), пароль 24 байта; файлы mtime 01:52 MSK, БД NPM изменена 01:55 MSK. `POST /api/tokens` с полным email → `400 Invalid email or password`: локальный пароль устарел — владельцу нужно повторно ввести новый пароль скриптом (полный email + пароль).
+- Агентская учётка NPM проверена: в БД `Agent_ioainet_io@stratum.is` (id=2), активна, roles=[], права `manage`: proxy_hosts, redirection_hosts, dead_hosts, streams, access_lists, certificates; auth `password` есть; пароль из `secrets/npm_agent_password` ПОДХОДИТ к bcrypt-хешу (проверено без вывода). Вход всё равно 400: NPM в `internal/token.js` делает `identity.toLowerCase()` и ищет `WHERE email = ?`, а в БД email с заглавной `A` (`Agent_...`) → не находит. Владельцу: сменить email агентской учётки в NPM Users на полностью строчный `agent_ioainet_io@stratum.is`, затем скриптом сохранить строчный email (пароль тот же).
 - ACL «Tunnel only», сертификат, хост `core.ioainet.io` и portal после сброса НЕ созданы.
 - SSH оставлен на 2222; порт 54122 — обсудить позже (сейчас не менять).
 
@@ -29,7 +29,7 @@
 - Любой override порядка — только явно от владельца, с фиксацией рисков и отката.
 
 ## Следующие шаги (только после «да» владельца)
-1. Владелец проверяет в NPM Users: точный email/активность/права агентской учётки, пароль; повторно вводит полный email и пароль через скрипт.
+1. Владелец меняет email агентской учётки в NPM Users на `agent_ioainet_io@stratum.is` (полностью строчный) и повторно сохраняет его (пароль тот же) через скрипт.
 2. Агент проверяет вход (после паузы >1 мин), при 2FA — challenge + код в терминале; сохраняет токен.
 3. NPM ACL «Tunnel only» (127.0.0.1/32, 172.16.0.0/12, 212.108.82.12/32), LE для core.ioainet.io, proxy host core → portal:80.
 4. Portal — стеком через Portainer API (не консольно); дождаться healthy.
