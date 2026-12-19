@@ -28,11 +28,12 @@ Stratum; старый контур и его данные остаются не�
 
 | Параметр | Новый сервер (цель) |
 |---|---|
-| Домен | `ioainet.io` (плюс `ioainet.tech` — сайт/юр. страница в финале) |
+| Домен | `ioainet.io` (плюс `ioainet.tech` — сайт/юр. страница в финале); **DSH — `dhs.ioainet.io`**, `agents` — резерв под идею |
 | IP | `212.108.82.12` |
 | Железо | 8 vCPU / 32 GB RAM / 240 GB NVMe |
 | Репозиторий | `vdovets/ioainet_server` |
 | Почта | `@ioainet.io` на хостинге reg.ru; `info@ioainet.io` (вебмастер), `security@ioainet.io`; алерты — `ioainet_alert@stratum.is` |
+| DSH / `agents` | **DSH — `dhs.ioainet.io`** (в зоне `dhs`; проверить `dsh`); **`agents.ioainet.io` — резерв под идею владельца, НЕ DSH** |
 | Админ-доступ | только SSH-reverse тоннель + Authelia 2FA; SSH пока ключ-only; владелец управляет через Portainer/UI, агент — API/UI |
 | Статус | **подготовка**: на сервере ничего не развёрнуто; deploy key добавлен, push выполнен; ждём PAT GitHub и доступ Hostkey |
 
@@ -63,7 +64,7 @@ Stratum; старый контур и его данные остаются не�
 | [docs/ioainet-stacks.md](docs/ioainet-stacks.md) | все стеки старого контура и **единая целевая карта ioainet (всё сразу)**, этапы, входы/выходы, правила |
 | [docs/ioainet-decisions.md](docs/ioainet-decisions.md) | решения владельца 19.12.2026 (включая 2-е мнение 01/09/10, Вики, Хронос, DNS/reg.ru, desktop/VPN) |
 | [docs/ioainet-security-access.md](docs/ioainet-security-access.md) | карта доступа (уровни A–F, ACL, тоннель, 2FA/Authelia, файл-комбайн) и карта безопасности сервера |
-| [docs/ioainet-desktop-vpn.md](docs/ioainet-desktop-vpn.md) | desktop и VPN — **утверждено 19.12**: XRDP сейчас (тоннель), Guacamole позже; `vpn-a` (WireGuard/AmneziaWG) и `vpn-b` (Xray/3x-ui) — оба стека, порты по одному/по решению; 2-е мнение 11 |
+| [docs/ioainet-desktop-vpn.md](docs/ioainet-desktop-vpn.md) | desktop и VPN — **утверждено 19.12**: XRDP сейчас (тоннель), Guacamole позже; VPN-стеки (WireGuard/AmneziaWG и Xray/3x-ui) — **в долг**, имена/порты позже (не `vpn`); исследование 443/REALITY; 2-е мнение 11 |
 | [docs/ioainet-operations-rules.md](docs/ioainet-operations-rules.md) | **правила ведения стеков/контейнеров/сервера**: владелец — через Portainer/UI, агент — API/UI, терминал только break-glass; комментарии, pinned digest, откат, HITL |
 | [docs/ioainet-hostkey.md](docs/ioainet-hostkey.md) | Hostkey/доступ к серверу: публичный SSH-ключ, что добавить в панель, первые `portainer`+`nginx` |
 | [docs/ioainet-software-choices.md](docs/ioainet-software-choices.md) | оптимальный софт: DSH `0.3.0-rc.4`, Authelia 4.39.28, упаковка Serena/Playwright/Sequential Thinking, файл-комбайн, GitHub-ключи |
@@ -91,6 +92,7 @@ Stratum; старый контур и его данные остаются не�
 | [docs/sessions/2026-12-19-ioainet-second-opinion.md](docs/sessions/2026-12-19-ioainet-second-opinion.md) | карточка сессии: второе мнение, решения, Вики и Хронос |
 | [docs/sessions/2026-12-19-ioainet-regru-github.md](docs/sessions/2026-12-19-ioainet-regru-github.md) | карточка сессии: выгрузки reg.ru/NPM, DNS/почта, desktop/VPN, GitHub и обживание репо |
 | [docs/sessions/2026-12-19-ioainet-stack-rules.md](docs/sessions/2026-12-19-ioainet-stack-rules.md) | карточка сессии: ответы 02–08, DNS/почта, VPN/desktop, 2-е мнение 11, правила визуальных стеков |
+| [docs/sessions/2026-12-19-ioainet-stack-rules-2.md](docs/sessions/2026-12-19-ioainet-stack-rules-2.md) | **промт/план сессии 2** (то же имя + 2): Hostkey/SSH → `portainer`+`nginx` → этапы; VPN — в долг. Краткая строка открытия — внутри |
 
 ### Скрипты
 
@@ -112,10 +114,11 @@ Stratum; старый контур и его данные остаются не�
 - **reg.ru:** `info@ioainet.io` открыт, `security@ioainet.io` — псевдоним, вебмастер
   сменён на `info@`; осталось добавить A-записи; `_dmarc` и DKIM уже опубликованы (проверено);
   `billing-ping` решено оставить; инструкция — [docs/ioainet-regru.md](docs/ioainet-regru.md).
-- **DNS:** новые имена (`core`, `agents`, `code`, ...) → `212.108.82.12`, TTL 300;
+- **DNS:** 14 A-записей добавлены → `212.108.82.12`, TTL 300; **DSH — `dhs.ioainet.io`** (в зоне `dhs`; проверить, не `dsh` ли), **`agents` — резерв под идею, НЕ DSH**; VPN-имена/порты — в долг, не `vpn`.
   корень/почта/MX/SPF/сайты reg.ru — не трогаем; старые заглушки остаются на старом
   сервере; `spiral.stratum.is` — отдельная зона.
-- **Desktop/VPN (утверждено):** Amnezia Premium — основной; `vpn-a` (WireGuard/AmneziaWG) и `vpn-b` (Xray/3x-ui) — оба стека готовим, но одновременно порты не открываем; Xray 443 — отдельное окно (NPM/Authelia), 8443 только по решению; XRDP сейчас (loopback 3389, тоннель -L 13389), Guacamole позже; [docs/ioainet-desktop-vpn.md](docs/ioainet-desktop-vpn.md).
+- **Desktop/VPN (утверждено):** Amnezia Premium — основной; VPN-стеки (WireGuard/AmneziaWG и Xray/3x-ui) — **в долг, в конец работ по стекам**, имена поддоменов позже (не `vpn`/`vpn-*`), порты/SNI позже; 443/NPM/Authelia не трогать; XRDP сейчас (loopback 3389, тоннель -L 13389), Guacamole позже; [docs/ioainet-desktop-vpn.md](docs/ioainet-desktop-vpn.md).
+- **VPN/имена/порты — в долг:** в конец работ по стекам; не `vpn`/`vpn-*`; 443/NPM/Authelia не трогать; 2-е мнение 11 и исследование — в [docs/ioainet-desktop-vpn.md](docs/ioainet-desktop-vpn.md).
 - **Следом:** Hostkey/SSH → первые `portainer`+`nginx` (правила —
   [docs/ioainet-operations-rules.md](docs/ioainet-operations-rules.md)); PAT → настройка GitHub;
   Chronos — писать код; затем этап 1 (hardening → тоннель → …).

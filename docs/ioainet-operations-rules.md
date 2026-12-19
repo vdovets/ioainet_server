@@ -141,8 +141,8 @@ break-glass.
 | `mcp-proxy` | 1MCP | внутри | этап 1 |
 | `code` | code-server | тоннель+SSO | этап 1 |
 | `logs`/`status`/`beszel` | Dozzle/Kuma/Beszel | тоннель+SSO | этап 1 |
-| `vpn-a` | WireGuard/AmneziaWG (UDP) — подготовить, не включать оба | VPN-порт по отдельному решению | этап 2–3 / на согласовании |
-| `vpn-b` | Xray VLESS+REALITY/3x-ui — подготовить; 443 отдельное окно (NPM/Authelia) | TCP 8443 только после решения; панель loopback | этап 2–3 / на согласовании |
+| `vpn` (имя позже) | WireGuard/AmneziaWG (UDP) — вариант; не `vpn` в DNS | VPN-порт только по отдельному решению | в долг / конец работ по стекам |
+| `vpn` (имя позже) | Xray VLESS+REALITY/3x-ui — вариант; панель loopback | 443 не трогать (NPM/Authelia); 8443 только по решению | в долг / конец работ по стекам |
 | `desktop` | XRDP+XFCE только loopback 3389; доступ через тоннель `-L 13389` | 3389 не публиковать | сейчас (после доступа) |
 | `guacamole` | позже, браузерная страница за тоннелем+SSO | `desktop` DNS-резерв, без маршрута | позже |
 

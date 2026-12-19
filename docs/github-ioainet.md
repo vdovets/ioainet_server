@@ -85,6 +85,31 @@
 Revoke), даже если срок ещё не истёк; deploy key можно оставить (или отозвать, когда
 пуш не нужен).
 
+## 3a. Как положить PAT через терминал (скрытый ввод, без истории)
+
+Выполнять **на том же хосте, где работает агент** (сейчас — root; путь `/root`), в Bash:
+
+```bash
+mkdir -p /root/.config/ioainet
+chmod 700 /root/.config/ioainet
+install -m 600 /dev/null /root/.config/ioainet/github_pat
+read -rs GH_PAT; echo
+printf '%s' "$GH_PAT" > /root/.config/ioainet/github_pat
+unset GH_PAT
+chmod 600 /root/.config/ioainet/github_pat
+stat -c '%a %s %n' /root/.config/ioainet/github_pat
+```
+
+- После `read -rs GH_PAT` вставь токен и нажми Enter — символов не видно, это нормально.
+- `printf` без `\n` — файл без лишней строки; `unset` убирает токен из переменной.
+- Токен не попадёт в историю (сама команда содержит только имя переменной).
+- Проверь: права `600`, размер примерно 90–100 байт; содержимое не печатай.
+- После этого напиши «готово» — я запущу `node scripts/github-repo-setup.mjs --dry-run`,
+  затем без `--dry-run` (описание/топики/labels/защита `main`). PAT потом отозвать.
+- Если терминал не на хосте агента (другой компьютер) — файл туда не попадёт; нужен именно
+  `/root/.config/ioainet/github_pat` на этом хосте. В Windows/PowerShell — скажи, дам вариант.
+
+
 ## 4. Что я сделаю после получения ключей
 
 1. Проверю deploy key, переключу `origin` на SSH, сделаю push всех локальных коммитов.

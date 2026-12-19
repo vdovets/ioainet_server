@@ -33,7 +33,7 @@
 <text x="652" y="90" font-size="11" font-weight="bold" fill="#475569" text-anchor="start">ПЕРИМЕТР: ПУБЛИЧНО ТОЛЬКО ЯВНО ПУБЛИЧНОЕ</text>
 <rect x="655" y="96" width="560" height="64" rx="8" fill="#fdf1e0" stroke="#94a3b8" stroke-width="1.2"/>
 <text x="664" y="112" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">ТОННЕЛЬ — SSH-reverse «как offlinenet» + файл-комбайн нового устройства</text>
-<text x="664" y="127" font-size="8.6" font-weight="normal" fill="#1f2937" text-anchor="start">вся админ-плоскость: core, agents, status, logs, nginx, auth, code, Portainer; без x-ui/8443</text>
+<text x="664" y="127" font-size="8.6" font-weight="normal" fill="#1f2937" text-anchor="start">вся админ-плоскость: core, dhs, status, logs, nginx, auth, code, Portainer; без x-ui/8443</text>
 <text x="664" y="139" font-size="8.6" font-weight="normal" fill="#1f2937" text-anchor="start">bridge.bat/.sh + автозагрузка; файл-комбайн: одноразовый SSH-ключ (forced command) → свой ключ → ssh config</text>
 <rect x="655" y="172" width="270" height="80" rx="8" fill="#fdf1e0" stroke="#94a3b8" stroke-width="1.2"/>
 <text x="664" y="188" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">NPM :80/:443 (публично)</text>
@@ -88,7 +88,7 @@
 <text x="79" y="462" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">sso — Authelia 4.39.28 (2FA)</text>
 <text x="79" y="477" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">TOTP/WebAuthn; forward-auth для веба</text>
 <text x="79" y="488.6" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">SQLite auth_data; конфиг ro из git</text>
-<text x="79" y="500.2" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">core, agents, status, logs, nginx, code,</text>
+<text x="79" y="500.2" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">core, dhs, status, logs, nginx, code,</text>
 <text x="79" y="511.8" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">portainer, dozzle, beszel, forgejo, new-api</text>
 <rect x="355" y="446" width="268" height="82" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
 <text x="364" y="462" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">mcp-proxy — 1MCP Agent (с точки 0)</text>
@@ -100,7 +100,7 @@
 <text x="649" y="462" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">dsh — официальный 0.3.0-rc.4</text>
 <text x="649" y="477" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">без stratum/dsh; официальный npm-пакет</text>
 <text x="649" y="488.6" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">Node 24.22.3+; тонкий контейнер</text>
-<text x="649" y="500.2" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">agents.ioainet.io → :3080 (тоннель+2FA)</text>
+<text x="649" y="500.2" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">dhs.ioainet.io → :3080 (тоннель+2FA)</text>
 <text x="649" y="511.8" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">workspace: /srv/ioainet/volume; MCP → 1MCP</text>
 <rect x="925" y="446" width="268" height="82" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
 <text x="934" y="462" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">code — code-server:4.146.0</text>
@@ -211,7 +211,7 @@
 <text x="1264" y="1002" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">ДОСТУП И 2FA (максимально закрыто)</text>
 <text x="1264" y="1020" font-size="8.7" font-weight="normal" fill="#1f2937" text-anchor="start">A. Публично: spiral.stratum.is; сайты зон ioainet.* (reg.ru); stratum.today — позже</text>
 <text x="1264" y="1032.1" font-size="8.7" font-weight="normal" fill="#1f2937" text-anchor="start">B. NPM Access List: school.ioainet.io (как сейчас)</text>
-<text x="1264" y="1044.2" font-size="8.7" font-weight="normal" fill="#1f2937" text-anchor="start">C. Только тоннель + SSO 2FA (Authelia 4.39.28, SQLite): core, agents, status, logs, nginx, auth, code, portainer, dozzle, beszel, forgejo, new-api</text>
+<text x="1264" y="1044.2" font-size="8.7" font-weight="normal" fill="#1f2937" text-anchor="start">C. Только тоннель + SSO 2FA (Authelia 4.39.28, SQLite): core, dhs, status, logs, nginx, auth, code, portainer, dozzle, beszel, forgejo, new-api</text>
 <text x="1264" y="1056.3" font-size="8.7" font-weight="normal" fill="#1f2937" text-anchor="start">D. Только proxy_net: 1MCP, search-mcp, ioainet-mcp, searxng, stt, ollama, socket-proxy</text>
 <text x="1264" y="1068.4" font-size="8.7" font-weight="normal" fill="#1f2937" text-anchor="start">E. API по ключу/HMAC: ingress; F. SSH 2222 (пока) + тоннель</text>
 <text x="1264" y="1080.5" font-size="8.7" font-weight="normal" fill="#1f2937" text-anchor="start">карты: access.html, security.html, devices.html; NPM-админка 2FA; внешние аккаунты 2FA</text>
@@ -243,7 +243,7 @@
 <text x="55" y="1462" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">ВХОДЫ И ВЫХОДЫ (кратко)</text>
 <text x="55" y="1480" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">1. ПУБЛИЧНО: 80/443 → NPM → spiral.stratum.is (открыт; DNS A → 212.108.82.12) и school.ioainet.io (аналог ai-school; Access List NPM, как сейчас). ioainet.tech — финальный шаг после бота; сайты зон ioainet.* — на хостинге reg.ru.</text>
 <text x="55" y="1492.6" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">2. ТОННЕЛЬ/ДОСТУП: устройство → SSH ioainet:2222 (пока публично, ключ) → SSH-reverse (bridge.bat + автозагрузка; 8410/8411 на 172.21.0.1) + файл-комбайн нового устройства;</text>
-<text x="55" y="1505.2" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">   админ-хосты (core, agents, status, logs, nginx, auth, code, portainer) — NPM «Tunnel only» + SSO 2FA; порты админок — 127.0.0.1/внутри; из интернета админки недоступны.</text>
+<text x="55" y="1505.2" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">   админ-хосты (core, dhs, status, logs, nginx, auth, code, portainer) — NPM «Tunnel only» + SSO 2FA; порты админок — 127.0.0.1/внутри; из интернета админки недоступны.</text>
 <text x="55" y="1517.8" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">3. MCP: DSH → 1MCP (mcp-proxy:3050/mcp, только proxy_net) → 5×Яндекс 360 (OAuth), yandex-wiki, context7, serena, playwright, sequential-thinking, docker-mcp, search-mcp, ioainet-mcp, perplexity (ноутбук).</text>
 <text x="55" y="1530.4" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">4. ДАННЫЕ: хост-таймеры → restic /opt/backups/restic → Яндекс Диск (своя папка ioainet-backups, свой пароль); Kuma/скрипты → @ioainet_tg_bot + ioainet_alert@stratum.is; dead-man отложен.</text>
 <text x="55" y="1543" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">5. АГЕНТ/СЕРВИСЫ: dsh → 1MCP; dsh/code → /srv/ioainet/volume (projects/memory/.skills); dsh → ollama:11434; tgbridge (этап 2–3) ↔ Telegram; portal → tgbridge:8098 (если нужно);</text>

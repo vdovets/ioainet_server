@@ -38,7 +38,7 @@ flowchart TB
       PRT["portainer (ПЕРВЫЙ СТЕК) 127.0.0.1:9443/тоннель"]
       NPMI["infra: npm (NPM), TLS LE, ACL"]
       PORTAL["portal — core.ioainet.io (тоннель+2FA)<br/>меню-дерево; версии/хеши; антидубли"]
-      DSH["dsh — официальный DSH из коробки<br/>agents.ioainet.io :3080 (тоннель)"]
+      DSH["dsh — официальный DSH из коробки<br/>dhs.ioainet.io :3080 (тоннель)"]
       MCP["mcp-proxy — 1MCP Agent :3050/mcp (с точки 0)<br/>tool_list/tool_schema/tool_invoke; пресеты"]
       MCPUP["upstream MCP: 5×Яндекс 360, yandex-wiki, context7,<br/>serena, playwright, sequential-thinking, docker-mcp,<br/>search-mcp, ioainet-mcp, perplexity (ноутбук)"]
       CODE["code — code-server:4.146.0 (VS Code)<br/>только тоннель"]
@@ -89,7 +89,7 @@ flowchart TB
   NPM -->|spiral.stratum.is| SPIRAL
   NPM -->|school.ioainet.io + ACL| SCHOOL
   NPM -->|core→portal:80| PORTAL
-  NPM -->|agents→dsh:3080| DSH
+  NPM -->|dhs→dsh:3080| DSH
   NPM -->|status→kuma:3001| MON
   NPM -->|nginx→npm:81| NPMI
   NPMI --> PORTAL
@@ -134,7 +134,7 @@ flowchart TB
    отдаёт 404/закрыто.
 2. **Доступ и 2FA (максимально закрыто).** Уровни: A публично (`spiral.stratum.is`,
    сайты reg.ru, позже `stratum.today`); B NPM Access List (`school.ioainet.io`);
-   C только тоннель + SSO 2FA (Authelia/аналог: `core`, `agents`, `status`, `logs`,
+   C только тоннель + SSO 2FA (Authelia/аналог: `core`, `dhs`, `status`, `logs`,
    `nginx`, `auth`, `code`, `portainer`, `dozzle`, `beszel`, `forgejo`, `new-api`);
    D только `proxy_net` (1MCP, search-mcp, ioainet-mcp, searxng, stt, ollama,
    socket-proxy, MCP-контейнеры); E API по ключу/HMAC (`ingress`); F SSH/тоннель.

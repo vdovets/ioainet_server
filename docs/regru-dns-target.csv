@@ -17,21 +17,20 @@ ioainet.io,3600,MX,mx2.hosting.reg.ru (priority 20),keep,reg.ru mail
 ioainet.io,3600,NS,ns1.hosting.reg.ru,keep,DNS reg.ru
 ioainet.io,3600,NS,ns2.hosting.reg.ru,keep,DNS reg.ru
 ioainet.io,3600,TXT,"v=spf1 ip4:31.31.197.48 a mx include:_spf.hosting.reg.ru ~all",keep,не добавлять IP нового сервера без SMTP-relay
-agents.ioainet.io,300,A,212.108.82.12,add,DSH web; только тоннель+SSO
-auth.ioainet.io,300,A,212.108.82.12,add,Authelia; только тоннель+SSO
-beszel.ioainet.io,300,A,212.108.82.12,add,Beszel; только тоннель+SSO
-code.ioainet.io,300,A,212.108.82.12,add,code-server (VS Code); только тоннель+SSO
-core.ioainet.io,300,A,212.108.82.12,add,portal; только тоннель+SSO
-git.ioainet.io,300,A,212.108.82.12,add,Forgejo; только тоннель+SSO
-hooks.ioainet.io,300,A,212.108.82.12,add,ingress; публично по HMAC (позже)
-infra.ioainet.io,300,A,212.108.82.12,add,Portainer; только тоннель+SSO
-logs.ioainet.io,300,A,212.108.82.12,add,Dozzle; только тоннель+SSO
-new-api.ioainet.io,300,A,212.108.82.12,add,new-api; только тоннель+SSO
-nginx.ioainet.io,300,A,212.108.82.12,add,NPM admin; только тоннель+SSO
-status.ioainet.io,300,A,212.108.82.12,add,Kuma; только тоннель+SSO
-school.ioainet.io,300,A,212.108.82.12,add,school; NPM Access List (публично после деплоя)
+agents.ioainet.io,300,A,212.108.82.12,added,резерв под задумку владельца; НЕ DSH; маршрут/сервис позже
+school.ioainet.io,300,A,212.108.82.12,added,school; NPM Access List (публично после деплоя)
+dhs.ioainet.io,300,A,212.108.82.12,added,DSH web; фактическое имя в зоне — dhs (проверить, не dsh ли); тоннель+SSO
+auth.ioainet.io,300,A,212.108.82.12,added,Authelia; только тоннель+SSO
+beszel.ioainet.io,300,A,212.108.82.12,added,Beszel; только тоннель+SSO
+code.ioainet.io,300,A,212.108.82.12,added,code-server (VS Code); только тоннель+SSO
+core.ioainet.io,300,A,212.108.82.12,added,portal; только тоннель+SSO
+git.ioainet.io,300,A,212.108.82.12,added,Forgejo; только тоннель+SSO
+hooks.ioainet.io,300,A,212.108.82.12,added,ingress; публично по HMAC (позже)
+infra.ioainet.io,300,A,212.108.82.12,added,Portainer; только тоннель+SSO
+logs.ioainet.io,300,A,212.108.82.12,added,Dozzle; только тоннель+SSO
+new-api.ioainet.io,300,A,212.108.82.12,added,new-api; только тоннель+SSO
+nginx.ioainet.io,300,A,212.108.82.12,added,NPM admin; только тоннель+SSO
+status.ioainet.io,300,A,212.108.82.12,added,Kuma; только тоннель+SSO
 counter.ioainet.io,300,A,212.108.82.12,reserve,счётчик/журнал позже; без NPM-маршрута до деплоя
-desktop.ioainet.io,300,A,212.108.82.12,reserve,remote desktop/Guacamole; только тоннель; добавлять по решению
-vpn-a.ioainet.io,300,A,212.108.82.12,reserve,WireGuard/AmneziaWG (UDP); без NPM-маршрута; порт только по решению
-vpn-b.ioainet.io,300,A,212.108.82.12,reserve,Xray VLESS+REALITY/3x-ui; панель loopback; без NPM-маршрута; порт только по решению
-_dmarc.ioainet.io,300,TXT,"v=DMARC1; p=none; aspf=r; sp=none",keep,уже опубликовано; опционально добавить rua=mailto:info@ioainet.io
+desktop.ioainet.io,300,A,212.108.82.12,reserve,XRDP/Guacamole позже; A пока не добавлять; только тоннель
+_dmarc.ioainet.io,300,TXT,"v=DMARC1; p=none; aspf=r; sp=none",keep,уже опубликовано; владелец добавит rua=mailto:info@ioainet.io

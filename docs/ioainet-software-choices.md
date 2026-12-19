@@ -32,7 +32,7 @@
   terminal, tool-worktree, plugin-market) брать версии под `0.3.0-rc.4`; внешние
   плагины с `engines.dsh <0.3.0` (`dsh-fast`, `dsh-manage-session`, `dsh-genui`) на
   новом сервере не загрузятся до обновления авторами.
-- **Доступ:** `agents.ioainet.io` → `dsh:3080` только через тоннель + SSO 2FA.
+- **Доступ:** `dhs.ioainet.io` → `dsh:3080` только через тоннель + SSO 2FA (имя в зоне — `dhs`; `agents` — резерв под идею).
   DSH-профиль `web`; MCP-клиент — один, на `http://mcp-proxy:3050/mcp` (1MCP).
 
 ## 2. SSO с 2FA — Authelia (SQLite, forward-auth)
@@ -52,7 +52,7 @@ Redis — избыточно для одного сервера), NPM Access Lis
   считает скрипт `authelia-user.mjs` локально) — внешняя БД/Redis не нужны (как в
   старом одно-контейнерном compose). Конфиг `configuration.yml` монтируется **ro** из
   репозитория (`/opt/stacks/sso/config`), изменяемые данные — только том.
-- **Кого закрываем (уровень C):** `core`, `agents`, `status`, `logs`, `nginx`, `auth`,
+- **Кого закрываем (уровень C):** `core`, `dhs`, `status`, `logs`, `nginx`, `auth`,
   `code`, `portainer` (через reverse-proxy-маршрут), `dozzle`, `beszel`, `forgejo`,
   `new-api`; `ioainet.tech` — позже, когда появится. `auth.ioainet.io` — сам SSO-портал
   (только тоннель; иначе не зайти при закрытом SSH). `school` — NPM Access List (как

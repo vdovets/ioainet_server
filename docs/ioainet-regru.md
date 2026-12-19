@@ -2,7 +2,7 @@
 
 Статус на 19.12.2026: **владелец уже сделал:** открыт `info@ioainet.io`; `security@ioainet.io` —
 псевдоним к `info@`; e-mail вебмастера/администратора сменён на `info@` по всей группе сайтов.
-**Проверка DNS 19.12:** `_dmarc.ioainet.io` и DKIM уже резолвятся (DMARC `v=DMARC1; p=none; aspf=r; sp=none`; DKIM найден по селектору `dkim` — `dkim._domainkey.ioainet.io`), т.е. **почта уже с подписью/политикой**; **A-записи новых 13 сервисов ещё не добавлены** (13 FAIL в проверке). Осталось: A-записи, при желании `rua` в DMARC, полная выгрузка NPM. Для сравнения: выгрузки reg.ru от 19.12 (разобраны
+**Проверка DNS 19.12:** 14 A-записей добавлены (включая `dhs`; `agents` — резерв под идею, НЕ DSH) — **0 ошибок**; `_dmarc` и DKIM (`dkim._domainkey`) уже резолвятся; `billing-ping` оставлен. Осталось: DMARC `rua` (владелец), PAT, Hostkey, первые контейнеры. VPN-имена/порты — в долг; `vpn` не использовать. Для сравнения: выгрузки reg.ru от 19.12 (разобраны
 без vision; `scripts/mhtml-text.mjs`). На сервере/в DNS агентом пока ничего не менялось.
 
 ## 1. Факты из выгрузок
@@ -62,12 +62,13 @@ CSV для копирования: [regru-dns-target.csv](regru-dns-target.csv);
 
 ### 2.1 A-записи → `212.108.82.12` (TTL 300)
 
-**Добавить сейчас (13):** `agents`, `auth`, `beszel`, `code`, `core`, `git`, `hooks`, `infra`,
-`logs`, `new-api`, `nginx`, `status`, `school`.
+**Владелец добавил 14 A-записей (19.12):** `agents`, `auth`, `beszel`, `code`, `core`, `git`,
+`hooks`, `infra`, `logs`, `new-api`, `nginx`, `status`, `school`, **`dhs`**. Проверка DNS сейчас:
+все 14 указывают на `212.108.82.12`, ошибок — 0.
 
 | Имя | Назначение | Маршрут после DNS |
 |---|---|---|
-| `agents` | DSH web | тоннель+SSO |
+| `agents` | **резерв под идею владельца; НЕ DSH** | маршрут/сервис не назначать до решения |
 | `auth` | Authelia | тоннель+SSO |
 | `beszel` | Beszel | тоннель+SSO |
 | `code` | code-server | тоннель+SSO |
@@ -80,24 +81,27 @@ CSV для копирования: [regru-dns-target.csv](regru-dns-target.csv);
 | `nginx` | NPM admin | тоннель+SSO (80/443 — сайты/вход) |
 | `status` | Kuma | тоннель+SSO |
 | `school` | school | NPM Access List (публично после деплоя) |
+| `dhs` | **DSH web** | тоннель+SSO; **в зоне фактически `dhs`, проверить, не `dsh` ли** |
 
-**Резерв/позже (без NPM-маршрута):** `counter` (счётчик/журнал), `vpn-a` (WireGuard/AmneziaWG),
-`vpn-b` (Xray/3x-ui + REALITY) — A→`212.108.82.12` можно завести сейчас; VPN-порты **не
-открывать**; `vpn-a`/`vpn-b` — рабочие имена, можно заменить. `desktop` — **A пока не
-добавлять** (XRDP только loopback/тоннель); `desktop.ioainet.io` — резерв под Guacamole позже.
-**Не добавлять:** `mcp`, `api`, `searxng` (внутренние), `chronos` (страница портала),
-`docs` (публичный docs не в плане), wildcard, AAAA нового сервера (IPv6 пока не подтверждён).
+**Резерв/позже:** `counter` — A можно (без NPM-маршрута); `desktop` — A пока не добавлять
+(XRDP только loopback/тоннель); **VPN-имена и порты — в долг**, активируем в конце работ по
+стекам; **не использовать `vpn`/`vpn-*`** (РКН/блокировки) — имена придумаем позже; VPN DNS
+не заводить. **Не добавлять:** `mcp`, `api`, `searxng`, `chronos`, `docs`, wildcard, AAAA
+нового сервера (IPv6 пока не подтверждён).
 
 ### 2.2 Почтовые записи
 
-- **DMARC — уже есть:** `_dmarc.ioainet.io` TXT `v=DMARC1; p=none; aspf=r; sp=none`; **не создавать второй**. `p=none` — наблюдение, не блокировка. По желанию можно добавить `rua=mailto:info@ioainet.io` в это же значение (чтобы получать отчёты на info@), но это не обязательно; через 1–2 недели — `p=quarantine`/`reject` по отчётам.
-- **DKIM — уже опубликован:** DNS находит TXT `dkim._domainkey.ioainet.io` (`v=DKIM1; k=rsa; ...`); селектор — `dkim` (проверка скрипта). Значит «сохранено в панели» уже дошло до DNS; **ничего добавлять не нужно**. Сверьте, что в панели reg.ru включён тот же ключ; при изменении ключа в панели запись нужно обновить.
+- **DMARC — уже есть:** `_dmarc.ioainet.io` TXT `v=DMARC1; p=none; aspf=r; sp=none`; **не
+  создавать второй**. Владелец добавит `rua`: отредактировать существующую TXT на
+  `v=DMARC1; p=none; aspf=r; sp=none; rua=mailto:info@ioainet.io` (то же имя, одна запись).
+  `p=none` — наблюдение, не блокировка. Проверить: `dig TXT _dmarc.ioainet.io`; через 1–2
+  недели — `p=quarantine`/`reject` по отчётам.
+- **DKIM — уже опубликован:** DNS находит TXT `dkim._domainkey.ioainet.io` (`v=DKIM1; k=rsa; ...`);
+  селектор — `dkim`. Ничего добавлять не нужно; сверьте, что в панели reg.ru тот же ключ.
 - **SPF/MX/NS/корень не менять:** SPF уже есть; IP нового сервера в SPF не добавлять, пока он
-  не отправляет почту напрямую. `info@`/`security@` (псевдоним) на reg.ru — почта работает;
-  переход на Яндекс 360 — отдельное решение (не сейчас).
-- **Важно:** DMARC без DKIM частично бесполезен; DKIM без DMARC работает как подпись, но
-  политика/отчёты не проверяются. Сейчас уже есть все три: SPF (есть) + DKIM (опубликован,
-  селектор `dkim`) + DMARC (опубликован). Почта на reg.ru при этом остаётся.
+  не отправляет почту напрямую. `info@`/`security@` (псевдоним) на reg.ru — почта работает.
+- **DMARC/DKIM — не одно и то же:** DKIM — подпись, DMARC — политика/отчёты. Сейчас уже есть
+  SPF + DKIM + DMARC; «без подписи» почта не остаётся. `billing-ping` на подпись не влияет.
 
 ### 2.3 Что не менять
 
@@ -109,7 +113,7 @@ CSV для копирования: [regru-dns-target.csv](regru-dns-target.csv);
 
 | Старый хост | Назначение/куда | Новое решение |
 |---|---|---|
-| `agents.offlinenet.io` | DSH | `agents.ioainet.io` — DSH |
+| `agents.offlinenet.io` | DSH | `dhs.ioainet.io` — DSH (в зоне `dhs`); `agents` — резерв под идею |
 | `ai-school.offlinenet.io` | school | `school.ioainet.io` |
 | `ai.stratum.is` | stub | **остаётся на старом** |
 | `api.stratum.is` | старый MCP | публичный `api` не заводим; MCP — внутренний 1MCP |
@@ -139,14 +143,20 @@ CSV для копирования: [regru-dns-target.csv](regru-dns-target.csv);
 
 ## 4. Что осталось сделать владельцу (коротко)
 
-1. Добавить A-записи из §2.1 (13 имён) и, если ок, резерв `counter`/`vpn-a`/`vpn-b` (TTL 300;
-   без NPM-маршрута для резерва).
-2. DMARC/DKIM уже есть (проверено); при желании добавить `rua=mailto:info@ioainet.io` в DMARC.
-3. `billing-ping` оставить; `info@`/`security@` готовы; вебмастер сменён — подтверждено.
-4. После A-записей: через 5–10 мин `node scripts/regru-dns-check.mjs` (ожидаемо: A/DMARC OK;
-   DKIM найден; `billing-ping` не ошибка; резервы могут быть пустыми).
-6. **Полная выгрузка NPM:** если нужна — `/data` volume или API (или UI Export/Backup, если
-   есть в вашей версии); не коммитить сертификаты/секреты; прислать/положить в защищённое место.
+1. **DMARC `rua`:** отредактировать существующую TXT `_dmarc.ioainet.io` →
+   `v=DMARC1; p=none; aspf=r; sp=none; rua=mailto:info@ioainet.io`; второй записи не создавать.
+2. **VPN:** пока ничего не добавлять; имена/порты/SNI — в долг (в конец работ по стекам);
+   не использовать `vpn`/`vpn-*` (РКН/блокировки).
+3. **GitHub PAT:** ссылка/права — [github-ioainet.md](github-ioainet.md); положить в
+   `/root/.config/ioainet/github_pat` (600) через терминал; после — запустить
+   `scripts/github-repo-setup.mjs`.
+4. **Hostkey:** добавить публичный ключ из [ioainet-hostkey.md](ioainet-hostkey.md) и сообщить,
+   что сервер готов; после этого — первые `portainer` + `nginx` (NPM).
+5. **NPM:** полная выгрузка — `/data` volume/API/UI Backup (если есть); не коммитить
+   сертификаты/секреты; #16 — имени нет, проверить по старой БД/бэкапу.
+6. Проверка DNS: `node scripts/regru-dns-check.mjs` (сейчас 0 ошибок; после rua/изменений —
+   повторить). `billing-ping` не ошибка; `dhs` — фактическое имя, проверить `dsh`; `agents` —
+   резерв под идею.
 
 ## 5. Не забыть
 

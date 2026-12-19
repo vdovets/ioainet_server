@@ -17,7 +17,7 @@
 - Репозиторий: README с обложкой/лого/бейджами/иконками; `assets/stratum/` (все PWA/portal
   ассеты из Stratum); `.github/` шаблоны PR/issue; `SECURITY.md`; `scripts/links-check.mjs`,
   `scripts/github-repo-setup.mjs`; без CI-workflow (правка CI запрещена барьером — позже).
-- `billing-ping` решено оставить (19.12; на почту не влияет), описаны резервы `counter`/`desktop`/`vpn-a`/`vpn-b`.
+- `billing-ping` решено оставить (19.12; на почту не влияет), описаны резервы `counter`/`desktop`; VPN-имена/порты — в долг (не `vpn`).
 
 Статус:
 - На reg.ru ничего не менялось (нужны доступы владельца); на сервере ничего не развёрнуто.
@@ -27,8 +27,8 @@
 - Desktop/VPN — в плане, режимы/порты на согласовании.
 
 Дальше:
-- владелец: info@/security@ и вебмастер уже сделаны; добавить A-записи по `docs/ioainet-regru.md`
-  (DMARC/DKIM уже есть, billing-ping оставлен); добавить deploy key + выдать PAT; подтвердить
+- владелец: info@/security@, вебмастер и 14 A-записей уже сделаны; добавить DMARC `rua`
+  (DKIM/DMARC уже есть, billing-ping оставлен); добавить deploy key + выдать PAT; подтвердить
   выбор VPN/WireGuard или Xray, XRDP или Guacamole;
 - агент: после ключей — push, `scripts/github-repo-setup.mjs`, social preview вручную;
   после DNS — `node scripts/regru-dns-check.mjs`; обновить analysis по 02–08 (ждёт решений).

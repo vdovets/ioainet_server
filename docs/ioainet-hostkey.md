@@ -40,7 +40,7 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL6xxgapHa3I7jiWjeP0a8UVpAO4repyOTN9PKiolOmM
 
 1. `portainer` — только `127.0.0.1`/тоннель, 2FA; управление стеками/контейнерами.
 2. `nginx` (Nginx Proxy Manager) — 80/443, админка 81 только loopback/тоннель; сертификаты
-   Let's Encrypt; хосты `core`/`agents`/... — по мере сервисов.
+   Let's Encrypt; хосты `core`/`dhs`/... — по мере сервисов (`agents` — резерв под идею, не DSH).
 3. Дальше — `portal`, `auth`, `tunnel`, `socket-proxy`, `dsh`, `mcp-proxy`, `code` по
    этапам. Правила — [ioainet-operations-rules.md](ioainet-operations-rules.md).
 

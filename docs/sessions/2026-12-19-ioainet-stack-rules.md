@@ -24,12 +24,10 @@ VPN/desktop, выгрузить правила ведения стеков/се�
   `ioainet-hostkey.md`), ждём добавления в панель/доступ; первый bootstrap — `portainer`+
   `nginx`, затем остальные этапы.
 
-DNS (A → 212.108.82.12, TTL 300): existing 13 + VPN later `vpn-a`/`vpn-b` (резерв, без
-маршрута); `desktop` — резерв без A; `_dmarc` TXT; DKIM — значение из панели;
-`billing-ping` не трогать. Почта/сайты/MX/SPF — на reg.ru.
+DNS (A → 212.108.82.12, TTL 300): 14 записей добавлены (включая `dhs`; `agents` — резерв под идею, НЕ DSH); VPN-имена/порты — в долг, не `vpn`; `desktop` — A пока нет; DMARC/DKIM есть; владелец добавляет DMARC `rua`; `billing-ping` не трогать. Почта/сайты/MX/SPF — на reg.ru.
 
 Не сделано / ждёт:
-- A-записи/DMARC/DKIM в reg.ru — владелец; после — `node scripts/regru-dns-check.mjs`.
+- A-записи уже добавлены (0 ошибок); DMARC `rua` — владелец; DKIM/DMARC уже есть.
 - PAT GitHub — владелец; после — `scripts/github-repo-setup.mjs`.
 - Первые контейнеры NPM/Portainer — после доступа к серверу; на сервере пока ничего не
   разворачивалось.

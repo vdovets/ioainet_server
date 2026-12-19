@@ -3,7 +3,7 @@
 // Использование: node scripts/regru-dns-check.mjs [--json]
 // Проверяет: A сервисов → 212.108.82.12, root/www → 31.31.197.48, MX reg.ru,
 // SPF, DMARC (fail, пока не добавлен), DKIM (совет: селектор из панели reg.ru),
-// billing-ping (оставить по решению владельца; не ошибка), резервы counter/desktop/vpn-a/vpn-b.
+// billing-ping (оставить по решению владельца; не ошибка), резервы counter/desktop; VPN-имена — в долг.
 import dns from 'node:dns/promises';
 
 const NEW_IP = '212.108.82.12';
@@ -22,11 +22,12 @@ const expectedA = {
   'nginx.ioainet.io': NEW_IP,
   'status.ioainet.io': NEW_IP,
   'school.ioainet.io': NEW_IP,
+  'dhs.ioainet.io': NEW_IP,
   'ioainet.io': OLD_IP,
   'www.ioainet.io': OLD_IP,
 };
 // Резерв: пусто — нормально; если A есть, он должен вести на новый IP.
-const optionalA = ['counter.ioainet.io', 'desktop.ioainet.io', 'vpn-a.ioainet.io', 'vpn-b.ioainet.io'];
+const optionalA = ['counter.ioainet.io', 'desktop.ioainet.io'];
 const dkimSelector = process.env.DKIM_SELECTOR || '';
 const json = process.argv.includes('--json');
 const rows = [];
@@ -56,7 +57,7 @@ rows.push({ host: 'ioainet.io', kind: 'MX', ok: mxOk, got: mx.map((m) => `${m.ex
 const spf = (await resolveTxt('ioainet.io')).some((t) => t.startsWith('v=spf1') && t.includes('_spf.hosting.reg.ru'));
 rows.push({ host: 'ioainet.io', kind: 'SPF', ok: spf, got: await resolveTxt('ioainet.io'), want: 'v=spf1 ... include:_spf.hosting.reg.ru ~all' });
 const dmarc = await resolveTxt('_dmarc.ioainet.io');
-rows.push({ host: '_dmarc.ioainet.io', kind: 'DMARC', ok: dmarc.some((t) => t.startsWith('v=DMARC1')), got: dmarc, want: 'v=DMARC1; p=none; rua=mailto:info@ioainet.io; fo=1' });
+rows.push({ host: '_dmarc.ioainet.io', kind: 'DMARC', ok: dmarc.some((t) => t.startsWith('v=DMARC1')), got: dmarc, want: 'v=DMARC1; p=none; aspf=r; sp=none; rua=mailto:info@ioainet.io', note: dmarc.some((t) => t.includes('rua=')) ? 'rua есть' : 'rua пока нет (владелец добавляет)' });
 
 // DKIM: имя/селектор выдаёт панель reg.ru; не выдумываем. Проверяем явный селектор или частые варианты.
 const candidates = dkimSelector ? [dkimSelector] : ['_domainkey', 'mail', 'default', 'dkim'];
