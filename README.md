@@ -98,6 +98,7 @@ Stratum; старый контур и его данные остаются не�
 |---|---|
 | [scripts/links-check.mjs](scripts/links-check.mjs) | проверка относительных Markdown-ссылок/картинок (0 AI) |
 | [scripts/regru-dns-check.mjs](scripts/regru-dns-check.mjs) | проверка A/MX/SPF/DMARC `ioainet.io` после правок DNS (0 AI) |
+| [scripts/chronos-event.mjs](scripts/chronos-event.mjs) | Chronos MVP-1: append-only JSONL-события, sanitizer, идемпотентность (0 AI) |
 | [scripts/github-repo-setup.mjs](scripts/github-repo-setup.mjs) | настройка репозитория через GitHub API (`--dry-run`; нужен PAT) |
 | [scripts/mhtml-text.mjs](scripts/mhtml-text.mjs) | извлечение текста из `.mhtml` (так разобраны выгрузки reg.ru/NPM) |
 | [scripts/render-architecture.mjs](scripts/render-architecture.mjs), [scripts/render-ioainet-architecture.mjs](scripts/render-ioainet-architecture.mjs) | генераторы SVG-схем |

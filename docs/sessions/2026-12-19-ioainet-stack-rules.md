@@ -33,4 +33,4 @@ DNS (A → 212.108.82.12, TTL 300): existing 13 + VPN later `vpn-a`/`vpn-b` (р�
 - PAT GitHub — владелец; после — `scripts/github-repo-setup.mjs`.
 - Первые контейнеры NPM/Portainer — после доступа к серверу; на сервере пока ничего не
   разворачивалось.
-- Код Chronos — после каркаса/доступа; сейчас утверждена архитектура/сценарии.
+- Код Chronos: **MVP-1** `scripts/chronos-event.mjs` добавлен/проверен (JSONL, sanitizer, idempotency); дальше — контейнер/страница/синк календарей (нужен OAuth-токен).

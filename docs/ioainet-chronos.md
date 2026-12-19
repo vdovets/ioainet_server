@@ -170,7 +170,7 @@
 
 ## 7. MVP — пишем код (утверждено)
 
-Следующий шаг: `scripts/chronos-event.mjs` + JSONL/sanitizer; затем контейнер/страница/синхронизация с 3 календарями (по файлу запроса/ответа 11 и решениям 45/50).
+**MVP-1 (19.12):** добавлен и проверен `scripts/chronos-event.mjs` — append-only JSONL, sanitizer (секреты/токены/JWT/IP), валидация, идемпотентность по `--key`; файл по умолчанию `/srv/ioainet/volume/chronos/events.jsonl`; тест: запись + повтор → `duplicate`. Дальше: контейнер/страница/синхронизация с 3 календарями (OAuth-токен в secrets; без него — локальный журнал).
 
 1. `scripts/chronos-event.mjs` + JSONL в `volume/chronos/`; sanitizer; CLI.
 2. 3 приватных календаря в Яндексе + OAuth-токен (secrets); sync-скрипт с
