@@ -16,7 +16,7 @@
     <ul>
       <li>Хост: <code>212.108.82.12</code> (Hostkey), зона <code>ioainet.io</code>.</li>
       <li>Вход: Nginx Proxy Manager (80/443), админки — только loopback/тоннель.</li>
-      <li>План: <code>docs/ioainet-plan-tree.md</code> (блоки 0–8, статусы <code>[x]/[ ]/[~]</code>).</li>
+      <li>План: <a href="plan.html">план развёртывания инфраструктуры</a> (источник <code>docs/ioainet-plan-tree.md</code>, статусы <code>[x]/[ ]/[~]</code>).</li>
     </ul>
     <h2>Статус (20.12.2026)</h2>
     <ul>
@@ -24,6 +24,7 @@
       <li>Nginx Proxy Manager 2.17.1 — 80/443 публично, 81 — loopback; хост <code>core.ioainet.io</code> за ACL «Tunnel only», TLS Let's Encrypt.</li>
       <li>Portal — этот статический сайт; стек <code>portal</code> развёрнут через Portainer API, порт наружу не публикуется.</li>
       <li>Дальше по плану: Authelia (SSO+2FA), socket-proxy, бэкапы/restore-drill.</li>
+      <li>Долг (владелец + агент): дополнительно закрыть <code>core</code> NPM Access List (логин/пароль) позже — см. <a href="plan.html">план</a>.</li>
     </ul>
     <h2>Этапы</h2>
     <ol>

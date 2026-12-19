@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ioainet · план развёртывания</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>План развёртывания инфраструктуры</h1>
+    <p class="muted"><a href="index.html">← на главную</a> · обновлено 20.12.2026</p>
+  </header>
+  <main>
+    <p>Источник: <code>docs/ioainet-plan-tree.md</code>; статусы <code>[x]</code> сделано, <code>[~]</code> в работе, <code>[ ]</code> не начато. Владелец управляет через Portainer/портал, агент — через API-скрипты.</p>
+    <h2>Блоки</h2>
+    <ol>
+      <li><strong>Доступ и периметр</strong> — SSH 2222 только ключ, UFW/DOCKER-USER, снаружи только 2222/80/443. <em>[x]</em></li>
+      <li><strong>Portainer + NPM + portal</strong> — Portainer 2.45.6 (loopback 9443), NPM 2.17.1 (стек <code>nginx</code>, 80/443, 81 loopback), <code>core.ioainet.io</code> за ACL «Tunnel only», LE, стек <code>portal</code> (healthy, порт наружу не публикуется). <em>[x]</em></li>
+      <li><strong>Каркас админки и данных</strong> — Authelia 4.39.28 (SSO+2FA, SQLite), socket-proxy, restic/бэкап + restore-drill. <em>[ ] следующий шаг</em></li>
+      <li><strong>Агенты и код</strong> — DSH <code>dsh.ioainet.io</code>, 1MCP (внутри proxy_net), code-server, Dozzle/Kuma/Beszel. <em>[ ]</em></li>
+      <li><strong>Desktop</strong> — XRDP+XFCE только loopback 3389 через тоннель <code>-L 13389</code>; Guacamole позже. <em>[ ]</em></li>
+      <li><strong>Витрины, школа, журнал</strong> — school (Access List), spiral.stratum.is, counter, ioainet.tech в самом конце. <em>[ ]</em></li>
+      <li><strong>VPN (долг)</strong> — Amnezia Premium основной; WireGuard/Xray — в конец работ по стекам, имена без <code>vpn</code>, 443 не трогать. <em>[ ]</em></li>
+      <li><strong>Финал и аудит</strong> — внешний скан, restore-drill, ревизия ключей/секретов, приёмка. <em>[ ]</em></li>
+    </ol>
+    <h2>Ближайшие шаги</h2>
+    <ul>
+      <li>3.1 Authelia (SSO 2FA) — NPM forward-auth для <code>core.ioainet.io</code> (после явного «да» владельца; учётку и 2FA создаёт владелец).</li>
+      <li>3.2 socket-proxy (read-only для Dozzle/Kuma, узкий write для Portainer).</li>
+      <li>3.3 Бэкапы: restic + восстановление NPM/Portainer/portal до DSH.</li>
+    </ul>
+    <h2>Долги (владелец + агент, 20.12.2026)</h2>
+    <ul>
+      <li><code>core.ioainet.io</code> — дополнительно закрыть NPM Access List (логин/пароль) позже; текущая защита — ACL «Tunnel only» (IP-allowlist) + тоннель; делать как доп. слой после/вместе с Authelia.</li>
+    </ul>
+  </main>
+</body>
+</html>
