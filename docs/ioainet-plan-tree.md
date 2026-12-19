@@ -22,13 +22,13 @@
 ### 0.3 Правила, Хронос, доступ
 - [x] Правила визуального управления — [ioainet-operations-rules.md](ioainet-operations-rules.md); сессия 2 — [промт](sessions/2026-12-19-ioainet-stack-rules-2.md).
 - [x] Chronos MVP-1 `scripts/chronos-event.mjs`; 3 календаря (Яндекс/iOS CalDAV) — позже.
-- [ ] **Hostkey:** владелец вставляет публичный ключ из [ioainet-hostkey.md](ioainet-hostkey.md); после — старт сессии 2.
+- [~] **Hostkey:** сервер поднят (`212.108.82.12`), порт 22 открыт; SSH-ключ ed25519/RSA для `ioainet` и `root` отклонён (`Permission denied`); API-ключ `ioainet_io_agent` активен с IP ACL `82.23.177.216/32`, токен агенту не передан. Ждём добавления ключа в `authorized_keys` или токена в файл.
 
 ## 1. Доступ и периметр
 
 ### 1.1 Hostkey / SSH
-- [ ] 1.1.1 Владелец добавляет ключ `ioainet-server-access-20261219` в панель Hostkey/пользователю `ioainet`.
-- [ ] 1.1.2 Проверить `ssh -p 2222 ioainet@212.108.82.12` (только ключ), `hostname`, ОС, RAM/диск, TZ `Europe/Moscow`.
+- [~] 1.1.1 Владелец добавляет ключ `ioainet-server-access-20261219` в панель Hostkey/пользователю `ioainet` (19.12.2026: сервер поднят, SSH слушает порт 22, но наш ключ в `authorized_keys` ещё не попал — `Permission denied`).
+- [~] 1.1.2 Проверить `ssh -p 2222 ioainet@212.108.82.12` (только ключ), `hostname`, ОС, RAM/диск, TZ `Europe/Moscow`. (19.12.2026: порт 2222 — Connection refused; порт 22 открыт, но ключи `ioainet_server_key`/RSA отклонены: `Permission denied (publickey,password)`; нужен ключ в `authorized_keys` или токен Hostkey API.)
 - [ ] 1.1.3 Снапшот «clean-01» у провайдера; зафиксировать консоль/снимок для отката.
 - [ ] 1.1.4 Read-only инвентаризация: порты, UFW, Docker, `sshd -T`, свободные порты 80/443/2222/3389.
 
@@ -46,17 +46,17 @@
 ## 2. Первые контейнеры
 
 ### 2.1 Portainer
-- [ ] 2.1.1 Проверить актуальный тег+digest `portainer/portainer-ce`; compose с комментариями, pinned digest, healthcheck, лимиты; 9443 только `127.0.0.1`/тоннель.
+- [~] 2.1.1 Проверить актуальный тег+digest `portainer/portainer-ce`; compose с комментариями, pinned digest, healthcheck, лимиты; 9443 только `127.0.0.1`/тоннель. (19.12.2026: тег 2.45.6 + digest проверены по Docker Hub; рабочая копия `infra/portainer/docker-compose.yml` готова; запуск ждёт SSH-доступа.)
 - [ ] 2.1.2 Бэкап/откат; поднять через bootstrap; 2FA; свой admin; отдельный API-токен для агента (600).
 - [ ] 2.1.3 Проверить: UI через тоннель, порт снаружи закрыт, контейнер healthy, запись в `chronos`.
 
 ### 2.2 Nginx Proxy Manager (NPM)
-- [ ] 2.2.1 Compose: 80/443 наружу; админка 81 только loopback/тоннель; pinned digest; комментарии; `DOCKER-USER`; бэкап/откат.
+- [~] 2.2.1 Compose: 80/443 наружу; админка 81 только loopback/тоннель; pinned digest; комментарии; `DOCKER-USER`; бэкап/откат. (19.12.2026: тег 2.17.1 + digest проверены; `infra/nginx/docker-compose.yml` готов; ждёт SSH.)
 - [ ] 2.2.2 Поднять; свой admin/2FA; Let's Encrypt; проверить 80→443, сертификаты, внешний скан.
 - [ ] 2.2.3 **NPM-хост `core.ioainet.io`** (тоннель/SSO/ACL) и базовый proxy на будущий portal — сразу после NPM.
 
 ### 2.3 core.ioainet.io (сразу после NPM)
-- [ ] 2.3.1 Поднять лёгкий `portal` (страницы `core`, `stacks`, `control`, `chronos`); только внутри; NPM-хост `core`.
+- [~] 2.3.1 Поднять лёгкий `portal` (страницы `core`, `stacks`, `control`, `chronos`); только внутри; NPM-хост `core`. (19.12.2026: каркас страниц и compose `infra/portal/` готовы; ждёт SSH.)
 - [ ] 2.3.2 Доступ: тоннель + SSO 2FA (Authelia — шаг 3.1); до этого NPM ACL «Tunnel only».
 - [ ] 2.3.3 Проверить: `core` открывается через тоннель, снаружи 401/403, TLS валиден; запись в `chronos`.
 - [ ] 2.3.4 Страница прогресса: ссылка на это дерево/статусы; обновлять после каждого шага.

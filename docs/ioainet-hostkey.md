@@ -9,7 +9,15 @@
 ```
 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL6xxgapHa3I7jiWjeP0a8UVpAO4repyOTN9PKiolOmM ioainet-server-access-20261219
 ```
-
+- В панели: «Пользовательское имя» = `ioainet-server-access-20261219`, а в поле ключа — одна строка без бэктиков/переводов строк. Вариант без комментария (если панель ругается на формат):
+```
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL6xxgapHa3I7jiWjeP0a8UVpAO4repyOTN9PKiolOmM
+```
+- Альтернатива для панелей, требующих RSA (`ssh-rsa`): RSA 4096, приватная часть — `secrets/ioainet_server_key_rsa` (gitignored, 600), публичная:
+```
+ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQC9wAnappZXxOgznwNufk+sRxynojba1JXFmMyNvk9/dEBXa9uoTbmCculjijIQ+BtefO0CmtME96l9B58S4vBDI7CS9z+SEBaOUwIP+UIjH/gSKP8eafsROfTE+YlMkUaMn9SP5VhuHxV/WXxCNv7HGeZs9Y2O/T4Zm2Rw7fdoQlVY4/x+tXuzhwe1TbuCNwsUCjhV/RnASxELS1Wqt8BbyTKDN+p/92jm82T/NQykgFP9VAXPuPcXhJqc8IGRlxmLeNPfDZMkZ7HrU0TvHToT9d4CbKMvYENhPyUjfMn4KRgZ4z9s+C2X590hFajsXCl/mjoiRDYsc2qv9jpeEGqTSYKjoz5oCpaA0C4Eq9G6pDr4KFg1ok5cOlDu3hP0ki4TrgQQFfU/0+KucJHv2pN1oppLMRDKhmdmwNVAwAOHqVbRbAA9Jv1G0psJKK0iSbJoPXg1IpU4ZrlpfssGSEIazh6bBY08qXxXYSa8IvKHgoIJ8+1gUs3srqaaHzO8fG5lZGtYsPPuobPY6BoC1r9Hi/BJ04vdHbuGoSrEli3uzvJc0pEtIbeVWjDSJKAMgeNqCDpLmLvSdqvuK1NQ2KbZarC6VfrywkVX+C95RSM/pM8yerc447imO4tfsLR3xtNb07i5Q727N4TSf0c0eP5eJa6Xuz/0o7Ssb+0EzkP2Nw== ioainet-server-access-rsa-20261219
+```
+- **IP ACL** — это отдельное поле (белый список IP для панели/API-ключа), не поле SSH-ключа. Синтаксис: только IPv4 или CIDR `/0`–`/32`, несколько — через пробел/запятую/точку с запятой; пусто = без ограничений. Исходящий IP агента (проверен 19.12.2026): `82.23.177.216` → в ACL для агента `82.23.177.216/32` (+ свой IP владельца, иначе можно потерять доступ к панели).
 - Приватная часть: `/root/ioainet_server_key` (600; вне репозитория; не коммитить).
 - Назначение: первичный доступ к новому серверу `212.108.82.12` для hardening и первого
   bootstrap (`portainer`/`nginx`), до перехода на ежедневное управление через Portainer.

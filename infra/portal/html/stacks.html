@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ioainet · стеки</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Стеки</h1>
+    <p class="muted"><a href="index.html">← на главную</a></p>
+  </header>
+  <main>
+    <p>Рабочие копии compose — в репозитории <code>infra/&lt;стек&gt;/docker-compose.yml</code>;
+       источник истины на сервере — stack file в Portainer.</p>
+    <ul>
+      <li><strong>portainer</strong> — Portainer CE 2.45.6 (pinned digest); <code>127.0.0.1:9443</code>, доступ через тоннель.</li>
+      <li><strong>nginx</strong> — Nginx Proxy Manager 2.17.1 (pinned digest); 80/443 публично, 81 — loopback.</li>
+      <li><strong>portal</strong> — nginx 1.27-alpine (pinned digest); внутренняя сеть <code>ioainet_net</code>, наружу не публикуется.</li>
+    </ul>
+    <p>Полная карта — <code>docs/ioainet-stacks.md</code>.</p>
+  </main>
+</body>
+</html>

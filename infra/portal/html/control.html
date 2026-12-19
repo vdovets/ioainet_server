@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ioainet · управление</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Управление</h1>
+    <p class="muted"><a href="index.html">← на главную</a></p>
+  </header>
+  <main>
+    <p>Владелец управляет через Portainer/UI; агент — API/UI; терминал — только break-glass
+       (<code>docs/ioainet-operations-rules.md</code>).</p>
+    <ul>
+      <li>Portainer — через SSH-тоннель: <code>ssh -L 19443:127.0.0.1:9443 ioainet@212.108.82.12</code>, затем <code>https://127.0.0.1:19443</code>.</li>
+      <li>NPM — через SSH-тоннель: <code>ssh -L 181:127.0.0.1:81 ioainet@212.108.82.12</code>, затем <code>http://127.0.0.1:181</code>.</li>
+      <li>Админ-операции — только скриптами (бэкап → проверка → откат), без ручных правок в проде.</li>
+    </ul>
+  </main>
+</body>
+</html>

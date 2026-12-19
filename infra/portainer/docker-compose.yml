@@ -1,0 +1,40 @@
+# Стек portainer: визуальное управление стеками/контейнерами (первый стек).
+# Рабочая копия из репозитория; источник истины на сервере — stack file в Portainer.
+# Правила: docs/ioainet-operations-rules.md (pinned digest, комментарии, loopback-порты).
+services:
+  portainer:
+    # Официальный образ Portainer CE; тег 2.45.6 + digest проверены 19.12.2026 по Docker Hub.
+    image: portainer/portainer-ce:2.45.6@sha256:5f54937b7cd8db38d917f529153ad77bdd79752fc6beef9b34b45c6ef305ab9f
+    container_name: portainer
+    restart: unless-stopped
+    # HTTP (9000) отключён, работает только HTTPS 9443.
+    command: ["--http-disabled"]
+    # Только loopback: доступ владельцу/агенту через SSH-тоннель (-L 9443/19443), наружу не публикуется.
+    ports:
+      - "127.0.0.1:9443:9443"
+    volumes:
+      # Данные Portainer (БД, пользователи, 2FA, стеки) — входит в бэкап.
+      - portainer_data:/data
+      # Docker API для управления стеками; на этапе 3.2 (socket-proxy) заменить на прокси.
+      - /var/run/docker.sock:/var/run/docker.sock
+    # Проверка живости (HTTPS самоподписанный, поэтому -k).
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-check-certificate -q -O /dev/null https://127.0.0.1:9443/api/system/status || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    # Лимиты ресурсов.
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 512M
+    # Без повышения привилегий внутри контейнера.
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  # Именованный том данных Portainer.
+  portainer_data:
+    name: portainer_data

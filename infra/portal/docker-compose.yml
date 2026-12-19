@@ -1,0 +1,32 @@
+# Стек portal: лёгкий внутренний портал core.ioainet.io (стартовые страницы).
+# Наружу не публикуется: доступ только через NPM-хост core.ioainet.io за тоннелем/ACL.
+services:
+  portal:
+    # Официальный nginx; тег 1.27-alpine + digest проверены 19.12.2026 по Docker Hub.
+    image: nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+    container_name: portal
+    restart: unless-stopped
+    volumes:
+      # Статические страницы портала (core, stacks, control, chronos) — только чтение.
+      - ./html:/usr/share/nginx/html:ro
+    # Общая сеть с NPM; порты наружу не публикуются.
+    networks:
+      - ioainet_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  # Сеть создаётся стеком nginx (NPM); portal подключается как внешнюю.
+  ioainet_net:
+    external: true

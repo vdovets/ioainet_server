@@ -1,0 +1,47 @@
+# Стек nginx (Nginx Proxy Manager, NPM): внешний вход 80/443, TLS Let's Encrypt, маршруты.
+# Рабочая копия из репозитория; источник истины на сервере — stack file в Portainer.
+services:
+  npm:
+    # Официальный образ NPM; тег 2.17.1 + digest проверены 19.12.2026 по Docker Hub.
+    image: jc21/nginx-proxy-manager:2.17.1@sha256:d2af7b6fd844a03d20a4db93d0ec78391d66a87d71682ea84865bbb2493ad7de
+    container_name: npm
+    restart: unless-stopped
+    # 80/443 — публично (Certbot HTTP-01 и проксирование); 81 — только loopback (админка через тоннель).
+    ports:
+      - "80:80"
+      - "443:443"
+      - "127.0.0.1:81:81"
+    volumes:
+      # Данные NPM (БД с хостами/сертификатами/ACL) — бэкапить.
+      - npm_data:/data
+      # Сертификаты Let's Encrypt.
+      - npm_letsencrypt:/etc/letsencrypt
+    # Общая сеть с portal и будущими веб-стеками.
+    networks:
+      - ioainet_net
+    # Проверка живости: админка отвечает на loopback:81.
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"require('http').get('http://127.0.0.1:81/', r => process.exit(r.statusCode < 500 ? 0 : 1)).on('error', () => process.exit(1))\""]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    # Лимиты ресурсов.
+    deploy:
+      resources:
+        limits:
+          cpus: "0.75"
+          memory: 768M
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  # Именованная сеть: её же используют portal и другие веб-стеки.
+  ioainet_net:
+    name: ioainet_net
+
+volumes:
+  npm_data:
+    name: npm_data
+  npm_letsencrypt:
+    name: npm_letsencrypt

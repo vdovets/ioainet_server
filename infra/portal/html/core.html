@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ioainet · core</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Core</h1>
+    <p class="muted"><a href="index.html">← на главную</a></p>
+  </header>
+  <main>
+    <h2>Сервер</h2>
+    <ul>
+      <li>Хост: <code>212.108.82.12</code> (Hostkey), зона <code>ioainet.io</code>.</li>
+      <li>Вход: Nginx Proxy Manager (80/443), админки — только loopback/тоннель.</li>
+      <li>План: <code>docs/ioainet-plan-tree.md</code> (блоки 0–8, статусы <code>[x]/[ ]/[~]</code>).</li>
+    </ul>
+    <h2>Этапы</h2>
+    <ol>
+      <li>Доступ SSH и периметр.</li>
+      <li>Portainer + NPM + portal (<code>core.ioainet.io</code>).</li>
+      <li>Authelia, socket-proxy, бэкап/восстановление.</li>
+      <li>DSH, 1MCP, code-server, наблюдение.</li>
+      <li>Desktop, витрины, школа, журнал, VPN (долг), финальный аудит.</li>
+    </ol>
+  </main>
+</body>
+</html>
