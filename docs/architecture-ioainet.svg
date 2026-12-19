@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1460" viewBox="0 0 1900 1460" font-family="'DejaVu Sans',Arial,sans-serif">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+</defs>
+<rect x="0" y="0" width="1900" height="1460" fill="#f7f6f2"/>
+<text x="40" y="38" font-size="22" font-weight="bold" fill="#1f2937">ioainet — целевая карта инфраструктуры (решения владельца 19.12.2026)</text>
+<text x="40" y="59" font-size="12" fill="#475569">Сервер 212.108.82.12 · 8 vCPU / 32 GB / 240 GB NVMe · ioainet.io · vdovets/ioainet_server · без Plane и BTC · вместо Plane — Яндекс Календарь 360 + MCP</text>
+<rect x="40" y="72" width="580" height="184" rx="12" fill="none" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6 5"/>
+<text x="52" y="90" font-size="11" font-weight="bold" fill="#475569" text-anchor="start">ВНЕШНИЙ МИР</text>
+<rect x="55" y="96" width="250" height="46" rx="8" fill="#eef2f7" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="64" y="112" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">Владелец (ноутбук/телефон)</text>
+<text x="64" y="127" font-size="9.3" font-weight="normal" fill="#1f2937" text-anchor="start">через тоннель — вся админ-плоскость</text>
+<rect x="320" y="96" width="285" height="46" rx="8" fill="#eef2f7" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="329" y="112" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">Telegram: @ioainet_tg_bot</text>
+<text x="329" y="127" font-size="9.3" font-weight="normal" fill="#1f2937" text-anchor="start">новый бот; чаты, темы, алерты, отчёты</text>
+<rect x="55" y="152" width="250" height="46" rx="8" fill="#eef2f7" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="64" y="168" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">Посетители</text>
+<text x="64" y="183" font-size="9.3" font-weight="normal" fill="#1f2937" text-anchor="start">ioainet.tech / www — портал проекта</text>
+<rect x="320" y="152" width="285" height="46" rx="8" fill="#eef2f7" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="329" y="168" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">Яндекс 360 (SaaS)</text>
+<text x="329" y="183" font-size="9.3" font-weight="normal" fill="#1f2937" text-anchor="start">Календарь 360 (+Почта/Диск — по решению)</text>
+<rect x="55" y="208" width="250" height="42" rx="8" fill="#eef2f7" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="64" y="224" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">GitHub: vdovets/ioainet_server</text>
+<text x="64" y="239" font-size="9.3" font-weight="normal" fill="#1f2937" text-anchor="start">репо, PR/CI, релизные теги</text>
+<rect x="320" y="208" width="285" height="42" rx="8" fill="#eef2f7" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="329" y="224" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">DNS reg.ru</text>
+<text x="329" y="239" font-size="9.3" font-weight="normal" fill="#1f2937" text-anchor="start">зоны ioainet.*; сайты на хостинге reg.ru</text>
+<rect x="640" y="72" width="590" height="184" rx="12" fill="none" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6 5"/>
+<text x="652" y="90" font-size="11" font-weight="bold" fill="#475569" text-anchor="start">ПЕРИМЕТР: ПУБЛИЧНО ТОЛЬКО ЯВНО ПУБЛИЧНОЕ</text>
+<rect x="655" y="96" width="560" height="62" rx="8" fill="#fdf1e0" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="664" y="112" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">ТОННЕЛЬ — WireGuard / Tailscale / SSH (тип уточнить)</text>
+<text x="664" y="127" font-size="9.3" font-weight="normal" fill="#1f2937" text-anchor="start">вся админ-плоскость: core, agents, status, logs, nginx admin, Portainer, SSH, MCP</text>
+<text x="664" y="139.7" font-size="9.3" font-weight="normal" fill="#1f2937" text-anchor="start">снаружи портов админки нет; NPM Access List «Tunnel only»; ключи только у владельца/агента</text>
+<rect x="655" y="170" width="270" height="78" rx="8" fill="#fdf1e0" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="664" y="186" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">NPM :80/:443 (публично)</text>
+<text x="664" y="201" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">публично: ioainet.tech (+www) — портал проекта;</text>
+<text x="664" y="213.2" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">сайты ioainet.* — на хостинге reg.ru (не наш сервер);</text>
+<text x="664" y="225.4" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">всё остальное NPM -&gt; 404/закрыто; TLS Let’s Encrypt;</text>
+<text x="664" y="237.6" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">порт 81 (админка NPM) — только 127.0.0.1/тоннель</text>
+<rect x="940" y="170" width="275" height="78" rx="8" fill="#fdf1e0" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="949" y="186" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">SSH 22/2222 (решение: тоннель/IP)</text>
+<text x="949" y="201" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">только ключ, без пароля; user/port — позже;</text>
+<text x="949" y="213.2" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">стремимся: SSH только из тоннеля или IP-allowlist;</text>
+<text x="949" y="225.4" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">пароль/root-пароль запрещены; fail2ban;</text>
+<text x="949" y="237.6" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">проверять sshd -T, а не только sshd_config</text>
+<rect x="1250" y="72" width="620" height="184" rx="12" fill="none" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6 5"/>
+<text x="1262" y="90" font-size="11" font-weight="bold" fill="#475569" text-anchor="start">ВНЕШНИЕ СЕРВИСЫ, КУДА ХОДИМ ИЗ СЕРВЕРА (ИСХОДЯЩИЕ)</text>
+<text x="1264" y="110" font-size="9.4" font-weight="normal" fill="#1f2937" text-anchor="start">Telegram API → бот @ioainet_tg_bot (tgbridge, алерты, отчёты)</text>
+<text x="1264" y="122.8" font-size="9.4" font-weight="normal" fill="#1f2937" text-anchor="start">Яндекс 360 MCP/API → Календарь 360 (OAuth, HTTPS)</text>
+<text x="1264" y="135.6" font-size="9.4" font-weight="normal" fill="#1f2937" text-anchor="start">Яндекс Диск → своя папка ioainet-backups (свой пароль restic)</text>
+<text x="1264" y="148.4" font-size="9.4" font-weight="normal" fill="#1f2937" text-anchor="start">SMTP @stratum.is → ioainet_alert@stratum.is (свои папки/правила)</text>
+<text x="1264" y="161.2" font-size="9.4" font-weight="normal" fill="#1f2937" text-anchor="start">GitHub → репо vdovets/ioainet_server; Let’s Encrypt; реестры/apt/Trivy</text>
+<text x="1264" y="174" font-size="9.4" font-weight="normal" fill="#1f2937" text-anchor="start">API моделей (DeepSeek и др.) — свои ключи (dsh)</text>
+<rect x="40" y="270" width="1190" height="1005" rx="14" fill="#f7f5ef" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="55" y="291" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">ХОСТ ioainet · 212.108.82.12 · 8 vCPU / 32 GB / 240 GB NVMe · Ubuntu LTS · Docker (live-restore) · 172.21.0.0/16 (proxy_net 172.21.0.0/24)</text>
+<text x="55" y="307" font-size="9.3" font-weight="normal" fill="#475569" text-anchor="start">Снаружи: 80/443 (NPM) + тоннель; 22/2222 — только тоннель/IP-allowlist; Docker-publish на 0.0.0.0 запрещён; ufw + security group провайдера + DOCKER-USER</text>
+<rect x="55" y="318" width="1160" height="500" rx="10" fill="#eaf3ea" stroke="#86a789" stroke-width="1.3"/>
+<text x="68" y="337" font-size="11" font-weight="bold" fill="#22543d" text-anchor="start">proxy_net — 172.21.0.0/24 (Docker external) · сервисы не публикуют порты на хост · админ-доступ только через тоннель</text>
+<rect x="70" y="350" width="268" height="82" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="79" y="366" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">infra: npm (NPM)</text>
+<text x="79" y="381" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">jc21/nginx-proxy-manager:2.17.1</text>
+<text x="79" y="393.2" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">:80/:443, TLS LE, ACL Tunnel only</text>
+<text x="79" y="405.4" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">единственный публичный HTTP(S)-вход</text>
+<text x="79" y="417.6" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">авто-обновление сертификатов</text>
+<rect x="355" y="350" width="268" height="82" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="364" y="366" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">portal (nginx:1.27)</text>
+<text x="364" y="381" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">core.ioainet.io — только тоннель</text>
+<text x="364" y="393.2" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">внутренний портал владельца</text>
+<text x="364" y="405.4" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">69 страниц offlinenet → свой набор</text>
+<text x="364" y="417.6" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">сборка из docs/portal-подобной</text>
+<rect x="640" y="350" width="268" height="82" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="649" y="366" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">monitor: kuma (+dozzle опц.)</text>
+<text x="649" y="381" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">kuma 2.5.12: мониторы + push</text>
+<text x="649" y="393.2" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">status./logs. — только тоннель</text>
+<text x="649" y="405.4" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">алерты → @ioainet_tg_bot + почта</text>
+<text x="649" y="417.6" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">dozzle — через socket-proxy</text>
+<rect x="925" y="350" width="268" height="82" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="934" y="366" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">tunnel (хост или контейнер)</text>
+<text x="934" y="381" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">WireGuard / Tailscale / SSH (уточнить)</text>
+<text x="934" y="393.2" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">весь админ-доступ только оттуда</text>
+<text x="934" y="405.4" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">замена x-ui (3x-ui не переносим)</text>
+<text x="934" y="417.6" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">ключи только у владельца/агента</text>
+<rect x="70" y="447" width="268" height="82" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="79" y="463" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">dsh — официальный «из коробки»</text>
+<text x="79" y="478" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">без кастомного stratum/dsh</text>
+<text x="79" y="490.2" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">agents.ioainet.io → :3080 (тоннель)</text>
+<text x="79" y="502.4" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">workspace: /srv/ioainet/volume</text>
+<text x="79" y="514.6" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">свои ключи AI; профиль новый</text>
+<rect x="355" y="447" width="268" height="82" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="364" y="463" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">tgbridge — новый бот</text>
+<text x="364" y="478" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">@ioainet_tg_bot (новый токен)</text>
+<text x="364" y="490.2" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">HTTP /api + WS /api/remote.mux → dsh</text>
+<text x="364" y="502.4" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">:8098 /health /notify /inventory</text>
+<text x="364" y="514.6" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">наружу порт не публикуется</text>
+<rect x="640" y="447" width="268" height="82" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="649" y="463" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">yandex-mcp — замена Plane (новый)</text>
+<text x="649" y="478" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">MCP-шлюз: mcp_servers/tools/call</text>
+<text x="649" y="490.2" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">→ Яндекс Календарь 360 (OAuth HTTPS)</text>
+<text x="649" y="502.4" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">Calendar; Mail/Disk — по решению</text>
+<text x="649" y="514.6" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">только proxy_net; локальной БД нет</text>
+<rect x="925" y="447" width="268" height="82" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="934" y="463" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">mcp/поиск/речь — опционально</text>
+<text x="934" y="478" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">search-mcp → searxng (позже)</text>
+<text x="934" y="490.2" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">stratum-mcp-аналог (позже)</text>
+<text x="934" y="502.4" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">stt whisper :9000 (позже)</text>
+<text x="934" y="514.6" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">ingress HMAC (позже)</text>
+<rect x="70" y="544" width="268" height="82" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="79" y="560" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">сайт ioainet.tech (портал проекта)</text>
+<text x="79" y="575" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">публичный портал + юр. страница</text>
+<text x="79" y="587.2" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">хостинг reg.ru ИЛИ наш NPM (уточнить)</text>
+<text x="79" y="599.4" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">свой TLS; www + редиректы</text>
+<text x="79" y="611.6" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">редиректы зон ioainet.* — reg.ru</text>
+<rect x="355" y="544" width="268" height="82" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="364" y="560" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">socket-proxy (docker.sock)</text>
+<text x="364" y="575" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">сырой docker.sock не монтируется</text>
+<text x="364" y="587.2" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">только ограниченный socket-proxy</text>
+<text x="364" y="599.4" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">или без него: autoheal/dozzle/beszel</text>
+<text x="364" y="611.6" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">portainer — опционально, через тоннель</text>
+<rect x="640" y="544" width="268" height="82" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="649" y="560" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">backup (хост, systemd)</text>
+<text x="649" y="575" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">restic 03:30 → /opt/backups/restic</text>
+<text x="649" y="587.2" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">офсайт → Яндекс Диск ioainet-backups</text>
+<text x="649" y="599.4" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">freshness + restore-drill</text>
+<text x="649" y="611.6" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">свой пароль restic; не stratum-backups</text>
+<rect x="925" y="544" width="268" height="82" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="934" y="560" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">dispatcher collector (хост)</text>
+<text x="934" y="575" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">каждые 60 с → /var/lib/ioainet/...</text>
+<text x="934" y="587.2" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">JSON → portal /admin.html, /dispatcher.html</text>
+<text x="934" y="599.4" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">ufw/fail2ban/trivy/timers — обзор</text>
+<text x="934" y="611.6" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">docker-метрики — через socket-proxy</text>
+<rect x="70" y="641" width="268" height="82" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="79" y="657" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">secrets (файлы 600)</text>
+<text x="79" y="672" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">/opt/stacks/*/secrets → /run/secrets:ro</text>
+<text x="79" y="684.2" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">свои ключи AI/SSH/Telegram/OAuth</text>
+<text x="79" y="696.4" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">в git и в чат не попадают</text>
+<text x="79" y="708.6" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">check-secrets перед PR</text>
+<rect x="355" y="641" width="268" height="82" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="364" y="657" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">алерты</text>
+<text x="364" y="672" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">Kuma/скрипты → @ioainet_tg_bot</text>
+<text x="364" y="684.2" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">ioainet_alert@stratum.is</text>
+<text x="364" y="696.4" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">свои папки и правила сортировки</text>
+<text x="364" y="708.6" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">порог: диск 70/80/90%, бэкап, серт.</text>
+<rect x="640" y="641" width="268" height="82" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="649" y="657" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">почта (не контейнер)</text>
+<text x="649" y="672" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">@ioainet.io — хостинг reg.ru</text>
+<text x="649" y="684.2" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">основная почта проекта — @stratum.is</text>
+<text x="649" y="696.4" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">сборщик ящиков @ioainet.io (свой)</text>
+<text x="649" y="708.6" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">своя система адресов и фильтров</text>
+<rect x="925" y="641" width="268" height="82" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="934" y="657" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">внешний dead-man — ОТЛОЖЕНО</text>
+<text x="934" y="672" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">когда будет 2-я независимая машина</text>
+<text x="934" y="684.2" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">внешняя проверка доступности</text>
+<text x="934" y="696.4" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">алерт в TG + почту</text>
+<text x="934" y="708.6" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">до этого — только внутренние пороги</text>
+<rect x="70" y="742" width="1125" height="60" rx="8" fill="#fff4f4" stroke="#d6a3a3" stroke-width="1.2"/>
+<text x="79" y="758" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">Сети и сервисы, которых в ioainet НЕТ</text>
+<text x="79" y="773" font-size="9.3" font-weight="normal" fill="#1f2937" text-anchor="start">plane (13 контейнеров) + plane-hook + plane_default · btc (3) + btc_btc_internal · x-ui + x-ui_xui_net · ollama + ollama_default (не в MVP)</text>
+<text x="79" y="785.7" font-size="9.3" font-weight="normal" fill="#1f2937" text-anchor="start">counter (журнал offlinenet.tech) · school · spiral-site · stub · кастомные образы stratum/dsh и stratum/btc-* — не переносим</text>
+<rect x="55" y="832" width="1150" height="64" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="64" y="848" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">Исключено (решение владельца)</text>
+<text x="64" y="863" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">Plane и всё связанное (plane, plane-hook, plane_default, таймеры plane-*, дампы Plane) · BTC-проект и всё связанное (btc, btc_btc_internal, btc-db-dump)</text>
+<text x="64" y="875.6" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">stratum/dsh (кастомный образ) · stratum/btc-* · x-ui (заменён тоннелем) · ollama (не в MVP) · journal/counter/school/spiral-site/stub (offlinenet-специфика)</text>
+<rect x="55" y="910" width="1150" height="88" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="64" y="926" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">Порты и периметр (как должно быть)</text>
+<text x="64" y="941" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">Снаружи: 80/tcp и 443/tcp (NPM) + порт тоннеля (UDP 51820 или выбранный). SSH 22/2222 — решение: только тоннель или IP-allowlist; пароль/root-пароль запрещены.</text>
+<text x="64" y="953.4" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">NPM admin 81, Portainer 9443 (если будет), Dozzle 8080, JSON-статусы портала — только 127.0.0.1 / через тоннель; сервисы в proxy_net на хост не публикуются.</text>
+<text x="64" y="965.8" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">Docker-publish на 0.0.0.0 ЗАПРЕЩЁН (обходит ufw). Проверка: ss -ltn показывает только 80/443 + тоннель (+ SSH по решению).</text>
+<text x="64" y="978.2" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">Дополнительно: security group провайдера, цепочка DOCKER-USER, ufw default deny incoming, fail2ban, auditd, unattended-upgrades.</text>
+<rect x="55" y="1012" width="1150" height="88" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="64" y="1028" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">docker.sock и контейнеры (как должно быть)</text>
+<text x="64" y="1043" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">Сырой /var/run/docker.sock НЕ монтируется в прикладные контейнеры (portainer, dozzle, autoheal, beszel-agent — только через ограниченный docker-socket-proxy или без него).</text>
+<text x="64" y="1055.4" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">Лимиты и гигиена: mem_limit/cpus/pids_limit, healthcheck, restart: unless-stopped, security_opt: no-new-privileges, cap_drop, где возможно — read-only rootfs.</text>
+<text x="64" y="1067.8" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">Логи: json-file max-size 10m, max-file 3; live-restore: true; default-address-pools 172.21.0.0/16 size 24 (не пересекать с туннелями/старыми 172.20.*).</text>
+<text x="64" y="1080.2" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">docker-метрики для диспетчера/портала — через socket-proxy (ограниченный набор API), не через сырой сокет.</text>
+<rect x="55" y="1114" width="1150" height="74" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="64" y="1130" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">GitHub, CI и релизы (с учётом опыта)</text>
+<text x="64" y="1145" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">Репо vdovets/ioainet_server, main защищён; изменения через PR; проверки: check-secrets, links, compose-drift, тесты; тег релиза &lt;проект&gt;-v&lt;версия&gt;.</text>
+<text x="64" y="1157.4" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">Секреты — только в файлах 600/Portainer Env; в git — только имена переменных; ключи записи в GitHub будут выданы отдельно (deploy key write / token Contents:write).</text>
+<text x="64" y="1169.8" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">Никаких старых ключей/секретов/сессий offlinenet; свой deploy key, свой CI, свой стек правил. Закоммичено локально; push ждёт ключ.</text>
+<rect x="1250" y="280" width="620" height="185" rx="10" fill="#fdeeea" stroke="#d6a99b" stroke-width="1.2"/>
+<text x="1264" y="302" font-size="11.5" font-weight="bold" fill="#7c2d12" text-anchor="start">БЭКАПЫ (решения владельца)</text>
+<text x="1264" y="320" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">restic 03:30 (таймер) → /opt/backups/restic (7д / 4нед / 6мес — пересчитать под 240 ГБ)</text>
+<text x="1264" y="332.6" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">офсайт → Яндекс Диск, СВОЯ папка ioainet-backups, свой токен и свой пароль restic</text>
+<text x="1264" y="345.2" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">все пароли независимые; старые stratum-backups и пароли не используются</text>
+<text x="1264" y="357.8" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">freshness (ежечасно) + restore-drill (ежемесячно); восстановление проверить ДО открытия порта</text>
+<text x="1264" y="370.4" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">бэкапят: /opt/stacks, /srv/ioainet/volume, юниты, /usr/local/bin; Plane/BTC данных нет</text>
+<text x="1264" y="383" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">Ollama-модели и тяжёлое — вне основного диска (Яндекс Диск/отдельный том)</text>
+<rect x="1250" y="480" width="620" height="175" rx="10" fill="#e9f1fb" stroke="#9db8d6" stroke-width="1.2"/>
+<text x="1264" y="502" font-size="11.5" font-weight="bold" fill="#1e3a8a" text-anchor="start">ПОЧТА И АЛЕРТЫ</text>
+<text x="1264" y="520" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">Telegram: новый бот @ioainet_tg_bot (свой токен @BotFather) — алерты, отчёты, чат</text>
+<text x="1264" y="532.6" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">Почта домена @ioainet.io — на хостинге reg.ru; основа проекта — @stratum.is</text>
+<text x="1264" y="545.2" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">своя система адресов: ioainet_alert@stratum.is и др. (свои папки/правила сортировки)</text>
+<text x="1264" y="557.8" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">сборщик писем из ящиков зоны @ioainet.io — свой процесс/стек с своими учётками</text>
+<text x="1264" y="570.4" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">Kuma/скрипты шлют в TG + на ioainet_alert@stratum.is; код бота — из offlinenet как основа</text>
+<rect x="1250" y="670" width="620" height="190" rx="10" fill="#eef7f6" stroke="#8bb8b1" stroke-width="1.2"/>
+<text x="1264" y="692" font-size="11.5" font-weight="bold" fill="#134e4a" text-anchor="start">ЯНДЕКС КАЛЕНДАРЬ 360 + MCP — замена Plane</text>
+<text x="1264" y="710" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">Календарь 360 — внешний сервис (SaaS): события, встречи, напоминания, участники</text>
+<text x="1264" y="722.6" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">yandex-mcp — локальный MCP-шлюз в proxy_net (без публикации порта): dsh/скрипты → шлюз → Яндекс</text>
+<text x="1264" y="735.2" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">официальные эндпоинты Яндекс 360 MCP (Streamable HTTP, Authorization: OAuth &lt;токен&gt;)</text>
+<text x="1264" y="747.8" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">в первую очередь Календарь (/v1/calendar/mcp): календари, события, участники</text>
+<text x="1264" y="760.4" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">Почта/Диск/Телемост/Админ — только если решим; токен на сервис, всё в secrets (600)</text>
+<text x="1264" y="773" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">своей БД нет; события/напоминания читают агент и таймеры; алерты — TG + почта</text>
+<text x="1264" y="785.6" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">Plane, plane-hook, plane_default, задачи/дампы Plane — отсутствуют</text>
+<rect x="1250" y="875" width="620" height="205" rx="10" fill="#f8fafc" stroke="#b6c2cf" stroke-width="1.2"/>
+<text x="1264" y="897" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">ОТКРЫТЫЕ ВОПРОСЫ (уточнить до старта)</text>
+<text x="1264" y="915" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">1. «DSH из коробки»: подтвердить — без кастомного stratum/dsh; способ запуска DSH и tgbridge</text>
+<text x="1264" y="927.4" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">2. ioainet.tech — хостинг reg.ru или наш сервер (NPM)?</text>
+<text x="1264" y="939.8" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">3. Тоннель: WireGuard / Tailscale / SSH; кто пользователи (владелец, агент, телефон)</text>
+<text x="1264" y="952.2" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">4. SSH: остаётся ли публичный 22/2222 или только тоннель/IP-allowlist</text>
+<text x="1264" y="964.6" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">5. MVP-набор сервисов — после проработки проекта и второго мнения Perplexity</text>
+<text x="1264" y="977" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">6. MCP Яндекс 360: только Календарь или ещё Почта/Диск/Телемост/Админ</text>
+<text x="1264" y="989.4" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">7. Юр. страница: что писать (ПДн, cookies, оферта, реквизиты, контакты)</text>
+<text x="1264" y="1001.8" font-size="9" font-weight="normal" fill="#1f2937" text-anchor="start">8. Ключ записи в GitHub (deploy key write / token Contents:write) — для push</text>
+<rect x="1250" y="1095" width="620" height="165" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="1264" y="1117" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">ОБРАЗЫ, СБОРКА, СЕКРЕТЫ</text>
+<text x="1264" y="1135" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">stratum/dsh не используем: DSH — официальный, «из коробки» на старте</text>
+<text x="1264" y="1147.6" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">stratum/btc-* не будет; свои теги (напр. ioainet/*) или официальные образы</text>
+<text x="1264" y="1160.2" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">registry (GHCR) — по решению; в compose — точный тег/digest, не latest</text>
+<text x="1264" y="1172.8" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">tgbridge: код бота из offlinenet (projects/tgbridge) — свой деплой/том</text>
+<text x="1264" y="1185.4" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">все пароли/ключи/токены — свои: SSH, restic, ACL, Portainer, Telegram, OAuth, AI</text>
+<text x="1264" y="1198" font-size="9.2" font-weight="normal" fill="#1f2937" text-anchor="start">проекты offlinenet и ioainet полностью разведены; данные не смешиваются</text>
+<path d="M 305 119 L 655 119" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="480" y="109" font-size="10" fill="#475569" text-anchor="middle" style="paint-order:stroke;stroke:#f7f6f2;stroke-width:4px">тоннель: WireGuard/SSH</text>
+<path d="M 305 175 L 655 185" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="480" y="170" font-size="10" fill="#475569" text-anchor="middle" style="paint-order:stroke;stroke:#f7f6f2;stroke-width:4px">HTTPS: ioainet.tech</text>
+<path d="M 930 158 L 800 170" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="870" y="168" font-size="10" fill="#475569" text-anchor="middle" style="paint-order:stroke;stroke:#f7f6f2;stroke-width:4px">Tunnel only</text>
+<path d="M 790 248 L 790 318" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="885" y="264" font-size="10" fill="#475569" text-anchor="middle" style="paint-order:stroke;stroke:#f7f6f2;stroke-width:4px">HTTPS → upstream</text>
+<path d="M 1250 700 L 1190 700" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M 1190 700 L 930 650" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="40" y="1290" width="1830" height="150" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="55" y="1312" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">ВХОДЫ И ВЫХОДЫ (кратко)</text>
+<text x="55" y="1330" font-size="9.8" font-weight="normal" fill="#1f2937" text-anchor="start">1. ПУБЛИЧНО: 80/443 → NPM → только ioainet.tech/www (портал проекта + юр. страница) — если хостинг наш; сайты зон ioainet.* — на хостинге reg.ru (DNS reg.ru).</text>
+<text x="55" y="1343.2" font-size="9.8" font-weight="normal" fill="#1f2937" text-anchor="start">2. ТОННЕЛЬ: владелец/агент → WireGuard (порт тоннеля) → NPM/127.0.0.1 → core.ioainet.io (portal:80), agents.ioainet.io (dsh:3080), status (kuma:3001), logs (dozzle:8080),</text>
+<text x="55" y="1356.4" font-size="9.8" font-weight="normal" fill="#1f2937" text-anchor="start">   nginx.ioainet.io (npm:81), Portainer 9443 — только из тоннеля; NPM Access List «Tunnel only» на админ-хостах; из интернета — 404/закрыто (даже форма логина).</text>
+<text x="55" y="1369.6" font-size="9.8" font-weight="normal" fill="#1f2937" text-anchor="start">3. TELEGRAM: @ioainet_tg_bot → tgbridge → HTTP /api + WS /api/remote.mux → dsh; tgbridge: :8098 /health /notify /inventory (внутри proxy_net); голос → stt (если включён).</text>
+<text x="55" y="1382.8" font-size="9.8" font-weight="normal" fill="#1f2937" text-anchor="start">4. ЯНДЕКС 360: yandex-mcp → официальные MCP-эндпоинты Календаря (OAuth, HTTPS) → календари/события/участники; шлюз только в proxy_net; наружу порт не публикуется.</text>
+<text x="55" y="1396" font-size="9.8" font-weight="normal" fill="#1f2937" text-anchor="start">5. БЭКАП/АЛЕРТЫ: хост-таймеры → restic /opt/backups/restic → Яндекс Диск (ioainet-backups, свой пароль); Kuma/скрипты → @ioainet_tg_bot + ioainet_alert@stratum.is;</text>
+<text x="55" y="1409.2" font-size="9.8" font-weight="normal" fill="#1f2937" text-anchor="start">   внешний dead-man — отложен до 2-й независимой машины. 6. ИСХОДЯЩИЕ: Telegram API, Яндекс 360, Яндекс Диск, GitHub, Let’s Encrypt, SMTP @stratum.is, реестры/apt/Trivy, API моделей.</text>
+<text x="55" y="1422.4" font-size="9.8" font-weight="normal" fill="#1f2937" text-anchor="start">7. ВНУТРИ: dsh → yandex-mcp; dsh/tgbridge → /run/secrets:ro; portal → tgbridge:8098 (если нужны /tags, /inventory, /scripts); docker.sock — только через socket-proxy; Plane/BTC отсутствуют.</text>
+</svg>
