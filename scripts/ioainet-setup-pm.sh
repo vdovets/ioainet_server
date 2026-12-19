@@ -88,7 +88,8 @@ elif [ "$API_CODE" = 409 ]; then
   echo "Portainer admin уже создан — продолжаем"
 elif [ "$API_CODE" = 403 ] || [ "$API_CODE" = 400 ]; then
   # Новые версии Portainer требуют X-Setup-Token из лога контейнера при первой инициализации.
-  SETUP_TOK=$(ssh_run "sudo docker logs portainer 2>&1 | grep -i 'setup token' | tail -1 | grep -oE '[A-Za-z0-9_-]{16,}' | tail -1" || true)
+  # Portainer >=2.43 печатает в лог строку «setup_token=<hex>» (или --no-setup-token).
+  SETUP_TOK=$(ssh_run "sudo docker logs portainer 2>&1 | grep -oE 'setup_token=[A-Za-z0-9_-]+' | tail -1 | cut -d= -f2" || true)
   if [ -n "$SETUP_TOK" ]; then
     cmd="umask 077; curl -sk -m 30 -sS -X POST '$P_BASE/users/admin/init' -H 'Content-Type: application/json' -H 'X-Setup-Token: $SETUP_TOK' -w '\\n%{http_code}'"
     out=$(printf '%s' "$init_payload" | ssh_run "$cmd --data-binary @-")
