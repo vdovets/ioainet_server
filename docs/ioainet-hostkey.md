@@ -72,3 +72,11 @@ ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQC9wAnappZXxOgznwNufk+sRxynojba1JXFmMyNvk9/
 - Рабочий путь без панели: карточка сервера → «Консоль» → вход `root` (пароль задан при заказе/сбрасывается в карточке) →
   построчно выполнить команды из чата (useradd ioainet, authorized_keys с нашим ключом, sudoers).
 - Ожидаемое место токена API для агента: `secrets/hostkey_api_key` (600, gitignored); на 19.12.2026 вечер — файла нет.
+
+## 19.12.2026 ~21:56 MSK — переустановка
+
+- Владелец начал переустановку сервера: выбрана Ubuntu 26.04, при установке вставлен наш ed25519 ключ
+  `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL6xxgapHa3I7jiWjeP0a8UVpAO4repyOTN9PKiolOmM`.
+- Пока идёт установка, порты 22/2222/80/443 закрыты. После завершения первым проверить вход
+  `root@212.108.82.12:22` по ключу `/root/ioainet_server_key`, затем создать `ioainet` + sudo.
+- Промт новой сессии: [sessions/2026-12-19-ioainet-clean-start.md](sessions/2026-12-19-ioainet-clean-start.md).
