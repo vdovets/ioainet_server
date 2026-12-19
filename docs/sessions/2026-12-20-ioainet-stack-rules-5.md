@@ -2,13 +2,13 @@
 
 **Строка открытия:** «Прочитай `docs/sessions/2026-12-20-ioainet-stack-rules-5.md`, `docs/ioainet-operations-rules.md`, `docs/ioainet-security-access.md`, `docs/ioainet-plan-tree.md` и продолжай».
 
-## Состояние на входе (20.12.2026 ~02:00 MSK)
+## Состояние на входе (20.12.2026 ~02:07 MSK)
 - После полного сброса (без бэкапа) пройдена точка 0; hardening, SSH 2222 и тоннель сохранены.
 - Portainer 2.45.6 поднят чисто через bootstrap; владелец САМ создал администратора и API-токен.
 - Токен владельца: `secrets/portainer_api_token` (600), проверен: `admin`, Role 1; endpoint `local` id=3.
 - NPM 2.17.1 развёрнут через Portainer API стеком `nginx` (stack id=1, endpoint 3), healthy; 80/443 наружу, 81 loopback.
 - Владелец сам создал администратора NPM и включил 2FA на своей учётке.
-- Агентская учётка NPM: локальный email теперь строчный `agent_ioainet_io@stratum.is` (600), пароль из `secrets/npm_agent_password` ПОДХОДИТ к bcrypt-хешу. НО в БД NPM email всё ещё `Agent_ioainet_io@stratum.is` (с заглавной A), пользователь id=2 активен, is_deleted=0, roles=[], права manage выданы. Вход 400: NPM делает `identity.toLowerCase()` и `WHERE email = ?` — не находит. Нужно поменять email именно в NPM Users (не только локальный файл) на `agent_ioainet_io@stratum.is`.
+- Агентская учётка NPM: владелец сменил email на строчный `agent_ioainet_io@stratum.is`; вход проверен: `POST /api/tokens` → token OK, срок `2026-12-20T23:06:25Z`. Токен и срок сохранены в `secrets/npm_session_token`, `secrets/npm_session_token_expires` (600). Учётка id=2, активна, roles=[], права `manage`: proxy_hosts, redirection_hosts, dead_hosts, streams, access_lists, certificates; 2FA агентской учётки не требуется (2FA включена у владельца).
 - ACL «Tunnel only», сертификат, хост `core.ioainet.io` и portal после сброса НЕ созданы.
 - SSH оставлен на 2222; порт 54122 — обсудить позже (сейчас не менять).
 
@@ -29,8 +29,8 @@
 - Любой override порядка — только явно от владельца, с фиксацией рисков и отката.
 
 ## Следующие шаги (только после «да» владельца)
-1. Владелец в NPM UI → Users → агентская учётка → меняет поле Email на `agent_ioainet_io@stratum.is` (строчный) и сохраняет; локальный файл уже строчный, пароль тот же.
-2. Агент проверяет вход (после паузы >1 мин), при 2FA — challenge + код в терминале; сохраняет токен.
+1. Токен агента действителен до `2026-12-20T23:06:25Z`; при истечении — повторить `bash scripts/ioainet-npm-agent-login.sh` (2FA-код, если потребуется, только скрыто в терминале).
+2. Перед ACL/LE/core/portal — получить явное «да» владельца; без него ничего из этого не менять.
 3. NPM ACL «Tunnel only» (127.0.0.1/32, 172.16.0.0/12, 212.108.82.12/32), LE для core.ioainet.io, proxy host core → portal:80.
 4. Portal — стеком через Portainer API (не консольно); дождаться healthy.
 5. Проверки: снаружи 403, через тоннель 200, TLS валиден, внешний скан — только 2222/80/443.
