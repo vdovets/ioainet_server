@@ -49,6 +49,7 @@ ssh_old "cat > /root/ioainet-hardening-rollback.sh <<'EOS'
 set -x
 tar xzf '$BK' -C / 2>/dev/null || true
 rm -f /etc/ssh/sshd_config.d/99-ioainet.conf
+rm -f /etc/ssh/sshd_config.d/00-ioainet-auth.conf
 rm -rf /etc/systemd/system/ssh.socket.d
 systemctl daemon-reload
 systemctl restart ssh.socket 2>/dev/null || systemctl restart ssh 2>/dev/null || systemctl restart sshd 2>/dev/null || true
@@ -105,6 +106,8 @@ chmod 440 /etc/sudoers.d/90-ioainet
 visudo -cf /etc/sudoers.d/90-ioainet
 # Переходный sshd: порт 22 (root по ключу) + 2222 (ioainet), без паролей.
 mkdir -p /etc/ssh/sshd_config.d
+# sshd: первое полученное значение побеждает; 00-* перекрывает 50-cloud-init.conf
+printf '%s\n' 'PasswordAuthentication no' 'KbdInteractiveAuthentication no' > /etc/ssh/sshd_config.d/00-ioainet-auth.conf
 cat > /etc/ssh/sshd_config.d/99-ioainet.conf <<EOF
 # ioainet hardening (переходный этап)
 Port 22
