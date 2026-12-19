@@ -22,13 +22,13 @@
 ### 0.3 Правила, Хронос, доступ
 - [x] Правила визуального управления — [ioainet-operations-rules.md](ioainet-operations-rules.md); сессия 2 — [промт](sessions/2026-12-19-ioainet-stack-rules-2.md).
 - [x] Chronos MVP-1 `scripts/chronos-event.mjs`; 3 календаря (Яндекс/iOS CalDAV) — позже.
-- [~] **Hostkey:** сервер `212.108.82.12` (id `21258`, VPS 8 vCore/32GB/240GB NVMe, NL, status `rent`); API-токен в `secrets/hostkey_api_key` работает (`auth/login` → 155 прав на сервер 21258). 19.12.2026 22:36 MSK: VM UP, но `OS: null`, `reinstall` callback = `Not ready` (переустановка Ubuntu 26.04 ещё не завершена), порты 22/2222/80/443 закрыты (timeout), SPICE-консоль отключена; снапшотов нет. Ждём завершения переустановки.
+- [~] **Hostkey:** сервер `212.108.82.12` (id `21258`, VPS 8 vCore/32GB/240GB NVMe, NL, `rent`); API-токен в `secrets/hostkey_api_key` работает (155 прав на сервер 21258). 19.12.2026 22:51 MSK: переустановка Ubuntu 26.04 — `OS: ["Ubuntu 26.04"]` появился в 22:42, сервер был `power_off` → включён через API (`eq/on`), VM `up` (1.6 ГБ RAM, сеть connected, vlan v75), но `reinstall` callback всё ещё `Not ready`; порты 22/2222/80/443 закрыты (timeout), SSH не отвечает, SPICE-консоль отключена; снапшотов нет. Нужно: завершить установку/переустановку в панели Hostkey (владелец) или дождаться; затем SSH → снапшот → инвентаризация → hardening → Portainer+NPM → core.
 
 ## 1. Доступ и периметр
 
 ### 1.1 Hostkey / SSH
-- [~] 1.1.1 Владелец добавляет ключ `ioainet-server-access-20261219` в панель Hostkey/пользователю `ioainet` (19.12.2026 ~21:56 MSK: владелец переустанавливает сервер на Ubuntu 26.04 и вставил наш ключ ed25519 при установке; 22:36 MSK переустановка ещё идёт — `reinstall` Not ready, `OS: null`, порты закрыты).
-- [~] 1.1.2 Проверить `ssh -p 2222 ioainet@212.108.82.12` (только ключ), `hostname`, ОС, RAM/диск, TZ `Europe/Moscow`. (19.12.2026 22:36 MSK: переустановка Ubuntu 26.04 не завершена, 22/2222/80/443 закрыты; после завершения — вход `root@212.108.82.12:22` по ключу, затем создать `ioainet` и проверить. Подготовлены скрипты `scripts/ioainet-hostkey-api.sh`, `ioainet-hardening.sh`, `ioainet-install-docker.sh`, `ioainet-setup-pm.sh`.)
+- [~] 1.1.1 Владелец добавляет ключ `ioainet-server-access-20261219` в панель Hostkey/пользователю `ioainet` (19.12.2026 ~21:56 MSK: переустановка на Ubuntu 26.04 с нашим ключом ed25519; 22:51 MSK установка ещё не отмечена `Not ready`, SSH закрыт).
+- [~] 1.1.2 Проверить `ssh -p 2222 ioainet@212.108.82.12` (только ключ), `hostname`, ОС, RAM/диск, TZ `Europe/Moscow`. (19.12.2026 22:51 MSK: `OS: Ubuntu 26.04` есть, VM up, но 22/2222/80/443 закрыты, SSH timeout — ждём завершения `reinstall`. Подготовлены скрипты `scripts/ioainet-hostkey-api.sh`, `ioainet-hardening.sh`, `ioainet-install-docker.sh`, `ioainet-setup-pm.sh`.)
 - [ ] 1.1.3 Снапшот «clean-01» у провайдера; зафиксировать консоль/снимок для отката.
 - [ ] 1.1.4 Read-only инвентаризация: порты, UFW, Docker, `sshd -T`, свободные порты 80/443/2222/3389.
 

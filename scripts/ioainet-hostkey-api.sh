@@ -6,6 +6,8 @@
 #   bash scripts/ioainet-hostkey-api.sh reinstall-status   # статус текущей переустановки
 #   bash scripts/ioainet-hostkey-api.sh snapshots          # список снапшотов (async)
 #   bash scripts/ioainet-hostkey-api.sh snapshot <name>    # создать снапшот (async, ждёт результата)
+#   bash scripts/ioainet-hostkey-api.sh power-on           # включить сервер (eq/on)
+#   bash scripts/ioainet-hostkey-api.sh power-off          # выключить сервер (eq/off)
 # Переменные: HOSTKEY_API (https://invapi.hostkey.ru), SERVER_ID (21258).
 set -euo pipefail
 
@@ -97,7 +99,15 @@ case "${1:-}" in
     wait_callback "$cb" 60
     echo
     ;;
+  power-on)
+    api eq on --data-urlencode "id=$SERVER_ID"
+    echo
+    ;;
+  power-off)
+    api eq off --data-urlencode "id=$SERVER_ID"
+    echo
+    ;;
   *)
-    sed -n '3,9p' "$0"; exit 2
+    sed -n '3,12p' "$0"; exit 2
     ;;
 esac
