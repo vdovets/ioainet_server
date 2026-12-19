@@ -17,7 +17,7 @@
     <ol>
       <li><strong>Доступ и периметр</strong> — SSH 2222 только ключ, UFW/DOCKER-USER, снаружи только 2222/80/443. <em>[x]</em></li>
       <li><strong>Portainer + NPM + portal</strong> — Portainer 2.45.6 (loopback 9443), NPM 2.17.1 (стек <code>nginx</code>, 80/443, 81 loopback), <code>core.ioainet.io</code> за ACL «Tunnel only», LE, стек <code>portal</code> (healthy, порт наружу не публикуется). <em>[x]</em></li>
-      <li><strong>Каркас админки и данных</strong> — Authelia 4.39.28 (SSO+2FA, SQLite), socket-proxy, restic/бэкап + restore-drill. <em>[ ] следующий шаг</em></li>
+      <li><strong>Каркас админки и данных</strong> — Authelia 4.39.28 (SSO+2FA, SQLite), socket-proxy, restic/бэкап + restore-drill. <em>[~] в работе</em> — файлы/конфиг/секреты 600 готовы, ждёт ввод учётной записи владельца; далее деплой стека auth и NPM forward-auth.</li>
       <li><strong>Агенты и код</strong> — DSH <code>dsh.ioainet.io</code>, 1MCP (внутри proxy_net), code-server, Dozzle/Kuma/Beszel. <em>[ ]</em></li>
       <li><strong>Desktop</strong> — XRDP+XFCE только loopback 3389 через тоннель <code>-L 13389</code>; Guacamole позже. <em>[ ]</em></li>
       <li><strong>Витрины, школа, журнал</strong> — school (Access List), spiral.stratum.is, counter, ioainet.tech в самом конце. <em>[ ]</em></li>

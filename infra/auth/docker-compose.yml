@@ -1,0 +1,57 @@
+# Стек auth: Authelia 4.39.28 — SSO + TOTP 2FA (forward-auth для core.ioainet.io).
+# Доступ: только через NPM (auth.ioainet.io за ACL «Tunnel only»); порты наружу не публикуются.
+services:
+  authelia:
+    # Официальный образ Authelia 4.39.28; digest (multi-arch) проверен 20.12.2026 по Docker Hub.
+    image: authelia/authelia:4.39.28@sha256:bd97cff4fcbf715b5ff1f9ae286afbe6033afce385302520b0368122d43a6f54
+    container_name: authelia
+    restart: unless-stopped
+    # Метаданные для визуальной карты Portainer/портала (ioainet-operations-rules.md §3.1).
+    labels:
+      ioainet.stack: "auth"
+      ioainet.role: "sso-2fa"
+      ioainet.stage: "1"
+      ioainet.owner: "owner"
+      ioainet.managed_by: "portainer"
+      ioainet.repo: "github.com/vdovets/ioainet_server.git"
+    environment:
+      TZ: "Europe/Moscow"
+      # Секреты читаются из файлов /config/secrets/* (600) — в compose/Portainer их значений нет.
+      AUTHELIA_SESSION_SECRET_FILE: "/config/secrets/session"
+      AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE: "/config/secrets/storage"
+    volumes:
+      # Конфиг (без секретов) из git-рабочей копии /opt/stacks/auth/configuration.yml — только чтение.
+      - /opt/stacks/auth/configuration.yml:/config/configuration.yml:ro
+      # Пользователи (хеши argon2id) — владелец задаёт скриптом ioainet-auth-user.sh, 600.
+      - /opt/stacks/auth/users_database.yml:/config/users_database.yml:ro
+      # Секреты Authelia (session secret, storage encryption key) — 600, только чтение.
+      - /opt/stacks/auth/secrets:/config/secrets:ro
+      # Данные Authelia: SQLite (сессии/бан-лист/TOTP) + уведомления — бэкапить.
+      - /opt/stacks/auth/data:/config/data
+    # Общая сеть с NPM; порт 9091 наружу не публикуется.
+    networks:
+      - ioainet_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9091/api/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.75"
+          memory: 512M
+          pids: 100
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  # Сеть создаётся стеком nginx (NPM); authelia подключается как внешнюю.
+  ioainet_net:
+    external: true

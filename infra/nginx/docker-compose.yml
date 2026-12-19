@@ -6,6 +6,14 @@ services:
     image: jc21/nginx-proxy-manager:2.17.1@sha256:d2af7b6fd844a03d20a4db93d0ec78391d66a87d71682ea84865bbb2493ad7de
     container_name: npm
     restart: unless-stopped
+    # Метаданные для визуальной карты Portainer/портала (ioainet-operations-rules.md §3.1).
+    labels:
+      ioainet.stack: "nginx"
+      ioainet.role: "reverse-proxy-acl-tls"
+      ioainet.stage: "1"
+      ioainet.owner: "owner"
+      ioainet.managed_by: "portainer"
+      ioainet.repo: "github.com/vdovets/ioainet_server.git"
     # 80/443 — публично (Certbot HTTP-01 и проксирование); 81 — только loopback (админка через тоннель).
     ports:
       - "80:80"
@@ -16,6 +24,8 @@ services:
       - npm_data:/data
       # Сертификаты Let's Encrypt.
       - npm_letsencrypt:/etc/letsencrypt
+      # Сниппеты Authelia (forward-auth) — только чтение; кладёт скрипт ioainet-auth-prepare.sh.
+      - /opt/stacks/nginx/snippets:/snippets:ro
     # Общая сеть с portal и будущими веб-стеками.
     networks:
       - ioainet_net
