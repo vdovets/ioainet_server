@@ -4,6 +4,8 @@
 сервера `212.108.82.12` / `ioainet.io`. Где речь о фактах — они из живого сервера
 и репозитория Stratum; где совет — это предложение.
 
+> **Обновление 19.12.2026 (2).** Разобрана сессия-задумка ([ioainet-idea-session.md](ioainet-idea-session.md)); добавлены правила ведения портала ([portal-rules.md](portal-rules.md)). Уточнения: `school` → `school.ioainet.io` (аналог ai-school), `spiral-site` — с нового сервера, `ollama` — ставим (32 ГБ хватает), `code` (code-server) — в целевом наборе, `x-ui` заменён SSH-reverse тоннелем «как offlinenet» (свой `bridge.bat` + автозагрузка); `ioainet.tech` пока не нужен; SSH пока публично (только ключ); портал — с первого дня после Portainer и только админ-серверные страницы; новые кандидаты — serena, context7, playwright, docker/portainer MCP, sequential-thinking, yandex-wiki, new-api, forgejo/gitea, SOPS+age.
+>
 > **Обновление 19.12.2026.** Решения владельца зафиксированы в [ioainet-decisions.md](ioainet-decisions.md), целевые стеки и входы/выходы — [ioainet-stacks.md](ioainet-stacks.md), схема — [architecture-ioainet.svg](architecture-ioainet.svg), все 69 страниц портала — [portal-pages.md](portal-pages.md). Часть пунктов ниже уже решена: Plane и BTC исключены (вместо Plane — Яндекс Календарь 360 + MCP); админки только через тоннель; `docker.sock` — через ограниченный socket-proxy; все пароли/ключи свои; бэкапы — своя папка на Яндекс Диске; внешний dead-man отложен до 2-й независимой машины; DSH — официальный «из коробки»; DNS/сайты — reg.ru; новый бот `@ioainet_tg_bot`; почта/алерты — `@stratum.is` (`ioainet_alert@stratum.is`). Ниже — исходный анализ старого контура (оставлен как обоснование).
 
 ---

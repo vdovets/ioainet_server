@@ -20,11 +20,15 @@
 | [docs/ioainet-decisions.md](docs/ioainet-decisions.md) | решения владельца 19.12.2026: что исключаем (Plane/BTC), Yandex Calendar 360 + MCP, тоннель, бэкапы, почта, свои значения |
 | [docs/ioainet-stacks.md](docs/ioainet-stacks.md) | все стеки старого контура (что это/что делает) и целевой набор ioainet, карта входов/выходов, 10 админ-правил |
 | [docs/architecture-ioainet.svg](docs/architecture-ioainet.svg) + [docs/architecture-ioainet.md](docs/architecture-ioainet.md) | целевая блок-схема ioainet (SVG + Mermaid) |
-| [docs/portal-pages.md](docs/portal-pages.md) | все 69 страниц портала core.offlinenet.io: что на ней, смысл, нужна ли в ioainet |
+| [docs/portal-pages.md](docs/portal-pages.md) | все 69 страниц портала core.offlinenet.io: что на ней, смысл, нужна ли в ioainet (для ioainet — только админ-серверная часть) |
+| [docs/portal-rules.md](docs/portal-rules.md) | правила ведения проекта на портале core.ioainet.io: портал-первым с Portainer, реестр, сборка/деплой, версии, проверки, шаблон страницы стека |
+| [docs/ioainet-idea-session.md](docs/ioainet-idea-session.md) | разбор вложенной сессии-задумки (Google AI Mode): идеи и новые кандидаты в стеки/MCP |
 | [docs/clone-plan-ioainet.md](docs/clone-plan-ioainet.md) | пошаговый план строительства сервера `ioainet.io` с нуля |
 | [docs/recommendations.md](docs/recommendations.md) | что забыли/что советуем учесть при клоне |
 | [scripts/collect-offlinenet-inventory.sh](scripts/collect-offlinenet-inventory.sh) | read-only снимок живого сервера (docker/порты/таймеры), без секретов |
 | [scripts/render-architecture.mjs](scripts/render-architecture.mjs) | генератор `docs/architecture.svg` |
+| [scripts/render-ioainet-architecture.mjs](scripts/render-ioainet-architecture.mjs) | генератор `docs/architecture-ioainet.svg` |
+| [scripts/mhtml-text.mjs](scripts/mhtml-text.mjs) | извлечение текста из `.mhtml` (0 AI, без зависимостей) |
 | [docs/snapshots/](docs/snapshots/) | сырые снимки, снятые скриптом |
 
 ## Принцип
