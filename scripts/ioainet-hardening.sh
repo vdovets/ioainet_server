@@ -200,7 +200,7 @@ set -u
 apply() {
   local ipt=\"\$1\" cmd=\"\$2\"
   command -v \"\$cmd\" >/dev/null 2>&1 || return 0
-  \"\$ipt\" -w -n DOCKER-USER >/dev/null 2>&1 || \"\$ipt\" -w -N DOCKER-USER >/dev/null 2>&1 || return 0
+  \"\$ipt\" -w -S DOCKER-USER >/dev/null 2>&1 || \"\$ipt\" -w -N DOCKER-USER >/dev/null 2>&1 || return 0
   \"\$ipt\" -w -F DOCKER-USER
   \"\$ipt\" -w -A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
   \"\$ipt\" -w -A DOCKER-USER -i lo -j ACCEPT

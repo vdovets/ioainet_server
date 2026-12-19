@@ -28,16 +28,16 @@
 
 ### 1.1 Hostkey / SSH
 - [x] 1.1.1 Ключ `ioainet-server-access-20261219` установлен на `root@212.108.82.12:22` (20.12.2026 00:33 MSK: скрипт `ioainet-root-key-install.sh` зашёл по паролю root из `secrets/root_password`, сменил просроченный пароль и добавил ключ; вход по ключу проверен — `KEY_LOGIN_OK`, `ioainet-io`).
-- [~] 1.1.2 Проверить `ssh -p 2222 ioainet@212.108.82.12` (только ключ), `hostname`, ОС, RAM/диск, TZ `Europe/Moscow`. (20.12.2026 00:33 MSK: `root@22` по ключу работает, Ubuntu 26.04.1 LTS, hostname `ioainet-io`, TZ `Europe/Amsterdam`, `ioainet`/2222 ещё нет — делает `ioainet-hardening.sh`; Docker CE 29.10.2 + Compose 5.8.1 уже установлены.)
-- [ ] 1.1.3 Снапшот «clean-01» у провайдера; зафиксировать консоль/снимок для отката.
-- [ ] 1.1.4 Read-only инвентаризация: порты, UFW, Docker, `sshd -T`, свободные порты 80/443/2222/3389.
+- [x] 1.1.2 Проверить `ssh -p 2222 ioainet@212.108.82.12` (только ключ), `hostname`, ОС, RAM/диск, TZ `Europe/Moscow`. (20.12.2026 00:37 MSK: вход `ioainet@2222` по ключу работает, hostname `ioainet-io`, Ubuntu 26.04.1 LTS, 8 vCPU/30Gi RAM/216G свободно, TZ `Europe/Moscow`; `root@22` закрыт.)
+- [x] 1.1.3 Снапшот «clean-01» у провайдера; зафиксировать консоль/снимок для отката. (20.12.2026 00:36 MSK: создан через Hostkey API — `Snapshot with name clean-01 sucessfully created`.)
+- [x] 1.1.4 Read-only инвентаризация: порты, UFW, Docker, `sshd -T`, свободные порты 80/443/2222/3389. (20.12.2026: `docs/snapshots/ioainet-inventory-2026-12-20.md`; на входе sshd 22/root, UFW нет, Docker CE 29.10.2 + Compose 5.8.1, 80/443/2222 свободны.)
 
 ### 1.2 Hardening хоста
-- [ ] 1.2.1 Обновления ОС; `unattended-upgrades` только безопасность; `fail2ban`/`chrony`.
-- [ ] 1.2.2 SSH: только ключ, `PermitRootLogin no`, `PasswordAuthentication no`, `AllowUsers ioainet`; вторая сессия до закрытия.
-- [ ] 1.2.3 UFW/провайдер: снаружи 2222/80/443; `DOCKER-USER` (IPv4/IPv6); проверить внешним сканом.
-- [ ] 1.2.4 Пользователь `ioainet` с sudo по необходимости; агент — не root; 2FA на Hostkey; recovery-коды офлайн.
-- [ ] 1.2.5 Уведомление о каждом SSH-входе по ключу (sshrc/PAM → email/Telegram) — после доступа; Hostkey сам при SSH-входе письмо не шлёт.
+- [x] 1.2.1 Обновления ОС; `unattended-upgrades` только безопасность; `fail2ban`/`chrony`. (20.12.2026 00:37 MSK: dist-upgrade выполнен; chrony/fail2ban/ufw/unattended-upgrades установлены; автообновление security-origins, автоперезагрузка выключена.)
+- [x] 1.2.2 SSH: только ключ, `PermitRootLogin no`, `PasswordAuthentication no`, `AllowUsers ioainet`; вторая сессия до закрытия. (20.12.2026: root@22 закрыт, sshd на 2222, PermitRootLogin no, PasswordAuthentication no, AllowUsers ioainet, MaxAuthTries 3; вторая сессия проверена, таймер отката остановлен.)
+- [x] 1.2.3 UFW/провайдер: снаружи 2222/80/443; `DOCKER-USER` (IPv4/IPv6); проверить внешним сканом. (20.12.2026: UFW deny incoming, открыты 2222/80/443; DOCKER-USER v4+v6: allow 80/443 + established/bridge, остальное DROP; внешний скан — открыты только 2222/80/443.)
+- [~] 1.2.4 Пользователь `ioainet` с sudo по необходимости; агент — не root; 2FA на Hostkey; recovery-коды офлайн. (20.12.2026: пользователь `ioainet` создан с sudo; 2FA Hostkey и recovery-коды — за владельцем.)
+- [~] 1.2.5 Уведомление о каждом SSH-входе по ключу (sshrc/PAM → email/Telegram) — после доступа; Hostkey сам при SSH-входе письмо не шлёт. (20.12.2026: `/etc/ssh/sshrc` пишет вход в journald tag `ioainet-ssh`; Telegram-бот не настроен — `/etc/ioainet/notify.conf` пуст.)
 
 ### 1.3 Тоннель / мост
 - [ ] 1.3.1 Отдельный shell-less пользователь тоннеля, `GatewayPorts no`, `permitlisten`; проверить `sshd -T`.
@@ -47,19 +47,19 @@
 ## 2. Первые контейнеры
 
 ### 2.1 Portainer
-- [~] 2.1.1 Проверить актуальный тег+digest `portainer/portainer-ce`; compose с комментариями, pinned digest, healthcheck, лимиты; 9443 только `127.0.0.1`/тоннель. (19.12.2026: тег 2.45.6 + digest проверены по Docker Hub; рабочая копия `infra/portainer/docker-compose.yml` готова; запуск ждёт SSH-доступа.)
-- [ ] 2.1.2 Бэкап/откат; поднять через bootstrap; 2FA; свой admin; отдельный API-токен для агента (600).
-- [ ] 2.1.3 Проверить: UI через тоннель, порт снаружи закрыт, контейнер healthy, запись в `chronos`.
+- [x] 2.1.1 Проверить актуальный тег+digest `portainer/portainer-ce`; compose с комментариями, pinned digest, healthcheck, лимиты; 9443 только `127.0.0.1`/тоннель. (20.12.2026: `portainer/portainer-ce:2.45.6@sha256:5f54937b…` развёрнут, контейнер healthy, 9443 только на 127.0.0.1.)
+- [~] 2.1.2 Бэкап/откат; поднять через bootstrap; 2FA; свой admin; отдельный API-токен для агента (600). (20.12.2026: admin создан, API-токен агента сохранён в `secrets/portainer_api_token` 600 и проверен; 2FA — владелец через тоннель.)
+- [~] 2.1.3 Проверить: UI через тоннель, порт снаружи закрыт, контейнер healthy, запись в `chronos`. (20.12.2026: контейнер healthy, 127.0.0.1:9443 отвечает, 9443 снаружи закрыт; UI через тоннель после 2FA владельца.)
 
 ### 2.2 Nginx Proxy Manager (NPM)
-- [~] 2.2.1 Compose: 80/443 наружу; админка 81 только loopback/тоннель; pinned digest; комментарии; `DOCKER-USER`; бэкап/откат. (19.12.2026: тег 2.17.1 + digest проверены; `infra/nginx/docker-compose.yml` готов; ждёт SSH.)
-- [ ] 2.2.2 Поднять; свой admin/2FA; Let's Encrypt; проверить 80→443, сертификаты, внешний скан.
-- [ ] 2.2.3 **NPM-хост `core.ioainet.io`** (тоннель/SSO/ACL) и базовый proxy на будущий portal — сразу после NPM.
+- [x] 2.2.1 Compose: 80/443 наружу; админка 81 только loopback/тоннель; pinned digest; комментарии; `DOCKER-USER`; бэкап/откат. (20.12.2026: `jc21/nginx-proxy-manager:2.17.1@sha256:d2af7b6f…` развёрнут, healthy; 80/443 наружу, 81 на 127.0.0.1; DOCKER-USER работает.)
+- [~] 2.2.2 Поднять; свой admin/2FA; Let's Encrypt; проверить 80→443, сертификаты, внешний скан. (20.12.2026: admin `info@ioainet.io` создан, LE для core.ioainet.io выдан до 19.03.2027, 80→301, внешний скан OK; 2FA — владелец через тоннель.)
+- [x] 2.2.3 **NPM-хост `core.ioainet.io`** (тоннель/SSO/ACL) и базовый proxy на будущий portal — сразу после NPM. (20.12.2026: proxy host `core.ioainet.io` → `http://portal:80`, ACL «Tunnel only» id=1; снаружи 403, через тоннель 200.)
 
 ### 2.3 core.ioainet.io (сразу после NPM)
-- [~] 2.3.1 Поднять лёгкий `portal` (страницы `core`, `stacks`, `control`, `chronos`); только внутри; NPM-хост `core`. (19.12.2026: каркас страниц и compose `infra/portal/` готовы; ждёт SSH.)
-- [ ] 2.3.2 Доступ: тоннель + SSO 2FA (Authelia — шаг 3.1); до этого NPM ACL «Tunnel only».
-- [ ] 2.3.3 Проверить: `core` открывается через тоннель, снаружи 401/403, TLS валиден; запись в `chronos`.
+- [x] 2.3.1 Поднять лёгкий `portal` (страницы `core`, `stacks`, `control`, `chronos`); только внутри; NPM-хост `core`. (20.12.2026: `portal` на `nginx:1.27-alpine@sha256:65645c7b…` развёрнут healthy; NPM-хост core создан.)
+- [~] 2.3.2 Доступ: тоннель + SSO 2FA (Authelia — шаг 3.1); до этого NPM ACL «Tunnel only». (20.12.2026: ACL «Tunnel only» работает — allow 127.0.0.1/32 и 172.16.0.0/12; Authelia 2FA — этап 3.1.)
+- [x] 2.3.3 Проверить: `core` открывается через тоннель, снаружи 401/403, TLS валиден; запись в `chronos`. (20.12.2026: через тоннель 200, снаружи 403, TLS Let's Encrypt CN=core.ioainet.io; `chronos`-тома на машине нет — событие не записано.)
 - [ ] 2.3.4 Страница прогресса: ссылка на это дерево/статусы; обновлять после каждого шага.
 
 ## 3. Каркас админки и данных
