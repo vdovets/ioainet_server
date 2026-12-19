@@ -37,6 +37,7 @@
 - [ ] 1.2.2 SSH: только ключ, `PermitRootLogin no`, `PasswordAuthentication no`, `AllowUsers ioainet`; вторая сессия до закрытия.
 - [ ] 1.2.3 UFW/провайдер: снаружи 2222/80/443; `DOCKER-USER` (IPv4/IPv6); проверить внешним сканом.
 - [ ] 1.2.4 Пользователь `ioainet` с sudo по необходимости; агент — не root; 2FA на Hostkey; recovery-коды офлайн.
+- [ ] 1.2.5 Уведомление о каждом SSH-входе по ключу (sshrc/PAM → email/Telegram) — после доступа; Hostkey сам при SSH-входе письмо не шлёт.
 
 ### 1.3 Тоннель / мост
 - [ ] 1.3.1 Отдельный shell-less пользователь тоннеля, `GatewayPorts no`, `permitlisten`; проверить `sshd -T`.
