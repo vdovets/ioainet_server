@@ -1,7 +1,7 @@
 ---
 id: 08
 block: Доп. безопасность AI/MCP/плагинов
-status: черновик (готов к отправке)
+status: отправлен 2026-12-19 18:41 MSK (вручную); ответ получен (verified:false)
 mode: standard
 response: responses/08-ai-plugin-security.md
 sanitized: true

@@ -1,18 +1,21 @@
-# Сессия 2026-12-19 — реестры и карта второго мнения ioainet
+# Сессия 2026-12-19 — второе мнение, решения, Вики и Хронос
 
-Цель: 3 реестра плагинов (VS Code, DSH из сессии, наши) + выбор оптимального софта + фундаментальный запрос второго мнения Perplexity; готово, когда файлы созданы и первый запрос отправлен.
+Цель: получить все ответы второго мнения, разобрать по блокам, зафиксировать утверждения 01/09/10, VS Code-контур, Вики и идею Хроноса.
 
 Сделано:
-- Реестры: `docs/registries/README.md` (аудит-правила), `vscode-plugins.md`, `dsh-plugins.md`, `our-dsh.md`, `our-scripts-full.md` (384), `our-rules-full.md` (30).
-- Софт: `docs/ioainet-software-choices.md` — DSH `0.3.0-rc.4` (официальный npm, Node 24.22.3+), Authelia 4.39.28 (SQLite/forward-auth), Serena/Playwright — HTTP-контейнеры, Sequential Thinking — stdio в 1MCP, macOS/Linux — `.command`/`.sh` + launchd/systemd user (одноразовый SSH-ключ forced-command), GitHub — deploy key write + fine-grained PAT.
-- Второе мнение: карта — `docs/second-opinion/map.md`; 9 запросов — `docs/second-opinion/requests/`; ответы — `docs/second-opinion/responses/` (шаблон + заглушки, `verified:false`).
-- Решения/стеки/правила обновлены; коммит локальный (push ждёт ключ GitHub).
+- 3 реестра (`registries/README.md`, `vscode-plugins.md`, `dsh-plugins.md`, `our-dsh.md`, полные 384 скрипта/30 правил), софт (`ioainet-software-choices.md`).
+- **Второе мнение:** 11 запросов/ответов (`docs/second-opinion/requests|responses`), карта (`map.md`), разбор всех блоков (`analysis.md`).
+- Получено 11 ответов: 01 (18:03), 09 (18:14), 10 (18:17), 02 (18:35), 03 (18:36), 04a (18:37), 04b (18:38), 05 (18:39), 06 (18:40), 07 (18:41), 08 (18:41) MSK; 02–08 отправлены вручную по указанию владельца, расписание удалено (без дублей).
+- `verified:false` у всех ответов (внешние данные Perplexity); ответы сохранены дословно с метаданными.
+- **Утверждено владельцем:** 01 (безопасность/порядок), 09 (DSH консольный + Kilo Code визуальный в code-server, Continue по потребности; Cline/OpenCode/Roo не в старте; worktree/задачи, `vscode-ro`), 10 (Git — источник истины; `ioainet-ops`, структура `memory/`, worktree, P0-чеклист).
+- **02–08:** моё мнение по каждому блоку — в `analysis.md`; ждут решений владельца.
+- **Вики:** принято как вторичный внешний глоссарий/«где что лежит» (Git→Вики, без секретов) — `ioainet-wiki.md`.
+- **Хронос:** предложение на согласовании — `chronos` (локальный журнал/страница) + 3 приватных календаря Яндекс Календаря (DSH · сессии, VS Code · работа, Сервер · жизнь) — `ioainet-chronos.md`.
+- Файлы: `docs/second-opinion/*`, `docs/ioainet-decisions.md` (решения 40–45), `docs/clone-plan-ioainet.md`, `docs/ioainet-stacks.md`, `docs/ioainet-security-access.md`, `docs/ioainet-mcp.md`, `docs/registries/*`, `README.md`.
 
-Статус: получены ответы 01 (18:03), 09 (18:14) и 10 (18:17) MSK через MCP `laptop/sensor_ask` (Perplexity Pro); ответы сохранены дословно в `responses/` (`verified:false`), анализ — `docs/second-opinion/analysis.md`. 02–08 запланированы с разными интервалами (19–22.12.2026, MSK; schedule this_session) — см. `map.md`. Ничего на новом сервере не разворачивалось.
+Известные ограничения:
+- На сервере ничего не разворачивалось; push в GitHub ждёт ключ/токен.
+- Версии `Authelia 4.39.28`, `dsh 0.3.0-rc.4`, `code-server 4.146.0` требуют проверки тегов до пина (2 мнение 04a сомневается в 4.39.28 — проверить реестр).
+- 01/09/10 внесены в план; спорные пункты 02–08 (WireGuard, второй шлюз, удаление сервисов, rootless/append-only) — только в analysis/чек-листах до «да» владельца.
 
-Дальше:
-- по расписанию отправлять блоки 02–08, сохранять ответы дословно в `responses/` (`verified:false`), обновлять map/session; при недоступности MCP — brief в `inbox/` владельцу;
-- после всех ответов — свести в единый план/решения, учесть в `docs/clone-plan-ioainet.md` и `docs/ioainet-stacks.md`;
-- после ключа GitHub — push.
-
-Файлы: `docs/second-opinion/`, `docs/registries/`, `docs/ioainet-software-choices.md`, `docs/ioainet-decisions.md`, `docs/ioainet-stacks.md`, `docs/portal-rules.md`, `docs/clone-plan-ioainet.md`.
+Дальше: ключ GitHub → push; «да/замечания» по 02–08 → внести в план; подтвердить имя/цвета/приватность/автоматизацию Хроноса; затем разворачивать этап 1 (hardening → тоннель → Portainer → …).

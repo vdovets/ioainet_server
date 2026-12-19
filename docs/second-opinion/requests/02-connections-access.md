@@ -1,7 +1,7 @@
 ---
 id: 02
 block: Связи, стыковка, доступы, взаимосвязи
-status: черновик (готов к отправке)
+status: отправлен 2026-12-19 18:35 MSK (вручную по указанию владельца); ответ получен (verified:false)
 mode: standard
 response: responses/02-connections-access.md
 sanitized: true

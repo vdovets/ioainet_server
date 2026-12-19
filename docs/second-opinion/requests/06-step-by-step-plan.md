@@ -1,7 +1,7 @@
 ---
 id: 06
 block: Пошаговый подробный план действий
-status: черновик (готов к отправке)
+status: отправлен 2026-12-19 18:40 MSK (вручную); ответ получен (verified:false)
 mode: standard
 response: responses/06-step-by-step-plan.md
 sanitized: true

@@ -1,7 +1,7 @@
 ---
 id: 04b
 block: Код стеков/контейнеров — данные, ИИ, приложения
-status: черновик (готов к отправке)
+status: отправлен 2026-12-19 18:38 MSK (вручную); ответ получен (verified:false)
 mode: standard
 response: responses/04b-stacks-data-apps.md
 sanitized: true

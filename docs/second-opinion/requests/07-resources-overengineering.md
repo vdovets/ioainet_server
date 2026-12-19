@@ -1,7 +1,7 @@
 ---
 id: 07
 block: Доп. ресурсы, стоимость, бюджеты и переусложнение
-status: черновик (готов к отправке)
+status: отправлен 2026-12-19 18:41 MSK (вручную); ответ получен (verified:false)
 mode: standard
 response: responses/07-resources-overengineering.md
 sanitized: true

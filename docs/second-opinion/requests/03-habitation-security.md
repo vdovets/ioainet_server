@@ -1,7 +1,7 @@
 ---
 id: 03
 block: Обживание и стратегия безопасности сервера
-status: черновик (готов к отправке)
+status: отправлен 2026-12-19 18:36 MSK (вручную); ответ получен (verified:false)
 mode: standard
 response: responses/03-habitation-security.md
 sanitized: true

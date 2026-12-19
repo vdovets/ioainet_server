@@ -1,7 +1,7 @@
 ---
 id: 04a
 block: Код стеков/контейнеров — скелет и MCP-слой
-status: черновик (готов к отправке)
+status: отправлен 2026-12-19 18:37 MSK (вручную); ответ получен (verified:false)
 mode: standard
 response: responses/04a-stacks-core.md
 sanitized: true

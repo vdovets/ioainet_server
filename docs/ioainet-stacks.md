@@ -86,13 +86,13 @@ MCP-прокси — **с точки 0** (вместе со скелетом), �
 | 1 | **`portainer`** | Управление стеками/контейнерами, live compose, API-токен; **первый стек**; с него ведём портал | 1 | `127.0.0.1:9443` / тоннель; страница `stacks/portainer` |
 | 2 | `infra` | NPM: внешний вход 80/443, TLS LE, маршруты, Access List | 1 | публично только 80/443; админка 81 на 127.0.0.1/тоннель |
 | 3 | `portal` | Внутренний портал/журнал `core.ioainet.io`; меню-дерево как проводник; версии/хеши/антидубли | 1 | только тоннель; правила [portal-rules.md](portal-rules.md) |
-| 4 | `tunnel` | SSH-reverse «как offlinenet» + свой `bridge.bat`/`bridge.ps1`/`bridge.sh` с автозагрузкой; **файл-комбайн нового устройства** (одноразовый SSH-ключ с forced-command → свой постоянный ключ → ssh config → bridge → проверка → удалить; macOS `.command`+launchd, Linux `.sh`+systemd user, Windows `.bat`+Планировщик) | 1 | SSH 2222 пока публично (только ключ); тоннель без публичных портов; генератор `device-kit.mjs` |
+| 4 | `tunnel` | **Не контейнер, а host-компонент:** sshd + клиент на ноутбуке (SSH-reverse «как offlinenet» + `bridge.bat`/`.ps1`/`.sh` с автозагрузкой; `GatewayPorts no`, `permitlisten`, отдельный shell-less пользователь) + **файл-комбайн нового устройства** (одноразовый SSH-ключ с forced-command → свой постоянный ключ → ssh config → bridge → проверка → удалить; macOS `.command`+launchd, Linux `.sh`+systemd user). Не плодить контейнер `tunnel` по 2 мнению 04a | 1 | SSH 2222 пока публично (только ключ); тоннель без публичных портов; генератор `device-kit.mjs`; форварды только на внутренний адрес, не на общий bridge |
 | 5 | `sso` | **Authelia 4.39.28**: TOTP/WebAuthn, forward-auth для закрытых веб-точек; SQLite в томе `auth_data`, `users_database.yml`, конфиг ro из git, без Postgres/Redis; NPM-админка — 2FA | 1 | страница `access.html`; `auth.ioainet.io` — только тоннель; [ioainet-software-choices.md](ioainet-software-choices.md) |
 | 6 | `socket-proxy` | Ограниченный Docker API (вместо сырого `docker.sock`) для Dozzle/Portainer/autoheal/Docker MCP | 1 | только внутри `proxy_net` |
 | 7 | `backup` (хост) | restic 03:30 → `/opt/backups/restic` → Яндекс Диск (своя папка `ioainet-backups`), freshness + restore-drill | 1 | свои пароль/токен; модели ollama/GeoIP/браузеры вне restic |
 | 8 | `dsh` | **Официальный** `@deepseek-ai/dsh@0.3.0-rc.4` (npm latest/next 19.12.2026; Node `^24.22.3 \|\| >=26.13.1`) в тонком контейнере из официального Node-образа — без `stratum/dsh` и своей сборки; агент/сессии; workspace `/srv/ioainet/volume` (`projects/`, `memory/`, `.skills/`) | 1 | `agents.ioainet.io` только тоннель (+SSO 2FA); обновление — копия профиля → проверка → прод |
 | 9 | **`mcp-proxy`** | **1MCP Agent** (`ghcr.io/1mcp-app/agent:<пин>`, `DO_NOT_TRACK=1`): единый MCP-эндпоинт, ленивые `tool_list`/`tool_schema`/`tool_invoke`, пресеты/`disabledTools`; в тонком образе предустановлен Sequential Thinking; все MCP через него | 1 | только `proxy_net`; `http://mcp-proxy:3050/mcp`; наружу не публикуется; [ioainet-mcp.md](ioainet-mcp.md) |
-| 10 | `code` | code-server (VS Code в браузере; по задумке Kilo Code/Continue), общий workspace | 1 | только тоннель (+SSO 2FA) |
+| 10 | `code` | code-server (VS Code в браузере); **Kilo Code — единственный визуальный агент (VS Code-расширение)**, Continue — автодополнение **по потребности**; Cline/OpenCode/Roo/Copilot — не в старте; общий workspace, но worktree по задачам (`main` read-only) | 1 | только тоннель (+SSO 2FA); без docker.sock/privileged/полного `/srv`, non-root, `cap_drop: ALL`, `no-new-privileges`, лимиты, отдельный LLM-ключ; пресет 1MCP `vscode-ro`; расширения — только из реестра и после аудита |
 | 11 | `monitor` | Kuma (мониторы/push/алерты) + Dozzle (логи через socket-proxy) | 1 | только тоннель; алерты в @ioainet_tg_bot + `ioainet_alert@stratum.is` |
 | 12 | `dispatcher` (хост) | Сборщик 60 с → JSON в `portal/html/{admin,dispatcher}` | 1 | только тоннель; docker-метрики через socket-proxy |
 | 13 | `ingress` | Дверь внешних событий: HMAC, ключ на источник, Idempotency-Key, лимиты, карантин | 1 | только тоннель/HTTPS с ключом; страница `stacks/ingress` |
@@ -100,7 +100,7 @@ MCP-прокси — **с точки 0** (вместе со скелетом), �
 | 15 | `search-mcp` | Наш MCP поиска + история; upstream в 1MCP | 2 | внутри; MCP `search-mcp:8080/mcp` |
 | 16 | `ioainet-mcp` | Наш MCP-мост к данным проекта (адаптация `stratum-mcp`); upstream в 1MCP | 2 | внутри |
 | 17 | `yandex-mcp` (5 серверов) | 5 официальных MCP Яндекс 360: Календарь, Почта, Диск, Телемост, Админ — **не контейнер, а upstream-записи в 1MCP** | 2 | только через 1MCP; OAuth-токены по сервисам в secrets |
-| 18 | `yandex-wiki` (MCP) | Яндекс Вики MCP (dsh-yandex-wiki/официальный) | 2 | через 1MCP; токен |
+| 18 | `yandex-wiki` (MCP) | Яндекс Вики MCP (dsh-yandex-wiki/официальный); **плюс вторичный внешний глоссарий/«где что лежит»** — Git→Вики, не канон, без секретов ([ioainet-wiki.md](ioainet-wiki.md)) | 2 | через 1MCP; токен с мин. правами; запись — только скрипт/HITL |
 | 19 | `context7` (MCP) | Context7 MCP — документация библиотек | 2 | через 1MCP; опц. ключ |
 | 20 | `serena` (MCP) | Serena — LSP-навигация по коду (экономия токенов) | 2 | **отдельный контейнер в HTTP-режиме** (родной HTTP Serena, `uv`, GPL-3.0+ учтена), общий workspace, лимиты; upstream HTTP в 1MCP |
 | 21 | `playwright` (MCP) | Playwright MCP — браузер/скриншоты (Chromium) | 2 | **официальный образ** `mcr.microsoft.com/playwright/mcp` (pin/digest), HTTP/SSE `--port 8931`, headless/isolated, внутренние `--allowed-hosts`; upstream в 1MCP; тяжёлый |
@@ -120,6 +120,7 @@ MCP-прокси — **с точки 0** (вместе со скелетом), �
 | 35 | **`tgbridge`** | Новый бот `@ioainet_tg_bot`; код `projects/tgbridge` под ioainet | **2–3** (после скелета и обживания) | только тоннель; свой токен/том; `/health` 8098 внутрь |
 | 36 | **Сайт `ioainet.tech` + юр. страница** | Публичный сайт проекта и юридическая страница | **финал** (после бота, последний шаг) | хостинг reg.ru; контент позже |
 | 37 | Журнал `stratum.today` + Метрика | Перенос журнала на новый сервис; счётчик уже готов; Яндекс Метрика | после всего | отдельный поздний этап |
+| 38 | **`chronos`** (предложение, на согласовании) | «Хронос»: локальный append-only журнал событий + страница `chronos.html` + синхронизация в **3 приватных календаря** Яндекс Календаря (DSH · сессии — синий; VS Code · работа — зелёный; Сервер · жизнь — оранжево-красный); только sanitized-метаданные/ссылки, без секретов/логов/ПД; Яндекс Календарь — зеркало, не источник; детали/сценарии — [ioainet-chronos.md](ioainet-chronos.md) | 2 | внутренний порт/только тоннель+SSO; OAuth-токен в secrets; ~десятки МБ RAM; в restic |
 
 ### 3.3 Кандидаты из задумки — все включены (подтверждено)
 
@@ -176,10 +177,16 @@ MCP-прокси — **с точки 0** (вместе со скелетом), �
 - **Оптимальный софт:** [ioainet-software-choices.md](ioainet-software-choices.md) —
   DSH `0.3.0-rc.4`, Authelia `4.39.28`, упаковка Serena/Playwright/Sequential Thinking,
   файл-комбайн (одноразовый SSH-ключ + forced command), GitHub deploy key + fine-grained PAT.
-- **Второе мнение:** [second-opinion/map.md](second-opinion/map.md) — 9 запросов
-  (01–08, включая 04a/04b) с разными интервалами, sanitized, `verified:false`; запросы
-  и ответы — файлами в `requests/`/`responses/`; карточка сессии —
-  `docs/sessions/2026-12-19-ioainet-second-opinion.md`.
+- **Второе мнение (итог 19.12):** [second-opinion/map.md](second-opinion/map.md) — **11 запросов** (01–10, включая 04a/04b), ответы — файлами в `responses/` (дословно, `verified:false`), запросы — в `requests/`; 02–08 отправлены вручную 18:35–18:41 по указанию владельца (расписание удалено); разбор — [second-opinion/analysis.md](second-opinion/analysis.md). **01/09/10 утверждены**; 02–08 — мнение в analysis, ждут решения владельца. Карточка — `docs/sessions/2026-12-19-ioainet-second-opinion.md`.
+
+---
+
+### 3.6 Утверждено 19.12 по второму мнению (01/09/10) и предложения
+
+- **01 (утверждено):** до Portainer — hardening хоста, SSH только ключ, тоннель, офлайн ключ age и пароль restic; Portainer — только `127.0.0.1`/тоннель; NPM+Authelia остаются (проверить `authz` endpoint/trusted proxies, без Custom Locations; бэкап SQLite Authelia); backup+restore-drill; внешний скан портов IPv4/IPv6; `DOCKER-USER`; MCP — пресеты/минимум прав; Docker/Portainer MCP read-only или не ставить; Ollama/STT/new-api/Forgejo/счётчик/Яндекс-MCP — в целевой карте, но по этапам.
+- **09 (утверждено, с уточнением владельца):** оба контура **по мере потребности**; у нас **1 визуальный (Kilo Code в code-server, VS Code-расширение) + 1 консольный (DSH)**; Continue — автодополнение по потребности; Cline/OpenCode/Roo/Copilot — не в старте. `memory/tasks/`, worktree/ветка на задачу, main read-only, один писатель, 2–3 параллельно; `AGENTS.md`/`.skills` через конфиг; память пишет DSH; пресет 1MCP `vscode-ro`; опасные MCP — только DSH; изоляция code-server и отдельный LLM-ключ; «Approve Always» для изменяющих MCP не включать.
+- **10 (утверждено):** `ioainet-ops` (Git `memory/`+`.skills/`), структура `memory/`/front matter/owner/claim/append-only/lessons/sessions/archive, FTS-кэш вне Git; топ-10 P0/P1/P2 — в чек-листы (restore/офлайн-ключи, аварийный доступ/2FA, MCP least privilege/egress, секреты; изоляция/мониторинг/бюджеты/152-ФЗ; пины/IaC/аудит/Telegram allowlist).
+- **Вики** — вторичный глоссарий, Git→Вики, без секретов ([ioainet-wiki.md](ioainet-wiki.md)); **Хронос** — `chronos` + 3 календаря, на согласовании ([ioainet-chronos.md](ioainet-chronos.md)).
 
 ---
 
