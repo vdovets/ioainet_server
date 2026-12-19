@@ -19,7 +19,7 @@ ioainet.io,3600,NS,ns2.hosting.reg.ru,keep,DNS reg.ru
 ioainet.io,3600,TXT,"v=spf1 ip4:31.31.197.48 a mx include:_spf.hosting.reg.ru ~all",keep,не добавлять IP нового сервера без SMTP-relay
 agents.ioainet.io,300,A,212.108.82.12,added,резерв под задумку владельца; НЕ DSH; маршрут/сервис позже
 school.ioainet.io,300,A,212.108.82.12,added,school; NPM Access List (публично после деплоя)
-dhs.ioainet.io,300,A,212.108.82.12,added,DSH web; фактическое имя в зоне — dhs (проверить, не dsh ли); тоннель+SSO
+dsh.ioainet.io,300,A,212.108.82.12,added,DSH web; тоннель+SSO
 auth.ioainet.io,300,A,212.108.82.12,added,Authelia; только тоннель+SSO
 beszel.ioainet.io,300,A,212.108.82.12,added,Beszel; только тоннель+SSO
 code.ioainet.io,300,A,212.108.82.12,added,code-server (VS Code); только тоннель+SSO
@@ -33,4 +33,4 @@ nginx.ioainet.io,300,A,212.108.82.12,added,NPM admin; только тоннел�
 status.ioainet.io,300,A,212.108.82.12,added,Kuma; только тоннель+SSO
 counter.ioainet.io,300,A,212.108.82.12,reserve,счётчик/журнал позже; без NPM-маршрута до деплоя
 desktop.ioainet.io,300,A,212.108.82.12,reserve,XRDP/Guacamole позже; A пока не добавлять; только тоннель
-_dmarc.ioainet.io,300,TXT,"v=DMARC1; p=none; aspf=r; sp=none",keep,уже опубликовано; владелец добавит rua=mailto:info@ioainet.io
+_dmarc.ioainet.io,300,TXT,"v=DMARC1; p=none; aspf=r; sp=none; rua=mailto:info@ioainet.io",keep,подтверждено публичным DNS 19.12

@@ -22,7 +22,7 @@ const expectedA = {
   'nginx.ioainet.io': NEW_IP,
   'status.ioainet.io': NEW_IP,
   'school.ioainet.io': NEW_IP,
-  'dhs.ioainet.io': NEW_IP,
+  'dsh.ioainet.io': NEW_IP,
   'ioainet.io': OLD_IP,
   'www.ioainet.io': OLD_IP,
 };
@@ -56,7 +56,16 @@ rows.push({ host: 'ioainet.io', kind: 'MX', ok: mxOk, got: mx.map((m) => `${m.ex
 
 const spf = (await resolveTxt('ioainet.io')).some((t) => t.startsWith('v=spf1') && t.includes('_spf.hosting.reg.ru'));
 rows.push({ host: 'ioainet.io', kind: 'SPF', ok: spf, got: await resolveTxt('ioainet.io'), want: 'v=spf1 ... include:_spf.hosting.reg.ru ~all' });
-const dmarc = await resolveTxt('_dmarc.ioainet.io');
+async function resolveTxtDoh(host) {
+  try {
+    const r = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(host)}&type=TXT`);
+    const j = await r.json();
+    const ans = (j.Answer || []).filter((a) => a.type === 16).map((a) => String(a.data).replace(/^"|"$/g, '').replace(/\\"/g, '"'));
+    if (ans.length) return ans;
+  } catch (e) { /* fallback below */ }
+  return resolveTxt(host);
+}
+const dmarc = await resolveTxtDoh('_dmarc.ioainet.io');
 rows.push({ host: '_dmarc.ioainet.io', kind: 'DMARC', ok: dmarc.some((t) => t.startsWith('v=DMARC1')), got: dmarc, want: 'v=DMARC1; p=none; aspf=r; sp=none; rua=mailto:info@ioainet.io', note: dmarc.some((t) => t.includes('rua=')) ? 'rua есть' : 'rua пока нет (владелец добавляет)' });
 
 // DKIM: имя/селектор выдаёт панель reg.ru; не выдумываем. Проверяем явный селектор или частые варианты.

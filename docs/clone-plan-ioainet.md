@@ -1,5 +1,7 @@
 # План: новый сервер ioainet.io на 212.108.82.12
 
+> Рабочее дерево шагов (блок → подблок → шаги, прогресс) — [ioainet-plan-tree.md](ioainet-plan-tree.md); этот файл — подробная «простыня».
+
 Цель: поднять самостоятельный контур `ioainet.io` на отдельном сервере
 (8 vCPU / 32 GB RAM / 240 GB NVMe, IP `212.108.82.12`) по рецептам `offlinenet.io`,
 без переноса старых секретов, истории сессий и чужих доменов.
@@ -77,7 +79,7 @@
 3. Снапшот «clean-01» до изменений.
 4. Firewall провайдера (если есть): снаружи только 80, 443, 2222 (SSH пока публично);
    тоннель 8410/8411 — только на `172.21.0.1`; остальное закрыто; UFW — вторая линия.
-5. **DNS (reg.ru, зона `ioainet.io`):** сайты/корень/почта — на reg.ru (`31.31.197.48`, MX/SPF не трогаем). A-записи на `212.108.82.12` (TTL 300) **добавлены владельцем 14 шт.:** `agents`, `auth`, `beszel`, `code`, `core`, `git`, `hooks`, `infra`, `logs`, `new-api`, `nginx`, `status`, `school`, `dhs`; **DSH — `dhs.ioainet.io`** (фактическое имя; проверить, не `dsh` ли); **`agents` — резерв под идею, НЕ DSH**; резерв `counter` (без маршрута), `desktop` A пока не добавлять; **VPN/имена поддоменов — в долг, не `vpn`**, DNS не заводить; `billing-ping` **оставить** (на почту не влияет). `_dmarc.ioainet.io` TXT уже есть (`v=DMARC1; p=none; aspf=r; sp=none`); DKIM уже есть (`dkim._domainkey.ioainet.io`); DMARC rua — владелец добавляет `rua=mailto:info@ioainet.io` в существующую TXT. Полная таблица — [regru-dns-target.csv](regru-dns-target.csv), пошагово — [ioainet-regru.md](ioainet-regru.md). `spiral.stratum.is` — отдельная зона (icedns/Orangewebsite), A сменить при переключении; `ioainet.tech` — не заводить/оставить на reg.ru до финала.
+5. **DNS (reg.ru, зона `ioainet.io`):** сайты/корень/почта — на reg.ru (`31.31.197.48`, MX/SPF не трогаем). A-записи на `212.108.82.12` (TTL 300) **добавлены владельцем 14 шт.:** `agents`, `auth`, `beszel`, `code`, `core`, `git`, `hooks`, `infra`, `logs`, `new-api`, `nginx`, `status`, `school`, `dsh`; **DSH — `dsh.ioainet.io`** (фактическое имя); **`agents` — резерв под идею, НЕ DSH**; резерв `counter` (без маршрута), `desktop` A пока не добавлять; **VPN/имена поддоменов — в долг, не `vpn`**, DNS не заводить; `billing-ping` **оставить** (на почту не влияет). `_dmarc.ioainet.io` TXT уже есть (`v=DMARC1; p=none; aspf=r; sp=none`); DKIM уже есть (`dkim._domainkey.ioainet.io`); DMARC rua — владелец добавляет `rua=mailto:info@ioainet.io` в существующую TXT. Полная таблица — [regru-dns-target.csv](regru-dns-target.csv), пошагово — [ioainet-regru.md](ioainet-regru.md). `spiral.stratum.is` — отдельная зона (icedns/Orangewebsite), A сменить при переключении; `ioainet.tech` — не заводить/оставить на reg.ru до финала.
 6. **Почта/вебмастер:** создать `info@ioainet.io` и `security@ioainet.io` в панели reg.ru (почта); `info@` — e-mail администратора сайтов/аккаунта/WHOIS admin/tech, `security@` — контакты безопасности/abuse; проверить приём/отправку; `ioainet_alert@stratum.is` остаётся для алертов. Не менять MX/SPF; DMARC наблюдение; DKIM из панели.
 7. **Проверка:** `node scripts/regru-dns-check.mjs` (A/MX/SPF/DMARC; `billing-ping` и DKIM — не ошибки/пояснение); внешний скан — только разрешённые порты; старые заглушки/сайты reg.ru (`ioainet.com/.ru/.space/.store/.today`, `ioainet.tech`) не переносить сейчас; `ai.stratum.is`, `one.stratum.is`, `stratum.is/www`, `stratumuniverse.com/www`, `stratumworld.com/www` — остаются на старом сервере.
 
@@ -295,7 +297,7 @@ NPM-маршруты, сертификаты, Access List, SSO, env-файлы, 
       `172.21.0.1`; `ss -ltn` без лишних `0.0.0.0`.
 - [ ] Docker: стеки `Up`/healthy; `restart: unless-stopped`, лимиты, healthcheck,
       `no-new-privileges`; сырой `docker.sock` нигде в прикладных (только socket-proxy).
-- [ ] Из интернета недоступны: NPM-админка (81), `core`, `dhs`, `status`, `logs`,
+- [ ] Из интернета недоступны: NPM-админка (81), `core`, `dsh`, `status`, `logs`,
       `nginx`, `auth`, `code`, Portainer (9443), Dozzle, Beszel, Forgejo, new-api,
       MCP/hooks — 404/403/отказ; только тоннель + SSO 2FA; NPM-админка 2FA.
 - [ ] Тоннель: `bridge.bat` поднимает обратные форварды; `-Status` показывает

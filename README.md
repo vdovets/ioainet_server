@@ -28,14 +28,14 @@ Stratum; старый контур и его данные остаются не�
 
 | Параметр | Новый сервер (цель) |
 |---|---|
-| Домен | `ioainet.io` (плюс `ioainet.tech` — сайт/юр. страница в финале); **DSH — `dhs.ioainet.io`**, `agents` — резерв под идею |
+| Домен | `ioainet.io` (плюс `ioainet.tech` — сайт/юр. страница в финале); **DSH — `dsh.ioainet.io`**, `agents` — резерв под идею |
 | IP | `212.108.82.12` |
 | Железо | 8 vCPU / 32 GB RAM / 240 GB NVMe |
 | Репозиторий | `vdovets/ioainet_server` |
 | Почта | `@ioainet.io` на хостинге reg.ru; `info@ioainet.io` (вебмастер), `security@ioainet.io`; алерты — `ioainet_alert@stratum.is` |
-| DSH / `agents` | **DSH — `dhs.ioainet.io`** (в зоне `dhs`; проверить `dsh`); **`agents.ioainet.io` — резерв под идею владельца, НЕ DSH** |
+| DSH / `agents` | **DSH — `dsh.ioainet.io`** (в зоне `dsh`); **`agents.ioainet.io` — резерв под идею владельца, НЕ DSH** |
 | Админ-доступ | только SSH-reverse тоннель + Authelia 2FA; SSH пока ключ-only; владелец управляет через Portainer/UI, агент — API/UI |
-| Статус | **подготовка**: на сервере ничего не развёрнуто; deploy key добавлен, push выполнен; ждём PAT GitHub и доступ Hostkey |
+| Статус | **подготовка**: на сервере ничего не развёрнуто; GitHub настроен; ждём доступ Hostkey |
 
 ## Пиктограммы и обложки Stratum
 
@@ -60,7 +60,8 @@ Stratum; старый контур и его данные остаются не�
 
 | Путь | Что это |
 |---|---|
-| [docs/clone-plan-ioainet.md](docs/clone-plan-ioainet.md) | пошаговый план строительства сервера `ioainet.io` с нуля |
+| [docs/ioainet-plan-tree.md](docs/ioainet-plan-tree.md) | **рабочее дерево плана: блок → подблок → шаги**, статусы `[x]/[ ]/[~]`, прогресс после каждого шага; `core.ioainet.io` — сразу после NPM |
+| [docs/clone-plan-ioainet.md](docs/clone-plan-ioainet.md) | пошаговый план строительства сервера `ioainet.io` с нуля (детальное дерево — выше) |
 | [docs/ioainet-stacks.md](docs/ioainet-stacks.md) | все стеки старого контура и **единая целевая карта ioainet (всё сразу)**, этапы, входы/выходы, правила |
 | [docs/ioainet-decisions.md](docs/ioainet-decisions.md) | решения владельца 19.12.2026 (включая 2-е мнение 01/09/10, Вики, Хронос, DNS/reg.ru, desktop/VPN) |
 | [docs/ioainet-security-access.md](docs/ioainet-security-access.md) | карта доступа (уровни A–F, ACL, тоннель, 2FA/Authelia, файл-комбайн) и карта безопасности сервера |
@@ -92,7 +93,7 @@ Stratum; старый контур и его данные остаются не�
 | [docs/sessions/2026-12-19-ioainet-second-opinion.md](docs/sessions/2026-12-19-ioainet-second-opinion.md) | карточка сессии: второе мнение, решения, Вики и Хронос |
 | [docs/sessions/2026-12-19-ioainet-regru-github.md](docs/sessions/2026-12-19-ioainet-regru-github.md) | карточка сессии: выгрузки reg.ru/NPM, DNS/почта, desktop/VPN, GitHub и обживание репо |
 | [docs/sessions/2026-12-19-ioainet-stack-rules.md](docs/sessions/2026-12-19-ioainet-stack-rules.md) | карточка сессии: ответы 02–08, DNS/почта, VPN/desktop, 2-е мнение 11, правила визуальных стеков |
-| [docs/sessions/2026-12-19-ioainet-stack-rules-2.md](docs/sessions/2026-12-19-ioainet-stack-rules-2.md) | **промт/план сессии 2** (то же имя + 2): Hostkey/SSH → `portainer`+`nginx` → этапы; VPN — в долг. Краткая строка открытия — внутри |
+| [docs/sessions/2026-12-19-ioainet-stack-rules-2.md](docs/sessions/2026-12-19-ioainet-stack-rules-2.md) | **промт сессии 2** (то же имя + 2): Hostkey/SSH → `portainer`+`nginx` → сразу `core.ioainet.io` → этапы; VPN — в долг; после каждого шага — обновление дерева. Краткая строка открытия — внутри |
 
 ### Скрипты
 
@@ -108,13 +109,13 @@ Stratum; старый контур и его данные остаются не�
 
 ## Что сейчас в работе
 
-- **GitHub:** deploy key добавлен, remote переключён на SSH, push выполнен; нужен
-  fine-grained PAT (ссылка/права — [docs/github-ioainet.md](docs/github-ioainet.md)) — после
-  него `scripts/github-repo-setup.mjs`: описание, топики, labels, защита `main`.
+- **GitHub:** deploy key и PAT получены; push выполнен; `scripts/github-repo-setup.mjs`
+  применил описание, топики, 10 labels, защиту `main`; осталось social preview вручную и PAT
+  отозвать (ссылка/права — [docs/github-ioainet.md](docs/github-ioainet.md)).
 - **reg.ru:** `info@ioainet.io` открыт, `security@ioainet.io` — псевдоним, вебмастер
   сменён на `info@`; осталось добавить A-записи; `_dmarc` и DKIM уже опубликованы (проверено);
   `billing-ping` решено оставить; инструкция — [docs/ioainet-regru.md](docs/ioainet-regru.md).
-- **DNS:** 14 A-записей добавлены → `212.108.82.12`, TTL 300; **DSH — `dhs.ioainet.io`** (в зоне `dhs`; проверить, не `dsh` ли), **`agents` — резерв под идею, НЕ DSH**; VPN-имена/порты — в долг, не `vpn`.
+- **DNS:** 14 A-записей добавлены → `212.108.82.12`, TTL 300; **DSH — `dsh.ioainet.io`** (в зоне `dsh`), **`agents` — резерв под идею, НЕ DSH**; VPN-имена/порты — в долг, не `vpn`.
   корень/почта/MX/SPF/сайты reg.ru — не трогаем; старые заглушки остаются на старом
   сервере; `spiral.stratum.is` — отдельная зона.
 - **Desktop/VPN (утверждено):** Amnezia Premium — основной; VPN-стеки (WireGuard/AmneziaWG и Xray/3x-ui) — **в долг, в конец работ по стекам**, имена поддоменов позже (не `vpn`/`vpn-*`), порты/SNI позже; 443/NPM/Authelia не трогать; XRDP сейчас (loopback 3389, тоннель -L 13389), Guacamole позже; [docs/ioainet-desktop-vpn.md](docs/ioainet-desktop-vpn.md).
