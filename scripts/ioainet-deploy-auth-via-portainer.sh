@@ -106,6 +106,10 @@ api_raw GET "/endpoints/$EP_ID/docker/containers/$AUTH_CONTAINER/json"
 ssh_run "$SUDO test -f /opt/stacks/auth/configuration.yml && $SUDO test -s /opt/stacks/auth/users_database.yml && $SUDO test -f /opt/stacks/nginx/snippets/authelia-location.conf && $SUDO test -f /opt/stacks/nginx/snippets/proxy.conf && $SUDO test -f /opt/stacks/nginx/snippets/authelia-authrequest.conf && $SUDO test -f /opt/stacks/nginx/snippets/tunnel-only.conf" || {
   echo "нет подготовленных файлов — сначала bash scripts/ioainet-auth-prepare.sh" >&2; exit 1;
 }
+ssh_run "$SUDO sh -c 'grep -qE \"^  [a-z][a-z0-9_-]+:$\" /opt/stacks/auth/users_database.yml'" || {
+  echo "users_database.yml пуст — Authelia требует ≥1 пользователя; владелец: bash scripts/ioainet-auth-user.sh" >&2
+  exit 3
+}
 
 echo "[2/6] Бэкап stack-файла $NGINX_STACK_NAME в $BK"
 api_raw GET "/stacks/$NGINX_ID/file"
