@@ -8,7 +8,7 @@
 - Токен владельца: `secrets/portainer_api_token` (600), проверен: `admin`, Role 1; endpoint `local` id=3.
 - NPM 2.17.1 развёрнут через Portainer API стеком `nginx` (stack id=1, endpoint 3), healthy; 80/443 наружу, 81 loopback.
 - Владелец сам создал администратора NPM и включил 2FA на своей учётке.
-- Агентская учётка NPM (по словам владельца): email `Agent_ioainet_io@stratum.is`, логин/пароль введены скрыто. ФАКТ: `secrets/npm_agent_email` содержит `Agent_ioainet_io` (без домена), `secrets/npm_agent_password` — 24 байта, оба 600; проверка `POST /api/tokens` с этим логином, с `@stratum.is` и в нижнем регистре вернула `400 Invalid email or password`. Учётку нужно перепроверить/переввести владельцем.
+- Агентская учётка NPM проверена по БД (read-only): `Agent_ioainet_io@stratum.is` (id=2) существует, активна, roles=[], права `manage`: proxy_hosts, redirection_hosts, dead_hosts, streams, access_lists, certificates; запись auth `password` есть. Локально `secrets/npm_agent_email` = `Agent_ioainet_io` (без домена), пароль 24 байта; файлы mtime 01:52 MSK, БД NPM изменена 01:55 MSK. `POST /api/tokens` с полным email → `400 Invalid email or password`: локальный пароль устарел — владельцу нужно повторно ввести новый пароль скриптом (полный email + пароль).
 - ACL «Tunnel only», сертификат, хост `core.ioainet.io` и portal после сброса НЕ созданы.
 - SSH оставлен на 2222; порт 54122 — обсудить позже (сейчас не менять).
 
