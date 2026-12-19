@@ -94,7 +94,7 @@ if [ -s "$TOKEN_FILE" ]; then
   printf 'Authorization: Bearer %s\n' "$TOKEN" | ssh "${SSH_OPTS[@]}" "$SSH_USER@$SSH_HOST" "umask 077; cat > '$RDIR/hdr'"
   out="$(ssh "${SSH_OPTS[@]}" "$SSH_USER@$SSH_HOST" "curl -sS -m 30 -H @'$RDIR/hdr' 'http://127.0.0.1:81/api/nginx/access-lists?expand=clients,items'" 2>/dev/null || true)"
   ssh "${SSH_OPTS[@]}" "$SSH_USER@$SSH_HOST" "rm -rf '$RDIR'" >/dev/null 2>&1 || true
-  expect_addrs="$(grep -E '^allow ' "$ROOT/infra/nginx/snippets/tunnel-only.conf" | sed -E 's/^allow\s+([^;]+);.*/\1/' | sort | tr '\n' ',' )"
+  expect_addrs="$(grep -E '^allow ' "$ROOT/infra/nginx/snippets/tunnel-only.conf" | sed -E 's/^allow\s+([^;]+);.*/\1/' | sort | paste -sd, -)"
   got_addrs="$(printf '%s' "$out" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{try{const l=JSON.parse(s);const a=l.find(x=>x.name==="Tunnel only");if(!a){console.log("NO_ACL");process.exit(0)}console.log((a.clients||[]).filter(c=>c.directive==="allow").map(c=>c.address).sort().join(","))}catch(e){console.log("PARSE_ERR")}})' 2>/dev/null || true)"
   if [ "$expect_addrs" = "$got_addrs" ]; then echo "OK   ACL Tunnel only совпадает со сниппетом: $got_addrs"; else echo "WARN сверка ACL: сниппет=[$expect_addrs], NPM=[$got_addrs] (токен NPM мог истечь)" >&2; fi
 else
