@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
-# Настройка Authelia-доступа в NPM через агентскую сессию (SSL/ACL/LE — без учётки владельца):
-#   бэкап NPM → LE-сертификат auth.ioainet.io → прокси-хост auth.ioainet.io → Authelia
-#   (ACL Tunnel only + сниппеты) → forward-auth на core.ioainet.io (advanced config со сниппетами
-#   Authelia и зеркалом ACL) → проверки снаружи/через тоннель; при ошибке — откат.
+# Фаза «агент» для Authelia в NPM (без учётки владельца):
+#   бэкап NPM → LE-сертификат auth.ioainet.io → прокси-хост auth.ioainet.io → Authelia (ACL Tunnel only, DEFAULT location).
+# ВНИМАНИЕ: NPM разрешает задавать/менять Advanced config (custom nginx) только роли admin.
+# Агентская учётка не админ, поэтому advanced_config для auth/core вносит ВЛАДЕЛЕЦ в NPM UI:
+#   auth.ioainet.io → Advanced = infra/nginx/advanced/auth.conf
+#   core.ioainet.io → Advanced = infra/nginx/advanced/core.conf
+# После вставок — проверки scripts/ioainet-verify-core.sh.
 # Секреты не печатаются: сессионный токен NPM передаётся curl на сервере файлом-заголовком (600).
 # Запуск: bash scripts/ioainet-npm-auth-setup.sh
 set -euo pipefail
@@ -23,7 +26,7 @@ BK="/opt/backups/npm-$TS"
 umask 077
 
 ssh_run() { ssh "${SSH_OPTS[@]}" "$SSH_USER@$SSH_HOST" "$@"; }
-SUDO=""; ssh_run "sudo -n true >/dev/null 2>&1" && SUDO="sudo -n" || true
+SUDO=""; ssh_run "sudo -n true >/dev/null 2>&1" </dev/null && SUDO="sudo -n" || true
 journal() { mkdir -p "$ROOT/var"; printf '%s npm-auth: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" >> "$ROOT/var/ops-journal.log" || true; }
 TMPD="$(mktemp -d)"
 
@@ -56,44 +59,32 @@ expect_code() { local what="$1"; shift; local c; for c in "$@"; do [ "$API_CODE"
 json_node() { printf '%s' "$1" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{let d;try{d=JSON.parse(s)}catch(e){console.error("не JSON");process.exit(1)}const v=eval(process.argv[1]);process.stdout.write(typeof v==="object"?JSON.stringify(v):String(v))})' "$2"; }
 
 ACL_ID=0; CERT_ID=0; AUTH_HOST_ID=0; CORE_HOST_ID=0
-CREATED_CERT=0; CREATED_HOST=0; CORE_UPDATED=0; ROLLED_BACK=0; ROLLBACK_ARMED=0
-CORE_OLD_PAYLOAD=""; CORE_NEW_PAYLOAD=""; LP=""; TPID=""
+CREATED_CERT=0; CREATED_HOST=0; ROLLED_BACK=0; ROLLBACK_ARMED=0
 
-tunnel_start() {
-  LP="$((24043 + RANDOM % 400))"
-  ssh "${SSH_OPTS[@]}" -o ExitOnForwardFailure=yes -N -L "127.0.0.1:$LP:127.0.0.1:443" "$SSH_USER@$SSH_HOST" >/dev/null 2>&1 &
-  TPID=$!
-  sleep 2
-}
-tunnel_stop() { [ -n "$TPID" ] && kill "$TPID" 2>/dev/null || true; TPID=""; }
 rollback() {
   [ "$ROLLED_BACK" = "1" ] && return 0
   ROLLED_BACK=1
   set +e
   echo "Ошибка — откат созданного в этом запуске:" >&2
-  if [ "$CORE_UPDATED" = "1" ] && [ -n "$CORE_OLD_PAYLOAD" ]; then
-    api PUT "/nginx/proxy-hosts/$CORE_HOST_ID" "$CORE_OLD_PAYLOAD"; echo "restore core host $CORE_HOST_ID: HTTP ${API_CODE:-нет}" >&2
-  fi
   if [ "$CREATED_HOST" = "1" ] && [ "$AUTH_HOST_ID" != "0" ]; then
     api DELETE "/nginx/proxy-hosts/$AUTH_HOST_ID"; echo "delete auth host $AUTH_HOST_ID: HTTP ${API_CODE:-нет}" >&2
   fi
   if [ "$CREATED_CERT" = "1" ] && [ "$CERT_ID" != "0" ]; then
     api DELETE "/nginx/certificates/$CERT_ID"; echo "delete auth cert $CERT_ID: HTTP ${API_CODE:-нет}" >&2
   fi
-  journal "rollback: host=$AUTH_HOST_ID cert=$CERT_ID core_updated=$CORE_UPDATED acl=$ACL_ID"
+  journal "rollback: host=$AUTH_HOST_ID cert=$CERT_ID acl=$ACL_ID"
   set -e
 }
 on_exit() {
   local rc=$?
   if [ "$rc" -ne 0 ] && [ "$ROLLBACK_ARMED" = "1" ]; then rollback; fi
-  tunnel_stop
   ssh_run "rm -rf '$RDIR'" >/dev/null 2>&1 || true
   rm -rf "$TMPD"
 }
 trap on_exit EXIT
 
-# --- [1/7] preflight
-echo "[1/7] Preflight: NPM API, ACL «Tunnel only», сниппеты, хост core"
+# --- [1/6] preflight
+echo "[1/6] Preflight: NPM API, ACL «Tunnel only», сниппеты, хост core"
 api GET "/nginx/access-lists?expand=clients,items"
 expect_code "GET access-lists (проверка токена)" 200 || { echo "NPM API недоступен или токен не принят." >&2; exit 1; }
 ROLLBACK_ARMED=1
@@ -109,12 +100,11 @@ api GET "/nginx/proxy-hosts"
 expect_code "GET proxy-hosts" 200 || exit 1
 CORE_HOST_ID="$(json_node "$API_BODY" '(d.find(x => (x.domain_names||[]).includes(process.env.DOMAIN)) || {}).id || 0')"
 [ "$CORE_HOST_ID" != "0" ] || { echo "хост $DOMAIN не найден" >&2; exit 1; }
-AUTH_HOST_EXISTS="$(json_node "$API_BODY" '(d.find(x => (x.domain_names||[]).includes(process.env.AUTH_DOMAIN)) || {}).id || 0')"
-[ "$AUTH_HOST_EXISTS" = "0" ] || { echo "хост $AUTH_DOMAIN уже существует (id=$AUTH_HOST_EXISTS) — не перезаписываю." >&2; exit 3; }
-echo "ACL id=$ACL_ID; core host id=$CORE_HOST_ID; auth host отсутствует"
+AUTH_HOST_ID="$(json_node "$API_BODY" '(d.find(x => (x.domain_names||[]).includes(process.env.AUTH_DOMAIN)) || {}).id || 0')"
+echo "ACL id=$ACL_ID; core host id=$CORE_HOST_ID; auth host id=${AUTH_HOST_ID:-0}"
 
-# --- [2/7] backup NPM
-echo "[2/7] Бэкап NPM в $BK"
+# --- [2/6] backup NPM
+echo "[2/6] Бэкап NPM в $BK"
 ssh_run "$SUDO sh -c 'umask 077; mkdir -p \"$BK\" && chmod 700 \"$BK\"'"
 ssh_run "$SUDO docker exec npm rm -f /tmp/ioainet-db-backup.sqlite" || true
 if ! ssh_run "$SUDO docker exec -i npm node" > "$TMPD/vacuum.out" 2>&1 <<'NODE'
@@ -142,8 +132,8 @@ for pair in "access-lists:/nginx/access-lists?expand=clients,items" "proxy-hosts
 done
 echo "Бэкап готов: $BK"
 
-# --- [3/7] сертификат auth.ioainet.io
-echo "[3/7] Let's Encrypt для $AUTH_DOMAIN"
+# --- [3/6] сертификат auth.ioainet.io
+echo "[3/6] Let's Encrypt для $AUTH_DOMAIN"
 api GET /nginx/certificates
 expect_code "GET certificates" 200 || exit 1
 CERT_ID="$(json_node "$API_BODY" '(d.find(x => (x.domain_names||[]).includes(process.env.AUTH_DOMAIN) && x.provider === "letsencrypt") || {}).id || 0')"
@@ -161,73 +151,56 @@ api GET "/nginx/certificates/$CERT_ID"
 expect_code "GET certificate $CERT_ID" 200 || exit 1
 printf '%s' "$API_BODY" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{const c=JSON.parse(s);const exp=Date.parse((c.expires_on||"").replace(" ","T")+"Z");if(!(c.domain_names||[]).includes(process.env.AUTH_DOMAIN)||!exp||exp<Date.now()){console.error("cert auth невалиден/истёк");process.exit(1)}console.log("CERT $AUTH_DOMAIN OK: id="+c.id+" expires="+c.expires_on);})'
 
-# --- [4/7] прокси-хост auth.ioainet.io
-echo "[4/7] Proxy host $AUTH_DOMAIN → http://authelia:9091 (ACL Tunnel only, сниппеты)"
-AUTH_PAYLOAD="$(AUTH_ADV="$AUTH_ADV" CERT="$CERT_ID" ACL="$ACL_ID" node -e 'process.stdout.write(JSON.stringify({
-  domain_names:[process.env.AUTH_DOMAIN], forward_scheme:"http", forward_host:"authelia", forward_port:9091,
-  certificate_id:Number(process.env.CERT), ssl_forced:true, hsts_enabled:false, hsts_subdomains:false,
-  http2_support:true, block_exploits:true, caching_enabled:false, allow_websocket_upgrade:false,
-  access_list_id:Number(process.env.ACL), advanced_config:process.env.AUTH_ADV, meta:{}, locations:[], enabled:true
-}))')"
-api POST /nginx/proxy-hosts "$AUTH_PAYLOAD"
-expect_code "POST proxy-hosts (auth)" 201 200 || exit 1
-AUTH_HOST_ID="$(json_node "$API_BODY" 'd.id')"
-CREATED_HOST=1
-echo "Proxy host auth создан: id=$AUTH_HOST_ID"
-
-# --- [5/7] forward-auth на core.ioainet.io
-echo "[5/7] Forward-auth на $DOMAIN (advanced config: Authelia + зеркало ACL)"
-api GET "/nginx/proxy-hosts/$CORE_HOST_ID"
-expect_code "GET core proxy-host" 200 || exit 1
-CORE_OLD_HOST_JSON="$API_BODY"
-CORE_OLD_PAYLOAD="$(printf '%s' "$CORE_OLD_HOST_JSON" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{const h=JSON.parse(s);process.stdout.write(JSON.stringify({
-  domain_names:h.domain_names, forward_scheme:h.forward_scheme, forward_host:h.forward_host, forward_port:h.forward_port,
-  certificate_id:h.certificate_id, ssl_forced:h.ssl_forced, hsts_enabled:h.hsts_enabled||false, hsts_subdomains:h.hsts_subdomains||false,
-  http2_support:h.http2_support||false, block_exploits:h.block_exploits||false, caching_enabled:h.caching_enabled||false,
-  allow_websocket_upgrade:h.allow_websocket_upgrade||false, access_list_id:h.access_list_id,
-  advanced_config:h.advanced_config||"", meta:{}, locations:h.locations||[], enabled:h.enabled!==false
-}))})')"
-CORE_NEW_PAYLOAD="$(printf '%s' "$CORE_OLD_HOST_JSON" | CORE_ADV="$CORE_ADV" node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{const h=JSON.parse(s);process.stdout.write(JSON.stringify({
-  domain_names:h.domain_names, forward_scheme:h.forward_scheme, forward_host:h.forward_host, forward_port:h.forward_port,
-  certificate_id:h.certificate_id, ssl_forced:h.ssl_forced, hsts_enabled:h.hsts_enabled||false, hsts_subdomains:h.hsts_subdomains||false,
-  http2_support:h.http2_support||false, block_exploits:h.block_exploits||false, caching_enabled:h.caching_enabled||false,
-  allow_websocket_upgrade:h.allow_websocket_upgrade||false, access_list_id:h.access_list_id,
-  advanced_config:process.env.CORE_ADV, meta:{}, locations:h.locations||[], enabled:h.enabled!==false
-}))})')"
-api PUT "/nginx/proxy-hosts/$CORE_HOST_ID" "$CORE_NEW_PAYLOAD"
-expect_code "PUT proxy-host core (forward-auth)" 200 201 || exit 1
-CORE_UPDATED=1
-echo "Forward-auth на $DOMAIN применён"
-
-# --- [6/7] проверки API и живых запросов
-echo "[6/7] Проверки: API-конфигурация, снаружи 403, через тоннель (auth 200 / core 302)"
-api GET "/nginx/proxy-hosts/$CORE_HOST_ID"
-expect_code "GET core после обновления" 200 || exit 1
-printf '%s' "$API_BODY" | CORE_ADV="$CORE_ADV" node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{const h=JSON.parse(s);if((h.advanced_config||"")!==process.env.CORE_ADV){console.error("core: advanced_config не совпал");process.exit(1)}console.log("core host: advanced_config OK, acl="+h.access_list_id+", cert="+h.certificate_id);})'
+# --- [4/6] прокси-хост auth.ioainet.io (без advanced_config: его ставит владелец — NPM разрешает Advanced только admin)
+echo "[4/6] Proxy host $AUTH_DOMAIN → http://authelia:9091 (ACL Tunnel only)"
+if [ "$AUTH_HOST_ID" = "0" ]; then
+  AUTH_PAYLOAD="$(CERT="$CERT_ID" ACL="$ACL_ID" node -e 'process.stdout.write(JSON.stringify({
+    domain_names:[process.env.AUTH_DOMAIN], forward_scheme:"http", forward_host:"authelia", forward_port:9091,
+    certificate_id:Number(process.env.CERT), ssl_forced:true, hsts_enabled:false, hsts_subdomains:false,
+    http2_support:true, block_exploits:true, caching_enabled:false, allow_websocket_upgrade:false,
+    access_list_id:Number(process.env.ACL), advanced_config:"", meta:{}, locations:[], enabled:true
+  }))')"
+  api POST /nginx/proxy-hosts "$AUTH_PAYLOAD"
+  expect_code "POST proxy-hosts (auth)" 201 200 || exit 1
+  AUTH_HOST_ID="$(json_node "$API_BODY" 'd.id')"
+  CREATED_HOST=1
+  echo "Proxy host auth создан: id=$AUTH_HOST_ID"
+else
+  echo "Proxy host auth уже есть: id=$AUTH_HOST_ID"
+fi
 api GET "/nginx/proxy-hosts/$AUTH_HOST_ID"
 expect_code "GET auth host" 200 || exit 1
-printf '%s' "$API_BODY" | AUTH_ADV="$AUTH_ADV" node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{const h=JSON.parse(s);const ok=(h.advanced_config||"")===process.env.AUTH_ADV&&h.forward_host==="authelia"&&Number(h.forward_port)===9091&&Number(h.access_list_id)===Number(process.argv[1]);if(!ok){console.error("auth host: конфигурация не совпала");process.exit(1)}console.log("auth host: OK, id="+h.id+" acl="+h.access_list_id);})' "$ACL_ID"
+AUTH_HOST_JSON="$API_BODY"
+printf '%s' "$AUTH_HOST_JSON" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{const h=JSON.parse(s);const ok=h.forward_host==="authelia"&&Number(h.forward_port)===9091&&Number(h.access_list_id)===Number(process.argv[1]);if(!ok){console.error("auth host: конфигурация не совпала");process.exit(1)}console.log("auth host: id="+h.id+" acl="+h.access_list_id+" advanced_config="+((h.advanced_config||"").trim()?"задан":"пуст (ждёт владельца)"));})' "$ACL_ID"
 
-ext_core="$(curl -sS -m 20 -o /dev/null -w '%{http_code}' --resolve "$DOMAIN:443:$SSH_HOST" "https://$DOMAIN/" 2>/dev/null || echo ERR)"
+# --- [5/6] проверки, которые агент может сделать сам
+echo "[5/6] Проверки фазы агента"
 ext_auth="$(curl -sS -m 20 -o /dev/null -w '%{http_code}' --resolve "$AUTH_DOMAIN:443:$SSH_HOST" "https://$AUTH_DOMAIN/" 2>/dev/null || echo ERR)"
-echo "Снаружи: core=$ext_core auth=$ext_auth (ожидаем 403/403)"
-[ "$ext_core" = "403" ] || { echo "FAIL: снаружи core не 403" >&2; exit 1; }
-[ "$ext_auth" = "403" ] || { echo "FAIL: снаружи auth не 403" >&2; exit 1; }
-
-tunnel_start
+echo "Снаружи $AUTH_DOMAIN: $ext_auth (ожидаем 403 — ACL)"
+[ "$ext_auth" = "403" ] || { echo "FAIL: снаружи $AUTH_DOMAIN не 403" >&2; exit 1; }
+LP=$((26043 + RANDOM % 400)); TPID=""
+ssh "${SSH_OPTS[@]}" -o ExitOnForwardFailure=yes -N -L "127.0.0.1:$LP:127.0.0.1:443" "$SSH_USER@$SSH_HOST" >/dev/null 2>&1 & TPID=$!
+sleep 2
 auth_code="$(curl -sS -m 25 -o "$TMPD/auth.html" -w '%{http_code}' --resolve "$AUTH_DOMAIN:$LP:127.0.0.1" "https://$AUTH_DOMAIN:$LP/" 2>"$TMPD/err" || echo ERR)"
-echo "Через тоннель: auth=$auth_code (ожидаем 200)"
-[ "$auth_code" = "200" ] || { echo "FAIL: auth через тоннель $auth_code" >&2; cat "$TMPD/err" >&2 || true; exit 1; }
-grep -qi 'authelia' "$TMPD/auth.html" || { echo "FAIL: страница auth не похожа на Authelia" >&2; exit 1; }
-core_code="$(curl -sS -m 25 -o /dev/null -D "$TMPD/core.hdr" -w '%{http_code}' --resolve "$DOMAIN:$LP:127.0.0.1" "https://$DOMAIN:$LP/" 2>"$TMPD/err" || echo ERR)"
-loc="$(grep -i '^location:' "$TMPD/core.hdr" | tr -d '\r' | head -1)"
-echo "Через тоннель: core=$core_code; $loc (ожидаем 302 → $AUTH_DOMAIN)"
-[ "$core_code" = "302" ] || { echo "FAIL: core без сессии не редиректит на auth (код $core_code)" >&2; exit 1; }
-printf '%s' "$loc" | grep -qi "$AUTH_DOMAIN" || { echo "FAIL: Location не указывает на $AUTH_DOMAIN" >&2; exit 1; }
-tunnel_stop
+[ -n "$TPID" ] && kill "$TPID" 2>/dev/null || true; TPID=""
+echo "Через тоннель $AUTH_DOMAIN (без Advanced): HTTP $auth_code"
+if grep -qi 'authelia' "$TMPD/auth.html" 2>/dev/null; then echo "OK: страница auth отвечает (Authelia)"; fi
 
-# --- [7/7] успех
+# --- [6/6] успех фазы агента + инструкция владельцу
 ROLLBACK_ARMED=0
-journal "auth NPM configured: cert=$CERT_ID auth_host=$AUTH_HOST_ID core_forward_auth=on; external core=403 auth=403; tunnel auth=200 core=302; backup=$BK"
-echo "[7/7] Готово: auth-хост и forward-auth core настроены; бэкап $BK"
-echo "Владелец: bash scripts/ioainet-auth-user.sh (логин/пароль скрыто), затем вход через тоннель на https://$AUTH_DOMAIN для регистрации TOTP."
+journal "agent phase done: cert=$CERT_ID auth_host=$AUTH_HOST_ID (access list $ACL_ID, advanced_config pending owner); external auth=403 tunnel auth=$auth_code; backup=$BK"
+echo "[6/6] Готово (фаза агента): сертификат auth=$CERT_ID, хост auth=$AUTH_HOST_ID, бэкап $BK"
+cat <<EOF
+
+========== ВЛАДЕЛЕЦ: NPM UI (через тоннель, http://127.0.0.1:8081) ==========
+NPM разрешает Advanced config только администратору (агентская учётка не админ).
+1) Hosts → $AUTH_DOMAIN → Edit → вкладка Advanced — вставить блок и Save:
+----------8<----------
+$AUTH_ADV
+--------8<----------
+2) Hosts → $DOMAIN → Edit → вкладка Advanced — вставить блок и Save:
+----------8<----------
+$CORE_ADV
+--------8<----------
+После обоих сохранений напишите «готово» — запущу проверки: bash scripts/ioainet-verify-core.sh
+EOF

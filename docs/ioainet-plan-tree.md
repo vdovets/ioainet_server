@@ -67,8 +67,8 @@
 ## 3. Каркас админки и данных
 
 ### 3.1 Authelia
-- [~] 3.1.1 Compose с pinned digest; SQLite+storage key в бэкапе; конфиг ro из Git; секреты 600/Env. (20.12.2026 02:30 MSK: файлы/конфиг/сниппеты/секреты 600 подготовлены, `validate-config` OK, образ 4.39.28+digest проверен; первая попытка деплоя откачена — Authelia требует ≥1 пользователя в `users_database.yml`; ждёт скрытый ввод владельца `scripts/ioainet-auth-user.sh` → затем деплой стека auth.)
-- [ ] 3.1.2 NPM forward-auth для `core`/`dsh`/админок; trusted proxies/authz endpoint; без Custom Locations; тест 2FA.
+- [x] 3.1.1 Compose с pinned digest; SQLite+storage key в бэкапе; конфиг ro из Git; секреты 600/Env. (20.12.2026 02:48 MSK: стек `auth` id=4 развёрнут через Portainer API, `authelia` healthy; секреты 600, `validate-config` OK, бэкап NPM `/opt/backups/npm-20261219T234809Z`.)
+- [~] 3.1.2 NPM forward-auth для `core`/`dsh`/админок; trusted proxies/authz endpoint; без Custom Locations; тест 2FA. (20.12.2026 02:50 MSK: NPM-сниппеты подключены (стек `nginx` id=1); LE-сертификат и хост `auth.ioainet.io` id=3 созданы агентом — снаружи 403, через тоннель 200 (портал Authelia). Forward-auth на `core` ждёт вставку Advanced-конфига владельцем в NPM UI: `assertAdvancedConfigAllowed` в NPM разрешает Advanced только роли admin, агентская учётка — не админ.)
 - [ ] 3.1.3 Backup/restore Authelia+SQLite; проверить вход после восстановления.
 
 ### 3.2 socket-proxy
