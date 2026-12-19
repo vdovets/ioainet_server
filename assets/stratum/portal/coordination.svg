@@ -1,0 +1,74 @@
+<svg viewBox="0 0 920 360" role="img" aria-labelledby="coordTitle" xmlns="http://www.w3.org/2000/svg">
+  <title id="coordTitle">Карта сессий: сессии заявляют пути в общую карту, preflight, PR, портал и стражи читают её, память Ollama подсказывает смысл, гейт проверяет страницу</title>
+  <defs>
+    <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#5b6270"/>
+    </marker>
+    <style>
+      .box { fill: #ffffff; stroke: #c9ced6; stroke-width: 1.2; rx: 10; }
+      .core { fill: #f6f7f9; }
+      .gate { fill: #fdf6e3; stroke: #d7b56d; }
+      .t { font: 13px/1.3 "Segoe UI", system-ui, sans-serif; fill: #1c1c1c; }
+      .s { font: 11px/1.3 "Segoe UI", system-ui, sans-serif; fill: #5b6270; }
+      .mono { font: 11px/1.3 ui-monospace, Consolas, monospace; fill: #2f3a4a; }
+      .line { stroke: #5b6270; stroke-width: 1.4; fill: none; marker-end: url(#arr2); }
+      .line-soft { stroke: #9aa1ac; stroke-width: 1.2; fill: none; stroke-dasharray: 4 4; marker-end: url(#arr2); }
+    </style>
+  </defs>
+
+  <text class="t" x="20" y="26">Сессии (каждая в своём дереве и на своей ветке)</text>
+  <rect class="box" x="20" y="40" width="180" height="64"/>
+  <text class="s" x="34" y="64">A: docs/portal/</text>
+  <text class="s" x="34" y="82">тема «страница бота»</text>
+  <rect class="box" x="220" y="40" width="180" height="64"/>
+  <text class="s" x="234" y="64">B: scripts/portal-sync.mjs</text>
+  <text class="s" x="234" y="82">тема «гейт»</text>
+  <rect class="box" x="420" y="40" width="180" height="64"/>
+  <text class="s" x="434" y="64">C: projects/crypto/</text>
+  <text class="s" x="434" y="82">тема «крипта»</text>
+
+  <rect class="box core" x="650" y="34" width="250" height="76"/>
+  <text class="t" x="666" y="58">Карта заявок</text>
+  <text class="mono" x="666" y="76">.cache/session-claims/&lt;id&gt;.json</text>
+  <text class="s" x="666" y="94">путь · тема · TTL 90 мин</text>
+
+  <path class="line" d="M200 72 L650 62"/>
+  <path class="line" d="M400 72 L650 66"/>
+  <path class="line" d="M600 72 L650 70"/>
+
+  <text class="t" x="20" y="146">Кто читает карту</text>
+  <rect class="box" x="20" y="160" width="200" height="70"/>
+  <text class="s" x="34" y="184">preflight.sh</text>
+  <text class="s" x="34" y="202">«кто что трогает»</text>
+  <text class="s" x="34" y="218">до первой строки</text>
+  <rect class="box" x="240" y="160" width="200" height="70"/>
+  <text class="s" x="254" y="184">gh-pr.mjs</text>
+  <text class="s" x="254" y="202">предупреждение</text>
+  <text class="s" x="254" y="218">в PR, не запрет</text>
+  <rect class="box" x="460" y="160" width="200" height="70"/>
+  <text class="s" x="474" y="184">/sessions.html</text>
+  <text class="s" x="474" y="202">«Кто что трогает</text>
+  <text class="s" x="474" y="218">сейчас» на портале</text>
+  <rect class="box" x="680" y="160" width="220" height="70"/>
+  <text class="s" x="694" y="184">Стражи Спирали</text>
+  <text class="s" x="694" y="202">Навигатор: пересекалась</text>
+  <text class="s" x="694" y="218">ли работа с соседями</text>
+
+  <path class="line-soft" d="M650 110 L120 160"/>
+  <path class="line-soft" d="M660 110 L340 160"/>
+  <path class="line-soft" d="M700 110 L560 160"/>
+  <path class="line-soft" d="M780 110 L790 160"/>
+
+  <text class="t" x="20" y="266">Проверка страницы</text>
+  <rect class="box gate" x="20" y="280" width="280" height="64"/>
+  <text class="s" x="34" y="304">portal-sync --check</text>
+  <text class="s" x="34" y="322">продукт → страница + разделы</text>
+  <rect class="box gate" x="320" y="280" width="300" height="64"/>
+  <text class="s" x="334" y="304">portal-meaning.mjs (локальная Ollama)</text>
+  <text class="s" x="334" y="322">ближайшие фрагменты, «ложится / GAP»</text>
+  <rect class="box" x="640" y="280" width="260" height="64"/>
+  <text class="s" x="654" y="304">memory-search (bge-m3)</text>
+  <text class="s" x="654" y="322">индекс docs/ обновляется таймером</text>
+  <path class="line-soft" d="M160 230 L160 280"/>
+  <path class="line-soft" d="M470 230 L470 280"/>
+</svg>

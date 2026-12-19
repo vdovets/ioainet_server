@@ -1,0 +1,71 @@
+<svg viewBox="0 0 900 430" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace,Consolas,monospace" role="img" aria-label="Контур Spiral Stratum: владелец, Plane-пульт, DSH-руки, git-ДНК, Спираль и портал">
+  <defs>
+    <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6b6b6b"/>
+    </marker>
+  </defs>
+  <style>
+    .b { fill:#fff; stroke:#c9c4b8; stroke-width:1.2; }
+    .d { fill:#fff; stroke:#b9b3a5; stroke-width:1.2; stroke-dasharray:5 4; }
+    .l { font-size:13px; fill:#1c1c1c; letter-spacing:.02em; }
+    .s { font-size:10.5px; fill:#6b6b6b; }
+    .t { font-size:10px; fill:#8b8677; letter-spacing:.14em; }
+    .n { stroke:#6b6b6b; stroke-width:1.2; fill:none; marker-end:url(#a2); }
+    .nd { stroke:#8b8677; stroke-width:1.2; fill:none; stroke-dasharray:5 4; marker-end:url(#a2); }
+  </style>
+
+  <text x="20" y="16" class="t">SPIRAL STRATUM · ПУЛЬТ · ДНК · РУКИ · ВИТРИНА</text>
+
+  <rect x="20" y="26" width="160" height="70" rx="8" class="b"/>
+  <text x="34" y="50" class="l">ВЛАДЕЛЕЦ</text>
+  <text x="34" y="70" class="s">задача · приоритет</text>
+  <text x="34" y="86" class="s">решение · «да»</text>
+
+  <path class="n" d="M180 61 L220 61"/>
+
+  <rect x="220" y="26" width="300" height="70" rx="8" class="b"/>
+  <text x="234" y="50" class="l">PLANE · ПУЛЬТ</text>
+  <text x="234" y="70" class="s">задачи · статусы · решения</text>
+  <text x="234" y="86" class="s">карта работ · вебхуки · Telegram</text>
+
+  <path class="n" d="M330 96 L330 140"/>
+  <text x="338" y="122" class="s">наряд</text>
+  <path class="nd" d="M410 140 L410 100"/>
+  <text x="418" y="122" class="s">статус</text>
+
+  <rect x="220" y="140" width="300" height="70" rx="8" class="b"/>
+  <text x="234" y="164" class="l">DSH · РУКИ</text>
+  <text x="234" y="184" class="s">сессия · инструменты · песочница</text>
+  <text x="234" y="200" class="s">подтверждения · PR</text>
+
+  <path class="n" d="M330 210 L330 254"/>
+  <text x="338" y="236" class="s">git push</text>
+  <path class="nd" d="M410 254 L410 214"/>
+  <text x="418" y="236" class="s">rebase</text>
+
+  <rect x="220" y="254" width="300" height="70" rx="8" class="b"/>
+  <text x="234" y="278" class="l">GIT · ДНК</text>
+  <text x="234" y="298" class="s">правила · код · документы</text>
+  <text x="234" y="314" class="s">журнал · история · откат</text>
+
+  <path class="n" d="M330 324 L330 368"/>
+  <text x="338" y="350" class="s">витрина</text>
+
+  <rect x="220" y="368" width="300" height="46" rx="8" class="b"/>
+  <text x="234" y="390" class="l">ПОРТАЛ</text>
+  <text x="234" y="406" class="s">core.offlinenet.io · обзор и входы</text>
+
+  <rect x="560" y="26" width="320" height="120" rx="8" class="b"/>
+  <text x="574" y="50" class="l">СПИРАЛЬ · ИММУНИТЕТ</text>
+  <text x="574" y="70" class="s">рамка · Логик · Навигатор · Методист</text>
+  <text x="574" y="88" class="s">журнал инцидентов · Виток</text>
+  <text x="574" y="106" class="s">урок → правило → проверка</text>
+  <text x="574" y="124" class="s">тишина при норме · письмо по аномалии</text>
+
+  <path class="n" d="M520 160 L560 120"/>
+  <text x="520" y="140" class="s">карточки</text>
+  <path class="nd" d="M560 100 L520 176"/>
+  <text x="524" y="188" class="s">правила</text>
+
+  <text x="580" y="200" class="s">Plane хранит состояние, git — правду</text>
+</svg>

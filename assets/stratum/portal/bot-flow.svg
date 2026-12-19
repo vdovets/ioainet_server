@@ -1,0 +1,65 @@
+<svg viewBox="0 0 920 300" role="img" aria-labelledby="botFlowTitle" xmlns="http://www.w3.org/2000/svg">
+  <title id="botFlowTitle">Путь сообщения в Telegram-боте: тема → приём → очередь → агент DSH → ответ в тему и в веб</title>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#5b6270"/>
+    </marker>
+    <style>
+      .box { fill: #ffffff; stroke: #c9ced6; stroke-width: 1.2; rx: 10; }
+      .box-serve { fill: #f6f7f9; }
+      .t { font: 13px/1.3 "Segoe UI", system-ui, sans-serif; fill: #1c1c1c; }
+      .s { font: 11px/1.3 "Segoe UI", system-ui, sans-serif; fill: #5b6270; }
+      .mono { font: 11px/1.3 ui-monospace, Consolas, monospace; fill: #2f3a4a; }
+      .cap { font: 11px/1.3 "Segoe UI", system-ui, sans-serif; fill: #5b6270; }
+      .line { stroke: #5b6270; stroke-width: 1.4; fill: none; marker-end: url(#arr); }
+      .line-dash { stroke: #b0392e; stroke-width: 1.4; fill: none; stroke-dasharray: 5 4; marker-end: url(#arr); }
+    </style>
+  </defs>
+
+  <!-- шаги -->
+  <rect class="box" x="20" y="70" width="150" height="72"/>
+  <text class="t" x="34" y="94">Telegram</text>
+  <text class="s" x="34" y="112">тема в группе</text>
+  <text class="s" x="34" y="128">или General</text>
+
+  <rect class="box" x="200" y="70" width="160" height="72"/>
+  <text class="t" x="214" y="94">Приём и доступ</text>
+  <text class="s" x="214" y="112">кто пишет и куда,</text>
+  <text class="s" x="214" y="128">команда или задача</text>
+
+  <rect class="box" x="390" y="70" width="160" height="72"/>
+  <text class="t" x="404" y="94">Очередь темы</text>
+  <text class="s" x="404" y="112">один ход на тему,</text>
+  <text class="s" x="404" y="128">остальное ждёт</text>
+
+  <rect class="box" x="580" y="70" width="150" height="72"/>
+  <text class="t" x="594" y="94">Агент DSH</text>
+  <text class="s" x="594" y="112">тот же, что в вебе</text>
+  <text class="s" x="594" y="128">инструменты, файлы</text>
+
+  <rect class="box" x="760" y="70" width="140" height="72"/>
+  <text class="t" x="774" y="94">Ответ</text>
+  <text class="s" x="774" y="112">в тему и копия</text>
+  <text class="s" x="774" y="128">в веб-вкладку</text>
+
+  <line class="line" x1="170" y1="106" x2="196" y2="106"/>
+  <line class="line" x1="360" y1="106" x2="386" y2="106"/>
+  <line class="line" x1="550" y1="106" x2="576" y2="106"/>
+  <line class="line" x1="730" y1="106" x2="756" y2="106"/>
+
+  <!-- возврат в тему -->
+  <path class="line" d="M830 142 L830 196 L95 196 L95 146" marker-end="url(#arr)"/>
+  <text class="cap" x="420" y="214">ответ виден в теме, а ответ из веба приходит сюда же</text>
+
+  <!-- служебные темы: отдельная ветка -->
+  <rect class="box box-serve" x="200" y="246" width="350" height="44"/>
+  <text class="t" x="214" y="266">Служебная тема: «Алерты», «Входящие», «Кросс-тест отчёт»</text>
+  <text class="s" x="214" y="282">задача не запускается — бот отвечает подсказкой</text>
+  <line class="line-dash" x1="280" y1="142" x2="280" y2="242"/>
+  <text class="cap" x="290" y="176" fill="#b0392e">бот проверяет это до запуска задачи</text>
+
+  <!-- очередь и вопросы -->
+  <text class="cap" x="580" y="160">вопросы и подтверждения — карточкой в тему</text>
+  <line class="line" x1="650" y1="146" x2="650" y2="176" marker-end="url(#arr)"/>
+  <text class="cap" x="662" y="190">ответ в теме или в вебе — что раньше</text>
+</svg>

@@ -1,49 +1,139 @@
-# ioainet_server — инфраструктура нового сервера ioainet.io
+<div align="center">
 
-Рабочий репозиторий для переноса/клонирования инфраструктуры `offlinenet.io`
-на новый физический сервер.
+<img src="assets/stratum/branding/icon-192.png" width="96" alt="ioainet / Stratum">
+
+# ioainet_server
+
+**Новый инфраструктурный сервер проекта Stratum — готовимся к переезду.**
+
+[![status](https://img.shields.io/badge/status-подготовка-2f6fed)](docs/clone-plan-ioainet.md)
+[![server](https://img.shields.io/badge/server-212.108.82.12-0b7285)](docs/ioainet-regru.md)
+[![stack](https://img.shields.io/badge/stack-Docker-2496ed)](docs/ioainet-stacks.md)
+[![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.4-6f42c1)](docs/ioainet-software-choices.md)
+[![docs](https://img.shields.io/badge/docs-guides-2f6fed)](docs/second-opinion/analysis.md)
+
+<img src="assets/stratum/branding/github-social-preview-1280x640.png" alt="ioainet_server — новый инфраструктурный сервер проекта Stratum" width="100%">
+
+<sub>Обложка и пиктограммы — из проекта Stratum (см. <code>assets/stratum/</code>)</sub>
+
+</div>
+
+---
+
+## Что это
+
+Рабочий репозиторий для переноса и клонирования инфраструктуры `offlinenet.io` на новый
+самостоятельный сервер **ioainet**. Проект — новый инфраструктурный сервер проекта
+Stratum; старый контур и его данные остаются нетронутыми до переключения.
 
 | Параметр | Новый сервер (цель) |
 |---|---|
-| Домен | `ioainet.io` |
+| Домен | `ioainet.io` (плюс `ioainet.tech` — сайт/юр. страница в финале) |
 | IP | `212.108.82.12` |
 | Железо | 8 vCPU / 32 GB RAM / 240 GB NVMe |
 | Репозиторий | `vdovets/ioainet_server` |
+| Почта | `@ioainet.io` на хостинге reg.ru; `info@ioainet.io` (вебмастер), `security@ioainet.io`; алерты — `ioainet_alert@stratum.is` |
+| Админ-доступ | только SSH-reverse тоннель + Authelia 2FA; SSH пока ключ-only |
+| Статус | **подготовка**: на сервере ничего не развёрнуто; push ждёт ключи GitHub |
+
+## Пиктограммы и обложки Stratum
+
+Все иконки/обложки/лого и SVG-пиктограммы портала скопированы из Stratum в
+[`assets/stratum/`](assets/stratum/):
+
+| | | | |
+|---|---|---|---|
+| <img src="assets/stratum/portal/infra.svg" width="64" alt="infra"> | <img src="assets/stratum/portal/one.svg" width="64" alt="one"> | <img src="assets/stratum/portal/agent.svg" width="64" alt="agent"> | <img src="assets/stratum/portal/spiral.svg" width="64" alt="spiral"> |
+| `infra` | `one` | `agent` | `spiral` |
+| <img src="assets/stratum/portal/coordination.svg" width="64" alt="coordination"> | <img src="assets/stratum/portal/loop.svg" width="64" alt="loop"> | <img src="assets/stratum/portal/bot-flow.svg" width="64" alt="bot-flow"> | <img src="assets/stratum/branding/icon-512.png" width="64" alt="icon"> |
+| `coordination` | `loop` | `bot-flow` | `icon-512` |
+
+В [`assets/stratum/branding/`](assets/stratum/branding/) — `logo.svg`, PWA/favicon-иконки,
+`github-avatar-512.png`, `github-social-preview-1280x640.png`, `cover-owner-1280x640.png`,
+`cover-agent-1280x640.png`, `og-image.png`, `social-preview.png`. Их же можно использовать
+на новом портале `core.ioainet.io`.
 
 ## Что лежит здесь
 
+### План, архитектура, безопасность
+
 | Путь | Что это |
 |---|---|
-| [docs/offlinenet-map.md](docs/offlinenet-map.md) | полная карта `offlinenet.io` на 19.12.2026: сервер, правила, стеки, сети, вход, связи, бэкапы, портал, скрипты |
-| [docs/architecture.svg](docs/architecture.svg) | нарисованная блок-схема (подписанные блоки и связи) |
-| [docs/architecture.md](docs/architecture.md) | та же схема в Mermaid + текстовое описание потоков |
-| [docs/ioainet-decisions.md](docs/ioainet-decisions.md) | решения владельца 19.12.2026: что исключаем (Plane/BTC), Yandex Calendar 360 + MCP, тоннель, бэкапы, почта, свои значения |
-| [docs/ioainet-stacks.md](docs/ioainet-stacks.md) | все стеки старого контура (что это/что делает) и **единая целевая карта ioainet (всё сразу)**, этапы, входы/выходы, правила |
-| [docs/architecture-ioainet.svg](docs/architecture-ioainet.svg) + [docs/architecture-ioainet.md](docs/architecture-ioainet.md) | целевая блок-схема ioainet (SVG + Mermaid) |
-| [docs/portal-pages.md](docs/portal-pages.md) | все 69 страниц портала core.offlinenet.io: что на ней, смысл, нужна ли в ioainet (для ioainet — только админ-серверная часть) |
-| [docs/portal-rules.md](docs/portal-rules.md) | правила ведения проекта на портале core.ioainet.io: портал-первым с Portainer, реестр, меню-дерево (проводник), версии/коммит/хеши, `/versions.html`, антидубли/антираздувание, сборка/деплой, проверки |
-| [docs/ioainet-mcp.md](docs/ioainet-mcp.md) | MCP-прокси (анализ кандидатов, выбор 1MCP Agent), что своё отбрасываем (spiral-gateway, yandex-mcp, сенсор-обёртка), какие MCP заводим и как добавить новый |
-| [docs/ioainet-software-choices.md](docs/ioainet-software-choices.md) | оптимальный софт: DSH `0.3.0-rc.4` (официальный npm, Node 24.22.3+), Authelia 4.39.28 (SQLite/forward-auth), упаковка Serena/Playwright/Sequential Thinking, файл-комбайн Windows/macOS/Linux, GitHub deploy key + fine-grained PAT |
-| [docs/registries/README.md](docs/registries/README.md) | 3 реестра плагинов и 12 правил аудита перед установкой: [VS Code](docs/registries/vscode-plugins.md), [DSH](docs/registries/dsh-plugins.md), [наши](docs/registries/our-dsh.md) + `our-scripts-full.md` (384), `our-rules-full.md` (30) |
-| [docs/second-opinion/map.md](docs/second-opinion/map.md) | карта второго мнения Perplexity: **11 запросов получены** (01–10 + 04a/04b), файлы запросов/ответов, sanitized, `verified:false`; **анализ по блокам** — [docs/second-opinion/analysis.md](docs/second-opinion/analysis.md); карточка — [docs/sessions/2026-12-19-ioainet-second-opinion.md](docs/sessions/2026-12-19-ioainet-second-opinion.md) |
-| [docs/second-opinion/analysis.md](docs/second-opinion/analysis.md) | моё мнение по всем блокам 01–10: с чем согласен, что берём, что учитываем/проверяем, что не берём/спорно; 01/09/10 утверждены, 02–08 ждут решения |
-| [docs/ioainet-chronos.md](docs/ioainet-chronos.md) | «Хронос»: контейнер `chronos` + 3 приватных календаря Яндекс Календаря (DSH · сессии, VS Code · работа, Сервер · жизнь), сценарии, sanitized-метаданные, MVP (предложение на согласовании) |
-| [docs/ioainet-wiki.md](docs/ioainet-wiki.md) | Яндекс Вики как вторичный внешний глоссарий/«где что лежит» при недоступном портале: Git→Вики, без секретов; не вторая правда |
-| [docs/ioainet-security-access.md](docs/ioainet-security-access.md) | карта доступа (уровни A–F, ACL, тоннель, 2FA/Authelia, файл-комбайн нового устройства) и карта безопасности сервера — источник для страниц `access.html`/`security.html`/`devices.html` |
-| [docs/ioainet-idea-session.md](docs/ioainet-idea-session.md) | разбор вложенной сессии-задумки (Google AI Mode): идеи и новые кандидаты в стеки/MCP |
 | [docs/clone-plan-ioainet.md](docs/clone-plan-ioainet.md) | пошаговый план строительства сервера `ioainet.io` с нуля |
+| [docs/ioainet-stacks.md](docs/ioainet-stacks.md) | все стеки старого контура и **единая целевая карта ioainet (всё сразу)**, этапы, входы/выходы, правила |
+| [docs/ioainet-decisions.md](docs/ioainet-decisions.md) | решения владельца 19.12.2026 (включая 2-е мнение 01/09/10, Вики, Хронос, DNS/reg.ru, desktop/VPN) |
+| [docs/ioainet-security-access.md](docs/ioainet-security-access.md) | карта доступа (уровни A–F, ACL, тоннель, 2FA/Authelia, файл-комбайн) и карта безопасности сервера |
+| [docs/ioainet-desktop-vpn.md](docs/ioainet-desktop-vpn.md) | desktop (XRDP/Guacamole) и VPN (Amnezia Premium + свой резерв, WireGuard/Xray) — возвращены в план |
+| [docs/ioainet-software-choices.md](docs/ioainet-software-choices.md) | оптимальный софт: DSH `0.3.0-rc.4`, Authelia 4.39.28, упаковка Serena/Playwright/Sequential Thinking, файл-комбайн, GitHub-ключи |
+| [docs/ioainet-regru.md](docs/ioainet-regru.md) | reg.ru: 7 сайтов, DNS `ioainet.io`, NPM-выгрузка (23 хоста + заглушки), почта `info@`/`security@`, вебмастер, пошаговая инструкция |
+| [docs/regru-dns-target.csv](docs/regru-dns-target.csv) | целевые DNS-записи `ioainet.io` для копирования в панель reg.ru |
+| [docs/github-ioainet.md](docs/github-ioainet.md) | ключи GitHub: deploy key (публичная часть), fine-grained PAT, что я настрою после ключей |
+| [docs/architecture-ioainet.svg](docs/architecture-ioainet.svg) + [docs/architecture-ioainet.md](docs/architecture-ioainet.md) | целевая блок-схема ioainet (SVG + Mermaid) |
+| [docs/offlinenet-map.md](docs/offlinenet-map.md) | полная карта `offlinenet.io` на 19.12.2026 |
+| [docs/architecture.svg](docs/architecture.svg) + [docs/architecture.md](docs/architecture.md) | схема старого контура |
 | [docs/recommendations.md](docs/recommendations.md) | что забыли/что советуем учесть при клоне |
-| [scripts/collect-offlinenet-inventory.sh](scripts/collect-offlinenet-inventory.sh) | read-only снимок живого сервера (docker/порты/таймеры), без секретов |
-| [scripts/render-architecture.mjs](scripts/render-architecture.mjs) | генератор `docs/architecture.svg` |
-| [scripts/render-ioainet-architecture.mjs](scripts/render-ioainet-architecture.mjs) | генератор `docs/architecture-ioainet.svg` |
-| [scripts/mhtml-text.mjs](scripts/mhtml-text.mjs) | извлечение текста из `.mhtml` (0 AI, без зависимостей) |
-| [docs/snapshots/](docs/snapshots/) | сырые снимки, снятые скриптом |
+| [docs/ioainet-idea-session.md](docs/ioainet-idea-session.md) | разбор вложенной сессии-задумки (идеи и кандидаты) |
 
-## Принцип
+### MCP, плагины, второе мнение, портал
 
-Карта является снимком на дату. Источник правды по живому контуру — сервер и его
-`docker ps/inspect`, `systemctl`, NPM; документ — пояснение и план. При расхождении
-правим документ, а не подгоняем реальность под него.
+| Путь | Что это |
+|---|---|
+| [docs/ioainet-mcp.md](docs/ioainet-mcp.md) | MCP-прокси (1MCP Agent), что своё отбрасываем, профили и безопасность MCP |
+| [docs/registries/README.md](docs/registries/README.md) | 3 реестра плагинов и 12 правил аудита: [VS Code](docs/registries/vscode-plugins.md), [DSH](docs/registries/dsh-plugins.md), [наши](docs/registries/our-dsh.md) + `our-scripts-full.md` (384), `our-rules-full.md` (30) |
+| [docs/second-opinion/map.md](docs/second-opinion/map.md) | карта второго мнения Perplexity: **11 запросов получены** (01–10 + 04a/04b), запросы/ответы, `verified:false` |
+| [docs/second-opinion/analysis.md](docs/second-opinion/analysis.md) | моё мнение по всем блокам 01–10: согласен / берём / учитываем / спорно; 01/09/10 утверждены |
+| [docs/ioainet-chronos.md](docs/ioainet-chronos.md) | «Хронос»: `chronos` + 3 приватных календаря (DSH · сессии, VS Code · работа, Сервер · жизнь) — предложение на согласовании |
+| [docs/ioainet-wiki.md](docs/ioainet-wiki.md) | Яндекс Вики как вторичный глоссарий/«где что лежит»: Git→Вики, без секретов |
+| [docs/portal-rules.md](docs/portal-rules.md) | правила ведения проекта на портале `core.ioainet.io`: реестр, меню-дерево, версии/хеши, `/versions.html`, антидубли |
+| [docs/portal-pages.md](docs/portal-pages.md) | все 69 страниц старого портала: что на ней и что берём в ioainet |
+| [docs/sessions/2026-12-19-ioainet-second-opinion.md](docs/sessions/2026-12-19-ioainet-second-opinion.md) | карточка сессии: второе мнение, решения, Вики и Хронос |
+| [docs/sessions/2026-12-19-ioainet-regru-github.md](docs/sessions/2026-12-19-ioainet-regru-github.md) | карточка сессии: выгрузки reg.ru/NPM, DNS/почта, desktop/VPN, GitHub и обживание репо |
 
-Секреты (ключи, токены, пароли, содержимое `secrets/`) в этот репозиторий не
-попадают. В карте — только имена файлов и путей.
+### Скрипты
+
+| Путь | Что делает |
+|---|---|
+| [scripts/links-check.mjs](scripts/links-check.mjs) | проверка относительных Markdown-ссылок/картинок (0 AI) |
+| [scripts/regru-dns-check.mjs](scripts/regru-dns-check.mjs) | проверка A/MX/SPF/DMARC `ioainet.io` после правок DNS (0 AI) |
+| [scripts/github-repo-setup.mjs](scripts/github-repo-setup.mjs) | настройка репозитория через GitHub API (`--dry-run`; нужен PAT) |
+| [scripts/mhtml-text.mjs](scripts/mhtml-text.mjs) | извлечение текста из `.mhtml` (так разобраны выгрузки reg.ru/NPM) |
+| [scripts/render-architecture.mjs](scripts/render-architecture.mjs), [scripts/render-ioainet-architecture.mjs](scripts/render-ioainet-architecture.mjs) | генераторы SVG-схем |
+| [scripts/collect-offlinenet-inventory.sh](scripts/collect-offlinenet-inventory.sh) | read-only снимок живого старого сервера (без секретов) |
+
+## Что сейчас в работе
+
+- **GitHub:** сгенерирован deploy key (публичная часть — в [docs/github-ioainet.md](docs/github-ioainet.md));
+  нужны: добавить ключ в репозиторий (Allow write), выпустить fine-grained PAT на один
+  репозиторий и передать токен. После этого — push и `scripts/github-repo-setup.mjs`
+  (описание, топики, labels, защита `main`).
+- **reg.ru:** владелец открывает `info@ioainet.io` и `security@ioainet.io`, меняет
+  e-mail вебмастера/контакты, добавляет A-записи новых сервисов и DMARC; подробная
+  инструкция — [docs/ioainet-regru.md](docs/ioainet-regru.md). DKIM — взять из панели.
+- **DNS:** новые имена (`core`, `agents`, `code`, ...) → `212.108.82.12`, TTL 300;
+  корень/почта/MX/SPF/сайты reg.ru — не трогаем; старые заглушки остаются на старом
+  сервере; `spiral.stratum.is` — отдельная зона.
+- **Desktop/VPN:** возвращены в план ([docs/ioainet-desktop-vpn.md](docs/ioainet-desktop-vpn.md)):
+  Amnezia Premium — основной VPN; свой VPN (WireGuard/AmneziaWG или Xray/3x-ui) — по
+  решению и с отдельным портом; XRDP/Guacamole — только через тоннель, без публичного 3389.
+- **Следом:** подтверждение 02–08 из второго мнения, ответы по Хроносу/Вики, затем
+  разворачивание этапа 1 (hardening → тоннель → Portainer → …).
+
+## Принципы
+
+1. **Инфраструктура как код.** Руками в проде — только в аварии и с записью в `docs/`.
+2. **Секреты не ходят через чат и git.** Пароли, ключи, токены — только в локальных файлах 600/менеджере паролей; в репозитории — имена/пути.
+3. **Один шаг — одна проверка.** Сначала копия/стенд, потом прод; снапшот до изменений.
+4. **Всё важное — в файлы.** Решение, принятое в чате и не записанное, считается потерянным.
+5. **Сначала софт, ИИ — только на суждение.** Ссылки, DNS, извлечение MHTML, проверки — скриптами (0 токенов модели).
+6. **Безопасность по умолчанию.** Админки — только тоннель+2FA; MCP — профили/минимум прав; секреты/ключи — офлайн и с проверенным восстановлением.
+
+## Безопасность
+
+См. [SECURITY.md](SECURITY.md). Ключи/токены/пароли/содержимое `secrets/` и `ops/ssh/id_*`
+в репозиторий не попадают; при утечке — отозвать и перегенерировать.
+
+---
+
+<div align="center">
+<sub>Stratum · ioainet_server · 2026 · <a href="docs/clone-plan-ioainet.md">план</a> · <a href="docs/ioainet-regru.md">reg.ru</a> · <a href="docs/github-ioainet.md">GitHub</a></sub>
+</div>

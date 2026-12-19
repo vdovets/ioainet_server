@@ -1,0 +1,104 @@
+<svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace,Consolas,monospace" role="img" aria-label="Схема Спирали: сессия, три стража, журнал инцидентов, Виток и память">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6b6b6b"/>
+    </marker>
+  </defs>
+  <style>
+    .box { fill:#fff; stroke:#c9c4b8; stroke-width:1.2; }
+    .dash { fill:#fff; stroke:#b9b3a5; stroke-width:1.2; stroke-dasharray:5 4; }
+    .lbl { font-size:13px; fill:#1c1c1c; letter-spacing:.02em; }
+    .small { font-size:10.5px; fill:#6b6b6b; }
+    .zt { font-size:10px; fill:#8b8677; letter-spacing:.14em; }
+    .ln { stroke:#6b6b6b; stroke-width:1.2; fill:none; marker-end:url(#arr); }
+    .ln-dash { stroke:#8b8677; stroke-width:1.2; fill:none; stroke-dasharray:5 4; marker-end:url(#arr); }
+  </style>
+
+  <text x="20" y="16" class="zt">ВЛАДЕЛЕЦ · РАМКА · СТРАЖИ · ПАМЯТЬ</text>
+
+  <rect x="20" y="26" width="160" height="74" rx="8" class="box"/>
+  <text x="34" y="50" class="lbl">ВЛАДЕЛЕЦ</text>
+  <text x="34" y="70" class="small">задача · «да» · решения</text>
+  <text x="34" y="88" class="small">цель одна, план — список</text>
+
+  <rect x="230" y="26" width="430" height="74" rx="8" class="box"/>
+  <text x="244" y="50" class="lbl">СЕССИЯ</text>
+  <text x="244" y="70" class="small">рамка: цель · план · контракт · бюджет</text>
+  <text x="244" y="88" class="small">работа: шаги, диффы, команды, отказы</text>
+
+  <path class="ln" d="M180 63 L230 63"/>
+
+  <rect x="770" y="150" width="200" height="90" rx="8" class="dash"/>
+  <text x="784" y="174" class="lbl">РЕШЕНИЕ ВЛАДЕЛЬЦА</text>
+  <text x="784" y="194" class="small">A — Виток сам (PR)</text>
+  <text x="784" y="212" class="small">B — только «да»</text>
+  <text x="784" y="230" class="small">C — никогда</text>
+
+  <path d="M445 100 L445 125" stroke="#6b6b6b" stroke-width="1.2" fill="none"/>
+  <path d="M160 125 L640 125" stroke="#6b6b6b" stroke-width="1.2" fill="none"/>
+  <path class="ln" d="M160 125 L160 150"/>
+  <path class="ln" d="M400 125 L400 150"/>
+  <path class="ln" d="M640 125 L640 150"/>
+  <text x="452" y="118" class="small">карточка сессии</text>
+
+  <rect x="60" y="150" width="200" height="90" rx="8" class="box"/>
+  <text x="74" y="174" class="lbl">ЛОГИК</text>
+  <text x="74" y="194" class="small">логика · факты · правила</text>
+  <text x="74" y="212" class="small">≤5 находок, шаг / файл:строка</text>
+  <text x="74" y="230" class="small">по карточке сессии</text>
+
+  <rect x="300" y="150" width="200" height="90" rx="8" class="box"/>
+  <text x="314" y="174" class="lbl">НАВИГАТОР</text>
+  <text x="314" y="194" class="small">направление · полнота</text>
+  <text x="314" y="212" class="small">дрейф · незакрытое · ожидания</text>
+  <text x="314" y="230" class="small">по карточке сессии</text>
+
+  <rect x="540" y="150" width="200" height="90" rx="8" class="box"/>
+  <text x="554" y="174" class="lbl">МЕТОДИСТ</text>
+  <text x="554" y="194" class="small">процесс · экономика · уроки</text>
+  <text x="554" y="212" class="small">0–3 карточки + 1 урок</text>
+  <text x="554" y="230" class="small">форк сессии</text>
+
+  <path d="M160 240 L160 270" stroke="#6b6b6b" stroke-width="1.2" fill="none"/>
+  <path d="M400 240 L400 270" stroke="#6b6b6b" stroke-width="1.2" fill="none"/>
+  <path d="M640 240 L640 270" stroke="#6b6b6b" stroke-width="1.2" fill="none"/>
+  <path d="M160 270 L640 270" stroke="#6b6b6b" stroke-width="1.2" fill="none"/>
+  <path class="ln" d="M480 270 L480 300"/>
+
+  <rect x="290" y="300" width="380" height="70" rx="8" class="box"/>
+  <text x="304" y="324" class="lbl">ЖУРНАЛ ИНЦИДЕНТОВ</text>
+  <text x="304" y="344" class="small">S-… · класс · доказательство · альтернатива</text>
+  <text x="304" y="362" class="small">повтор · статус · цена урока</text>
+
+  <path class="ln" d="M670 335 L720 335"/>
+  <text x="676" y="328" class="small">вход</text>
+
+  <rect x="720" y="290" width="250" height="110" rx="8" class="box"/>
+  <text x="734" y="314" class="lbl">ВИТОК</text>
+  <text x="734" y="334" class="small">пульс 21:30 · вс 19:00</text>
+  <text x="734" y="352" class="small">диагноз · ≤3 изменения</text>
+  <text x="734" y="370" class="small">эффект до/после · откат</text>
+  <text x="734" y="388" class="small">письма [SPIRAL] / [SPIRAL-IDEA]</text>
+
+  <path class="ln-dash" d="M845 290 L845 240"/>
+  <text x="852" y="270" class="small">B-класс</text>
+  <path class="ln-dash" d="M900 240 L900 287"/>
+  <text x="906" y="268" class="small">«да»</text>
+
+  <path class="ln" d="M845 400 L845 415"/>
+  <path d="M845 415 L620 415" stroke="#6b6b6b" stroke-width="1.2" fill="none"/>
+  <path class="ln" d="M620 415 L620 430"/>
+
+  <path class="ln" d="M450 370 L450 430"/>
+  <text x="458" y="404" class="small">уроки</text>
+
+  <rect x="290" y="430" width="380" height="70" rx="8" class="box"/>
+  <text x="304" y="454" class="lbl">ПАМЯТЬ</text>
+  <text x="304" y="474" class="small">правила · скиллы · плейбуки · промты</text>
+  <text x="304" y="492" class="small">state.json · toolbox.md · журнал</text>
+
+  <path class="ln" d="M670 465 L988 465 L988 60 L665 60"/>
+  <text x="690" y="457" class="small">следующая сессия</text>
+  <text x="20" y="560" class="zt">КАРТОЧКА → ТРИ ФИЛЬТРА → УРОК → ПРАВИЛО → СЛЕДУЮЩАЯ СЕССИЯ</text>
+  <text x="20" y="580" class="small">владелец двигает стадию и говорит «да»; Виток не трогает права, секреты и прод</text>
+</svg>

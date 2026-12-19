@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Знак Stratum для мелких размеров: тот же мотив (планета с кольцом), но без
+     звёзд и мелких деталей — во вкладке 16–32 px они превращаются в шум.
+     Используется в favicon.svg и PNG 16/32; крупные иконки (48+) — полный
+     рисунок infra/pwa/stratum-icon.svg. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="sky" cx="34%" cy="26%" r="82%">
+      <stop offset="0%" stop-color="#1b2a52"/>
+      <stop offset="55%" stop-color="#0d1631"/>
+      <stop offset="100%" stop-color="#05080f"/>
+    </radialGradient>
+    <linearGradient id="planet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eef3ff"/>
+      <stop offset="45%" stop-color="#9fb4e0"/>
+      <stop offset="100%" stop-color="#42527a"/>
+    </linearGradient>
+    <clipPath id="disc">
+      <circle cx="256" cy="268" r="152"/>
+    </clipPath>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#sky)"/>
+  <g clip-path="url(#disc)">
+    <circle cx="256" cy="268" r="152" fill="url(#planet)"/>
+    <ellipse cx="212" cy="206" rx="78" ry="34" fill="#ffffff" opacity=".18" transform="rotate(-18 212 206)"/>
+  </g>
+  <ellipse cx="256" cy="268" rx="206" ry="62" fill="none" stroke="#cfe0ff" stroke-opacity=".88"
+           stroke-width="16" transform="rotate(-16 256 268)"/>
+</svg>

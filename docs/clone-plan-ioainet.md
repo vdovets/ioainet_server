@@ -28,7 +28,10 @@
   **без аудита по ним VS Code-расширения и DSH-плагины не ставим**.
 - **Второе мнение 19.12: 01/09/10 утверждены владельцем.** До Portainer — hardening/SSH-ключ/тоннель/офлайн age+restic; Portainer — только `127.0.0.1`/тоннель; NPM+Authelia остаются (проверить authz endpoint/trusted proxies, без Custom Locations); backup+restore-drill; внешний порт-скан. VS Code-контур: **консольный DSH — основной**, визуальный — **Kilo Code в code-server (VS Code-расширение)**; Continue — автодополнение по потребности; Cline/OpenCode/Roo/Copilot — не в старте; «оба контура по мере потребности». Память/workspace — `ioainet-ops`, структура `memory/`, `memory/tasks/`, worktree, FTS-кэш вне Git; 02–08 — мнение в [second-opinion/analysis.md](second-opinion/analysis.md), решения владельца по ним ожидаются.
 - **Яндекс Вики** — вторичный внешний глоссарий/«где что лежит» (не канон; Git→Вики; без секретов); **Хронос/календари** (`chronos` + 3 приватных календаря) — предложение на согласовании; см. [ioainet-wiki.md](ioainet-wiki.md), [ioainet-chronos.md](ioainet-chronos.md).
-- **Исключено:** Plane, BTC, x-ui (тоннель), `stratum/dsh`, `stratum/btc-*`, stub;
+- **reg.ru/DNS/почта (19.12):** 7 сайтов `ioainet.*` на server297 остаются на reg.ru; корень/почта (MX/SPF) не меняются; новые A-записи сервисов → `212.108.82.12` (TTL 300), DMARC `p=none` + DKIM, `billing-ping` удалить; почта `info@ioainet.io` (вебмастер) и `security@ioainet.io`; инструкция — [ioainet-regru.md](ioainet-regru.md), CSV — [regru-dns-target.csv](regru-dns-target.csv), проверка — `node scripts/regru-dns-check.mjs`. Старые заглушки из NPM-выгрузки (23 хоста, #16 отсутствует) остаются на старом сервере; см. [ioainet-regru.md](ioainet-regru.md).
+- **Desktop/VPN возвращены в план:** Amnezia Premium — основной VPN; свой VPN (WireGuard/AmneziaWG или Xray/3x-ui) и XRDP/Guacamole — по решению; порты/панель не публиковать; детали — [ioainet-desktop-vpn.md](ioainet-desktop-vpn.md).
+- **GitHub:** deploy key (публичная часть — [github-ioainet.md](github-ioainet.md), приватная вне git) + fine-grained PAT на один репозиторий; после ключей — push и `scripts/github-repo-setup.mjs` (описание, топики, labels, защита main); брендинг/обложки — `assets/stratum/`.
+- **Исключено:** Plane, BTC, `stratum/dsh`, `stratum/btc-*`, stub; свой VPN/x-ui — на согласовании (см. desktop/VPN);
   Cursor IDE, DesktopCommanderMCP, Infisical, Obsidian, SQLite-сервер — не берём.
 - **MCP:** готовый прокси-контейнер **1MCP Agent** (`ghcr.io/1mcp-app/agent`, pin);
   выбираем упаковку по [ioainet-software-choices.md](ioainet-software-choices.md):
@@ -72,16 +75,11 @@
 3. Снапшот «clean-01» до изменений.
 4. Firewall провайдера (если есть): снаружи только 80, 443, 2222 (SSH пока публично);
    тоннель 8410/8411 — только на `172.21.0.1`; остальное закрыто; UFW — вторая линия.
-5. DNS (reg.ru): зоны `ioainet.*` и сайты — на хостинге reg.ru; сервисные A-записи на
-   `212.108.82.12` — по мере готовности: `core`, `agents`, `status`, `logs`, `nginx`,
-   `auth`, `code` (TTL 300 на стройку; без `*`). `school.ioainet.io` — A → новый IP;
-   `spiral.stratum.is` — A сменить на `212.108.82.12` при переключении (редактор DNS
-   `stratum.is`). `ioainet.tech` — не заводим до финала.
-6. CAA на letsencrypt (если LE); MX/SPF/DKIM/DMARC `@ioainet.io` — по настройкам
-   хостинга reg.ru; почта проекта — `@stratum.is`.
-7. Проверка: `dig +short core.ioainet.io` → `212.108.82.12` (когда заведено).
+5. **DNS (reg.ru, зона `ioainet.io`):** сайты/корень/почта — на reg.ru (`31.31.197.48`, MX/SPF не трогаем). Новые A-записи на `212.108.82.12` (TTL 300): `agents`, `auth`, `beszel`, `code`, `core`, `git`, `hooks`, `infra`, `logs`, `new-api`, `nginx`, `status`, `school`; резерв `counter`/`desktop`/`vpn` — по решению; `billing-ping` удалить. `_dmarc.ioainet.io` TXT `v=DMARC1; p=none; rua=mailto:info@ioainet.io; fo=1`; DKIM включить в панели reg.ru (селектор/значение — из панели, не выдумывать). Полная таблица — [regru-dns-target.csv](regru-dns-target.csv), пошагово — [ioainet-regru.md](ioainet-regru.md). `spiral.stratum.is` — отдельная зона (icedns/Orangewebsite), A сменить при переключении; `ioainet.tech` — не заводить/оставить на reg.ru до финала.
+6. **Почта/вебмастер:** создать `info@ioainet.io` и `security@ioainet.io` в панели reg.ru (почта); `info@` — e-mail администратора сайтов/аккаунта/WHOIS admin/tech, `security@` — контакты безопасности/abuse; проверить приём/отправку; `ioainet_alert@stratum.is` остаётся для алертов. Не менять MX/SPF; DMARC наблюдение; DKIM из панели.
+7. **Проверка:** `node scripts/regru-dns-check.mjs` (A/MX/SPF/DMARC/`billing-ping`); внешний скан — только разрешённые порты; старые заглушки/сайты reg.ru (`ioainet.com/.ru/.space/.store/.today`, `ioainet.tech`) не переносить сейчас; `ai.stratum.is`, `one.stratum.is`, `stratum.is/www`, `stratumuniverse.com/www`, `stratumworld.com/www` — остаются на старом сервере.
 
-Откат: DNS ещё не переключён; TTL 300.
+Откат: DNS ещё не переключён; TTL 300; изменения только в `ioainet.io` (кроме почты/вебмастера — там без DNS-отката, проверить письмами).
 
 ---
 
@@ -184,7 +182,7 @@ mkdir -p /opt/stacks /opt/backups/restic /srv/ioainet/volume/{projects,memory,.s
 - **Файл-комбайн нового устройства** (одноразовый вход, без публичного enroll-endpoint): пакет с одноразовым SSH-ключом (TTL 15–30 мин, single-use, `restrict,command="/usr/local/sbin/ioainet-enroll <id>"`): запуск → генерация постоянного ключа на устройстве → передача pub-ключа в forced command → helper добавляет ключ и удаляет временный → `~/.ssh/config` → `bridge.bat`/`bridge.sh` (автозагрузка) → проверка → удаление временных файлов; файл пользователь удаляет. На сервере — `devices.html` (список/отзыв). Форматы: Windows `.bat`+PowerShell, macOS `.command`+launchd, Linux `.sh`+systemd user.
 - Админки: NPM Access List «Tunnel only» + SSO 2FA; порты `127.0.0.1`. Из интернета —
   даже форма логина недоступна.
-- `x-ui` не переносим: тоннель технически грамотнее (нет публичного VPN-порта/панели).
+- `x-ui`/свой VPN — на согласовании (не этап 1; см. [ioainet-desktop-vpn.md](ioainet-desktop-vpn.md)); старые ключи/UUID/конфиги не переносим. По умолчанию тоннель технически проще (нет публичного VPN-порта/панели).
 
 Итог фазы: SSH только по ключу, ufw/fail2ban/chrony/unattended-upgrades, Docker с
 `proxy_net`, каталоги; тоннель/файл-комбайн — на этапе 1; снапшот «base-01».
@@ -278,7 +276,7 @@ grep -RIn --exclude-dir=.git -E \
 | `ai-school.offlinenet.io` | `school.ioainet.io` (за NPM Access List) |
 | `spiral.stratum.is` | остаётся `spiral.stratum.is`, DNS A → `212.108.82.12` |
 | `ioainet.tech` | финальный шаг (сайт+юр. страница) |
-| `x-ui` 8443 | нет; SSH-reverse тоннель + `bridge.bat` + файл-комбайн |
+| `x-ui` 8443 | на согласовании: WireGuard/AmneziaWG или Xray/3x-ui (новый порт — отдельное решение, новое исключение из 22/80/443); старые ключи/UUID не переносим |
 | `spiral-gateway` / `yandex-mcp` / сенсор-обёртка | 1MCP Agent (`mcp-proxy`, `:3050/mcp`) |
 
 NPM-маршруты, сертификаты, Access List, SSO, env-файлы, таймеры, мониторы Kuma, пути в
@@ -333,7 +331,7 @@ NPM-маршруты, сертификаты, Access List, SSO, env-файлы, 
 - [ ] Секреты: в git нет (`git grep` + `check-secrets.sh`), файлы 600; все ключи свои;
       2FA на внешних аккаунтах; recovery-коды у владельца.
 - [ ] `grep` по старым именам/путям/доменам — только исторические документы.
-- [ ] Plane/BTC/x-ui/`stratum/dsh`/`stub` отсутствуют (нет контейнеров, сетей, таймеров,
+- [ ] Plane/BTC/`stratum/dsh`/`stub` отсутствуют; x-ui/новый VPN — только по отдельному решению (порт проверен); нет контейнеров, сетей, таймеров,
       маршрутов, дампов); Cursor IDE/DesktopCommander/Infisical/Obsidian/SQLite — нет.
 - [ ] Снапшот «prod-ready-01» у провайдера; recovery-коды 2FA сохранены; runbook записан.
 - [ ] Внешний dead-man — помечен «отложено до 2-й независимой машины».

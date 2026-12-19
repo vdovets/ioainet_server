@@ -1,0 +1,27 @@
+name: Задача
+description: Задача по серверу/документации/доступам
+title: "[task] "
+labels: ["infra"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Цель
+      description: Что нужно получить; критерий готовности.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Контекст/файлы
+      description: Ссылки на docs/решения/файлы; без секретов.
+  - type: textarea
+    id: risks
+    attributes:
+      label: Риски/откат
+      description: Что может сломаться; как откатить.
+  - type: textarea
+    id: checks
+    attributes:
+      label: Проверка
+      description: Команды/скрипты/тесты, которые подтвердят результат.
