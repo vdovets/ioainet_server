@@ -79,4 +79,4 @@ ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQC9wAnappZXxOgznwNufk+sRxynojba1JXFmMyNvk9/
   `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL6xxgapHa3I7jiWjeP0a8UVpAO4repyOTN9PKiolOmM`.
 - Пока идёт установка, порты 22/2222/80/443 закрыты. После завершения первым проверить вход
   `root@212.108.82.12:22` по ключу `/root/ioainet_server_key`, затем создать `ioainet` + sudo.
-- Промт новой сессии: [sessions/2026-12-19-ioainet-clean-start.md](sessions/2026-12-19-ioainet-clean-start.md).
+- Промт новой сессии: [sessions/2026-12-19-ioainet-stack-rules-3.md](sessions/2026-12-19-ioainet-stack-rules-3.md).

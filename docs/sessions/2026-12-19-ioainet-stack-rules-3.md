@@ -1,6 +1,6 @@
-# Сессия 2026-12-19-ioainet-clean-start — промт открытия новой сессии
+# Сессия 2026-12-19-ioainet-stack-rules-3 — промт открытия новой сессии
 
-**Короткая строка открытия:** «Прочитай `docs/sessions/2026-12-19-ioainet-clean-start.md` и `docs/ioainet-plan-tree.md`; проверь SSH к `212.108.82.12` (ключ `/root/ioainet_server_key`, `root@22`), затем снапшот → инвентаризация → hardening → Portainer+NPM → `core.ioainet.io`».
+**Короткая строка открытия:** «Прочитай `docs/sessions/2026-12-19-ioainet-stack-rules-3.md` и `docs/ioainet-plan-tree.md`; проверь SSH к `212.108.82.12` (ключ `/root/ioainet_server_key`, `root@22`), затем снапшот → инвентаризация → hardening → Portainer+NPM → `core.ioainet.io`».
 
 ## Цель и приоритет
 - Hostkey `212.108.82.12` (`ioainet.io`): доступ SSH → Portainer + NPM → сразу `core.ioainet.io`; дальше по дереву плана.
