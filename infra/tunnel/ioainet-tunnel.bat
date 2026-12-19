@@ -4,8 +4,7 @@ setlocal EnableExtensions
 title ioainet.io - tunnel
 
 rem === Тоннель владельца: Windows -> ioainet (212.108.82.12:2222) ===
-rem Положите рядом с этим .bat приватный ключ ioainet_tunnel_win_ed25519
-rem (файл без расширения), затем запустите .bat двойным щелчком.
+rem Положите рядом с этим .bat приватный ключ ioainet_tunnel_win_ed25519.
 rem Пока открыто окно — тоннель работает; Ctrl+C закрывает.
 
 set "HOST=212.108.82.12"
@@ -14,23 +13,32 @@ set "SSH_USER=ioainet"
 set "KEY=%~dp0ioainet_tunnel_win_ed25519"
 rem Если браузер сохранил ключ как .txt — используем его.
 if not exist "%KEY%" if exist "%KEY%.txt" set "KEY=%KEY%.txt"
+if exist "%KEY%" goto key_ok
 
-if not exist "%KEY%" (
-  echo [ioainet] Не найден ключ: "%KEY%"
-  echo [ioainet] Положите файл ioainet_tunnel_win_ed25519 (без .txt) рядом с этим .bat.
-  pause
-  exit /b 1
-)
-where ssh >nul 2>nul || (
-  echo [ioainet] Не найден клиент OpenSSH. Включите: Параметры ^> Приложения ^> Дополнительные компоненты ^> Клиент OpenSSH.
-  pause
-  exit /b 1
-)
+echo.
+echo [ioainet] Не найден ключ: "%KEY%"
+echo [ioainet] Положите файл ioainet_tunnel_win_ed25519 в одну папку с этим .bat.
+echo [ioainet] Если файл скачался как .txt — это тоже подойдёт, переименовывать не обязательно.
+echo.
+pause
+exit /b 1
 
-rem Доступ к ключу — только текущему пользователю (требование Windows OpenSSH).
+:key_ok
+where ssh >nul 2>nul
+if not errorlevel 1 goto ssh_ok
+
+echo.
+echo [ioainet] Не найден клиент OpenSSH.
+echo [ioainet] Включите: Параметры Windows - Приложения - Дополнительные компоненты - Клиент OpenSSH.
+echo.
+pause
+exit /b 1
+
+:ssh_ok
+rem Доступ к ключу — только текущему пользователю, иначе Windows OpenSSH откажется.
 icacls "%KEY%" /inheritance:r /grant:r "%USERDOMAIN%\%USERNAME%:R" >nul 2>nul
 
-rem Известные ключи сервера — отдельный файл, чтобы не трогать основной known_hosts.
+rem Известные ключи сервера — отдельный файл.
 set "KH=%USERPROFILE%\.ssh\known_hosts_ioainet"
 if not exist "%USERPROFILE%\.ssh" mkdir "%USERPROFILE%\.ssh" >nul 2>nul
 
@@ -39,7 +47,7 @@ echo [ioainet] Тоннель к %SSH_USER%@%HOST%:%SSH_PORT% ...
 echo   Portainer:   https://127.0.0.1:9443
 echo   NPM админ:   http://127.0.0.1:8081
 echo   core.ioainet.io: через SOCKS5 127.0.0.1:1080
-echo   Окно не закрывайте; остановка — Ctrl+C.
+echo   Окно не закрывайте; остановка - Ctrl+C.
 echo.
 
 ssh -N -p %SSH_PORT% -i "%KEY%" ^
