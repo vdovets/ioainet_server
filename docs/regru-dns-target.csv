@@ -11,7 +11,7 @@ ftp.ioainet.io,3600,AAAA,2a00:f940:2:2:1:1:0:297,keep,reg.ru hosting IPv6
 mail.ioainet.io,3600,AAAA,2a00:f940:2:2:1:1:0:297,keep,reg.ru mail IPv6
 smtp.ioainet.io,3600,AAAA,2a00:f940:2:2:1:1:0:297,keep,reg.ru mail IPv6
 pop.ioainet.io,3600,AAAA,2a00:f940:2:2:1:1:0:297,keep,reg.ru mail IPv6
-billing-ping.ioainet.io,3600,A,127.0.0.1,delete,шум: loopback в публичной зоне; не нужен
+billing-ping.ioainet.io,3600,A,127.0.0.1,keep,решение владельца 19.12: оставить (вероятно мониторинг простоя; на почту не влияет)
 ioainet.io,3600,MX,mx1.hosting.reg.ru (priority 10),keep,reg.ru mail
 ioainet.io,3600,MX,mx2.hosting.reg.ru (priority 20),keep,reg.ru mail
 ioainet.io,3600,NS,ns1.hosting.reg.ru,keep,DNS reg.ru
@@ -32,5 +32,6 @@ status.ioainet.io,300,A,212.108.82.12,add,Kuma; только тоннель+SSO
 school.ioainet.io,300,A,212.108.82.12,add,school; NPM Access List (публично после деплоя)
 counter.ioainet.io,300,A,212.108.82.12,reserve,счётчик/журнал позже; без NPM-маршрута до деплоя
 desktop.ioainet.io,300,A,212.108.82.12,reserve,remote desktop/Guacamole; только тоннель; добавлять по решению
-vpn.ioainet.io,300,A,212.108.82.12,reserve,панель VPN никогда не публиковать; добавлять только после решения
-_dmarc.ioainet.io,300,TXT,"v=DMARC1; p=none; rua=mailto:info@ioainet.io; fo=1",add,мониторинг; позже p=quarantine/reject
+vpn-a.ioainet.io,300,A,212.108.82.12,reserve,WireGuard/AmneziaWG (UDP); без NPM-маршрута; порт только по решению
+vpn-b.ioainet.io,300,A,212.108.82.12,reserve,Xray VLESS+REALITY/3x-ui; панель loopback; без NPM-маршрута; порт только по решению
+_dmarc.ioainet.io,300,TXT,"v=DMARC1; p=none; aspf=r; sp=none",keep,уже опубликовано; опционально добавить rua=mailto:info@ioainet.io

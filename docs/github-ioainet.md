@@ -1,7 +1,8 @@
 # GitHub: ключи и «обживание» репозитория vdovets/ioainet_server
 
-Статус: ключи/доступы ещё не выданы; репозиторий локально готовится. Пуш ждёт
-deploy key + PAT. Ничего из этого не коммитить в git.
+Статус на 19.12.2026: **deploy key добавлен владельцем**, SSH-проверка прошла
+(`Hi vdovets/ioainet_server!`), remote переключён на SSH, push выполнен; **PAT ещё не
+выдан** — настройка репозитория через API ждёт его. Ключи/токены не коммитить в git.
 
 ## 1. Что уже подготовлено
 
@@ -15,13 +16,13 @@ deploy key + PAT. Ничего из этого не коммитить в git.
 - **README/брендинг:** `README.md`, `assets/stratum/branding/*` (иконки/обложки/лого из
   Stratum), `assets/stratum/portal/*` (SVG-пиктограммы портала), шаблоны `.github/`,
   `SECURITY.md`, `scripts/links-check.mjs`, `scripts/github-repo-setup.mjs`.
-- **Коммиты** уже в локальной ветке; remote сейчас HTTPS. После ключей — переключить на
-  SSH и выполнить push.
+- **Коммиты** в ветке; deploy key добавлен, remote `git@github.com:vdovets/ioainet_server.git`,
+  push выполнен 19.12. PAT нужен только для API-настройки (описание/топики/labels/защита).
 
 ## 2. Шаг 1 — deploy key (git push/pull)
 
 1. Открыть: `https://github.com/vdovets/ioainet_server/settings/keys`.
-2. **Add deploy key**.
+2. **Add deploy key** (уже сделано владельцем 19.12; повторить при перевыпуске).
 3. Title: `ioainet-server-deploy-2026-12`.
 4. Key: вставить публичную строку выше (целиком, одна строка).
 5. Отметить **Allow write access**.

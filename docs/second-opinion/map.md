@@ -30,12 +30,13 @@ ID сессий и имён владельца); один запрос — од�
 | 08 | **Доп.: безопасность AI/MCP/плагинов (supply chain, prompt injection)** | [requests/08-ai-plugin-security.md](requests/08-ai-plugin-security.md) | [responses/08-ai-plugin-security.md](responses/08-ai-plugin-security.md) | **отправлен 19.12 18:41; ответ получен (verified:false)** | 19.12, 18:41 (вручную) |
 | 09 | **Стык VS Code (code-server) и DSH + внутренние агенты VS Code** | [requests/09-vscode-dsh-agents.md](requests/09-vscode-dsh-agents.md) | [responses/09-vscode-dsh-agents.md](responses/09-vscode-dsh-agents.md) | **отправлен 19.12 18:14; ответ получен (verified:false)** | 19.12, 18:14 |
 | 10 | **Общая память и общее рабочее пространство + что могли упустить** | [requests/10-memory-workspace-missed.md](requests/10-memory-workspace-missed.md) | [responses/10-memory-workspace-missed.md](responses/10-memory-workspace-missed.md) | **отправлен 19.12 18:17 (после SSLError-ретрая); ответ получен (verified:false)** | 19.12, 18:17 |
+| 11 | **VPN (два своих) и desktop: дизайн доступа** | [requests/11-vpn-desktop.md](requests/11-vpn-desktop.md) | [responses/11-vpn-desktop.md](responses/11-vpn-desktop.md) | **отправлен 19.12 19:50; ответ получен (verified:false)** | 19.12, 19:50 |
 
 Статусы обновляются в request-файле и в этой таблице после каждого шага. Ответы —
 `verified:false` до проверки владельцем/агентом; сырые ответы сохраняются дословно
 в файле ответа (плюс метаданные: дата/время, канал, модель/режим, id беседы, остаток
 квоты).
-**Анализ по блокам (моё мнение: согласен / берём / учитываем / спорно):** [analysis.md](analysis.md) — сейчас разобраны 01, 09, 10; 02–08 дополняются по мере ответов.
+**Анализ по блокам (моё мнение: согласен / берём / учитываем / спорно):** [analysis.md](analysis.md) — разобраны 01–11; **02–08 утверждены владельцем 19.12.2026**; 11 — ответ получен, разбор и решение по VPN/desktop — в analysis.
 
 ## Что спрашиваем в каждом блоке
 
