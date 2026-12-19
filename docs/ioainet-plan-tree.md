@@ -28,7 +28,7 @@
 
 ### 1.1 Hostkey / SSH
 - [~] 1.1.1 Владелец добавляет ключ `ioainet-server-access-20261219` в панель Hostkey/пользователю `ioainet` (19.12.2026: сервер поднят, SSH слушает порт 22, но наш ключ в `authorized_keys` ещё не попал — `Permission denied`).
-- [~] 1.1.2 Проверить `ssh -p 2222 ioainet@212.108.82.12` (только ключ), `hostname`, ОС, RAM/диск, TZ `Europe/Moscow`. (19.12.2026: порт 2222 — Connection refused; порт 22 открыт, но ключи `ioainet_server_key`/RSA отклонены: `Permission denied (publickey,password)`; нужен ключ в `authorized_keys` или токен Hostkey API.)
+- [~] 1.1.2 Проверить `ssh -p 2222 ioainet@212.108.82.12` (только ключ), `hostname`, ОС, RAM/диск, TZ `Europe/Moscow`. (19.12.2026 18:04 UTC: порты 22/2222/80/443 непроницаемы — сервер недоступен, возможно переустановка/перезагрузка; ранее 22 был открыт, но ключ `ioainet_server_key` отклонён. Ждём возврата сервера и ключ в `authorized_keys`/токен Hostkey API.)
 - [ ] 1.1.3 Снапшот «clean-01» у провайдера; зафиксировать консоль/снимок для отката.
 - [ ] 1.1.4 Read-only инвентаризация: порты, UFW, Docker, `sshd -T`, свободные порты 80/443/2222/3389.
 
