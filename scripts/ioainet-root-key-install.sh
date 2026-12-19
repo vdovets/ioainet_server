@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Первичная установка нашего SSH-ключа на root сервера ioainet (212.108.82.12)
-# по паролю root из файла secrets/root_password (600). sshpass не нужен:
-# используется SSH_ASKPASS (OpenSSH >= 8.4) + setsid.
+# по паролю root из файла secrets/root_password (600). sshpass/expect не нужны:
+# SSH-аутентификация — через SSH_ASKPASS (OpenSSH >= 8.4); если сервер Hostkey
+# принудительно требует смену пароля root при первом входе (PTY-диалог passwd),
+# его ведёт небольшой node-помощник: ждёт «New password:»/«Retype new password:»
+# и отвечает новым сгенерированным паролем (сохраняется в secrets/root_password).
 # Запуск:  bash scripts/ioainet-root-key-install.sh
 # Переменные: SSH_HOST (212.108.82.12), SSH_PORT (22), SSH_KEY (/root/ioainet_server_key),
-#   ROOT_PASSWORD_FILE (secrets/root_password), KNOWN_HOSTS (var/known_hosts в репозитории —
-#   чтобы не зависеть от прав на ~/.ssh/known_hosts).
-# Скрипт НЕ меняет sshd_config и НЕ печатает пароль; после добавления ключа проверяет
-# вход по ключу (root@22). Дальше hardening делает scripts/ioainet-hardening.sh.
+#   ROOT_PASSWORD_FILE (secrets/root_password), KNOWN_HOSTS (var/known_hosts в репозитории).
+# Пароль не печатается; sshd_config скрипт не меняет.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -32,8 +33,9 @@ chmod 600 "$KNOWN_HOSTS" 2>/dev/null || true
 TMPD="$(mktemp -d)"
 chmod 700 "$TMPD"
 trap 'rm -rf "$TMPD"' EXIT
+NEWPW_FILE="$TMPD/newpw"
+: > "$NEWPW_FILE"; chmod 600 "$NEWPW_FILE"
 
-# askpass-помощник: ssh вызывает его вместо запроса пароля в терминале.
 ASKPASS="$TMPD/askpass.sh"
 cat > "$ASKPASS" <<'EOF'
 #!/bin/sh
@@ -41,8 +43,40 @@ cat "$IOAINET_ROOT_PW_FILE"
 EOF
 chmod 700 "$ASKPASS"
 
-# Удалённая команда: идемпотентно добавляет ключ в authorized_keys (без правки sshd_config,
-# чтобы не потерять парольный доступ, пока ключ не проверен).
+# node-помощник для принудительной смены пароля через PTY (ssh -tt).
+cat > "$TMPD/pwchange.js" <<'EOF'
+const { spawn } = require("child_process");
+const [cmd, ...args] = process.argv.slice(2);
+const newPw = process.env.IOAINET_NEW_PW || "";
+const oldPw = process.env.IOAINET_OLD_PW || "";
+const child = spawn(cmd, args, { env: process.env, stdio: ["pipe", "pipe", "pipe"] });
+let out = "", sentOld = false, sentNew = false, sentRetype = false;
+const send = (s) => { try { child.stdin.write(s + "\n"); } catch {} };
+const timer = setTimeout(() => { try { child.kill("SIGTERM"); } catch {} }, 35000);
+function onData(chunk) {
+  const s = chunk.toString();
+  out += s;
+  process.stdout.write(s);
+  if (!sentOld && /Current password:/i.test(out)) { sentOld = true; send(oldPw); }
+  if (!sentRetype && /Retype new password:/i.test(out)) { sentRetype = true; send(newPw); }
+  else if (!sentNew && /New password:/i.test(out)) { sentNew = true; send(newPw); }
+}
+child.stdout.on("data", onData);
+child.stderr.on("data", onData);
+child.on("close", (code) => { clearTimeout(timer); process.exit(code || 0); });
+EOF
+
+genpw() { node -e 'process.stdout.write(require("crypto").randomBytes(16).toString("hex"))'; }
+scrub() {
+  local s="$1"
+  s="${s//$OLD_PW/<hidden>}"
+  [ -n "${NEW_PW:-}" ] && s="${s//$NEW_PW/<hidden>}"
+  printf '%s' "$s"
+}
+OLD_PW="$(tr -d '\r' < "$PASSWORD_FILE")"
+OLD_PW="${OLD_PW%$'\n'}"
+NEW_PW=""
+
 REMOTE_CMD="set -e
 mkdir -p /root/.ssh
 chmod 700 /root /root/.ssh
@@ -53,28 +87,74 @@ grep -qxF \"\$KEY\" /root/.ssh/authorized_keys || echo \"\$KEY\" >> /root/.ssh/a
 echo KEY_INSTALLED
 uname -n"
 
-echo "[1/2] Вход root@$SSH_HOST:$SSH_PORT по паролю из secrets (пароль не выводится)…"
+SSH_OPTS=(-p "$SSH_PORT" -i "$SSH_KEY"
+  -o PreferredAuthentications=password -o PubkeyAuthentication=no
+  -o NumberOfPasswordPrompts=1 -o ConnectTimeout=10
+  -o UserKnownHostsFile="$KNOWN_HOSTS" -o StrictHostKeyChecking=accept-new)
+
+# ssh_pw <tty|-tt> <remote_cmd> — вход по паролю из ASKPASS_PW_FILE (по умолчанию PASSWORD_FILE).
+ssh_pw() {
+  local tty="$1"; shift
+  local cmd="$1"; local targs=()
+  [ "$tty" = "-tt" ] && targs+=(-tt)
+  local pwf="${ASKPASS_PW_FILE:-$PASSWORD_FILE}"
+  timeout 35 setsid -w env IOAINET_ROOT_PW_FILE="$pwf" SSH_ASKPASS="$ASKPASS" \
+    SSH_ASKPASS_REQUIRE=force DISPLAY=:0 \
+    ssh "${targs[@]}" "${SSH_OPTS[@]}" -o BatchMode=no root@"$SSH_HOST" "$cmd"
+}
+
+echo "[1/3] Вход root@$SSH_HOST:$SSH_PORT по паролю из secrets (пароль не выводится)…"
 set +e
-OUT="$(setsid -w env IOAINET_ROOT_PW_FILE="$PASSWORD_FILE" SSH_ASKPASS="$ASKPASS" SSH_ASKPASS_REQUIRE=force DISPLAY=:0 \
-  ssh -p "$SSH_PORT" -i "$SSH_KEY" \
-      -o PreferredAuthentications=password -o PubkeyAuthentication=no \
-      -o NumberOfPasswordPrompts=1 -o ConnectTimeout=10 -o BatchMode=no \
-      -o UserKnownHostsFile="$KNOWN_HOSTS" -o StrictHostKeyChecking=accept-new \
-      root@"$SSH_HOST" "$REMOTE_CMD" < /dev/null 2>&1)"
+OUT="$(ssh_pw - "$REMOTE_CMD" < /dev/null 2>&1)"
 RC=$?
 set -e
-if [ "$RC" -ne 0 ] || ! printf '%s' "$OUT" | grep -q 'KEY_INSTALLED'; then
-  echo "Не удалось войти по паролю или добавить ключ (код $RC)." >&2
-  # Вывод ssh без секретов (пароль в нём не печатается).
-  printf '%s\n' "$OUT" | tail -8 >&2
-  echo "Проверьте: 1) пароль в secrets/root_password актуален (не требует смены при первом входе);" >&2
-  echo "           2) sshd на сервере слушает :$SSH_PORT и разрешает PasswordAuthentication;" >&2
-  echo "           3) при необходимости выполните команды добавления ключа вручную в консоли Hostkey." >&2
-  exit 1
-fi
-echo "Ключ добавлен в /root/.ssh/authorized_keys."
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'KEY_INSTALLED'; then
+  echo "Ключ добавлен в /root/.ssh/authorized_keys."
+else
+  if printf '%s' "$OUT" | grep -qiE 'password has expired|change your password|Password change required|you are required to change|password change'; then
+    echo "[2/3] Сервер требует смену пароля root при первом входе — меняем на новый (сохраним в secrets/root_password)…"
+    NEW_PW="$(genpw)"
+    umask 077; printf '%s' "$NEW_PW" > "$NEWPW_FILE"; chmod 600 "$NEWPW_FILE"
+    OUT="$(IOAINET_NEW_PW="$NEW_PW" IOAINET_OLD_PW="$OLD_PW" IOAINET_ROOT_PW_FILE="$PASSWORD_FILE" \
+      SSH_ASKPASS="$ASKPASS" SSH_ASKPASS_REQUIRE=force DISPLAY=:0 \
+      timeout 45 node "$TMPD/pwchange.js" ssh -tt "${SSH_OPTS[@]}" -o BatchMode=no \
+      root@"$SSH_HOST" "$REMOTE_CMD" < /dev/null 2>&1)" || true
 
-echo "[2/2] Проверка входа по ключу root@$SSH_HOST:$SSH_PORT…"
+    # Проверяем, что пароль действительно сменился: вход с новым паролем.
+    set +e
+    NEW_OK="$(ASKPASS_PW_FILE="$NEWPW_FILE" ssh_pw - 'echo NEWPW_OK' < /dev/null 2>&1)"
+    RCN=$?
+    set -e
+    if [ "$RCN" -eq 0 ] && printf '%s' "$NEW_OK" | grep -q 'NEWPW_OK'; then
+      umask 077; printf '%s' "$NEW_PW" > "$PASSWORD_FILE"; chmod 600 "$PASSWORD_FILE"
+      OLD_PW="$NEW_PW"
+      echo "Пароль root обновлён (новый — в secrets/root_password)."
+      set +e
+      OUT="$(ssh_pw - "$REMOTE_CMD" < /dev/null 2>&1)"
+      RC=$?
+      set -e
+      if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'KEY_INSTALLED'; then
+        echo "Ключ добавлен в /root/.ssh/authorized_keys."
+      else
+        echo "Пароль сменён, но добавить ключ не удалось (код $RC):" >&2
+        scrub "$OUT" | tail -8 >&2; echo >&2
+        exit 1
+      fi
+    else
+      echo "Не удалось сменить пароль автоматически (вход с новым паролем не прошёл, код $RCN)." >&2
+      scrub "$OUT" | tail -10 >&2; echo >&2
+      echo "Зайдите в консоль Hostkey под root, смените пароль вручную, положите новый в secrets/root_password и повторите скрипт." >&2
+      exit 1
+    fi
+  else
+    echo "Не удалось войти по паролю или добавить ключ (код $RC)." >&2
+    scrub "$OUT" | tail -8 >&2; echo >&2
+    echo "Проверьте: 1) пароль в secrets/root_password актуален; 2) sshd слушает :$SSH_PORT и разрешает PasswordAuthentication." >&2
+    exit 1
+  fi
+fi
+
+echo "[3/3] Проверка входа по ключу root@$SSH_HOST:$SSH_PORT…"
 set +e
 OUT2="$(ssh -p "$SSH_PORT" -i "$SSH_KEY" \
   -o UserKnownHostsFile="$KNOWN_HOSTS" -o StrictHostKeyChecking=accept-new \

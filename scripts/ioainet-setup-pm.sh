@@ -36,7 +36,7 @@ journal() {
 }
 
 TMPD="$(mktemp -d)"; trap 'rm -rf "$TMPD"; [ -n "${TUNNEL_PID:-}" ] && kill "$TUNNEL_PID" 2>/dev/null || true' EXIT
-genpw() { LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 24; }
+genpw() { node -e 'process.stdout.write(require("crypto").randomBytes(16).toString("hex"))'; }
 
 # api_call <base> <method> <path> <auth-header-value|""> <json-payload|"">
 # Результат: API_CODE, API_BODY (тело); curl выполняется на сервере (loopback-порты).
