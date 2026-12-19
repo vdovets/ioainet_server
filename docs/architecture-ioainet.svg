@@ -34,7 +34,7 @@
 <rect x="655" y="96" width="560" height="64" rx="8" fill="#fdf1e0" stroke="#94a3b8" stroke-width="1.2"/>
 <text x="664" y="112" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">ТОННЕЛЬ — SSH-reverse «как offlinenet» + файл-комбайн нового устройства</text>
 <text x="664" y="127" font-size="8.6" font-weight="normal" fill="#1f2937" text-anchor="start">вся админ-плоскость: core, agents, status, logs, nginx, auth, code, Portainer; без x-ui/8443</text>
-<text x="664" y="139" font-size="8.6" font-weight="normal" fill="#1f2937" text-anchor="start">bridge.bat + автозагрузка (Планировщик) + одноразовый токен enroll → свой ключ → ssh config</text>
+<text x="664" y="139" font-size="8.6" font-weight="normal" fill="#1f2937" text-anchor="start">bridge.bat/.sh + автозагрузка; файл-комбайн: одноразовый SSH-ключ (forced command) → свой ключ → ssh config</text>
 <rect x="655" y="172" width="270" height="80" rx="8" fill="#fdf1e0" stroke="#94a3b8" stroke-width="1.2"/>
 <text x="664" y="188" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">NPM :80/:443 (публично)</text>
 <text x="664" y="203" font-size="8.3" font-weight="normal" fill="#1f2937" text-anchor="start">публично: spiral.stratum.is; school.ioainet.io —</text>
@@ -80,16 +80,16 @@
 <text x="649" y="415.8" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">только админ-серверные страницы</text>
 <rect x="925" y="350" width="268" height="82" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
 <text x="934" y="366" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">tunnel + файл-комбайн</text>
-<text x="934" y="381" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">bridge.bat + автозагрузка; 8410/8411 на 172.21.0.1</text>
-<text x="934" y="392.6" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">SOCKS 1080, RDP 13389; ufw — 172.21/16</text>
-<text x="934" y="404.2" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">новое устройство: токен → ключ → bridge</text>
+<text x="934" y="381" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">bridge.bat/.sh + автозагрузка; 8410/8411 на 172.21.0.1</text>
+<text x="934" y="392.6" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">SOCKS 1080, RDP 13389; ufw — 172.21.0.0/16</text>
+<text x="934" y="404.2" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">новое устройство: одноразовый SSH-ключ → bridge</text>
 <text x="934" y="415.8" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">замена x-ui (8443 не открываем)</text>
 <rect x="70" y="446" width="268" height="82" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
-<text x="79" y="462" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">sso (Authelia, 2FA)</text>
+<text x="79" y="462" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">sso — Authelia 4.39.28 (2FA)</text>
 <text x="79" y="477" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">TOTP/WebAuthn; forward-auth для веба</text>
-<text x="79" y="488.6" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">core, agents, status, logs, nginx, code,</text>
-<text x="79" y="500.2" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">portainer, dozzle, beszel, forgejo, new-api</text>
-<text x="79" y="511.8" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">NPM-админка — своя 2FA; 2FA везде</text>
+<text x="79" y="488.6" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">SQLite auth_data; конфиг ro из git</text>
+<text x="79" y="500.2" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">core, agents, status, logs, nginx, code,</text>
+<text x="79" y="511.8" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">portainer, dozzle, beszel, forgejo, new-api</text>
 <rect x="355" y="446" width="268" height="82" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
 <text x="364" y="462" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">mcp-proxy — 1MCP Agent (с точки 0)</text>
 <text x="364" y="477" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">ghcr.io/1mcp-app/agent:&lt;пин&gt;; :3050/mcp внутрь</text>
@@ -97,11 +97,11 @@
 <text x="364" y="500.2" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">теги, пресеты, disabledTools; telemetry off</text>
 <text x="364" y="511.8" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">свой шлюз не пишем (см. ioainet-mcp.md)</text>
 <rect x="640" y="446" width="268" height="82" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
-<text x="649" y="462" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">dsh — официальный «из коробки»</text>
-<text x="649" y="477" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">без stratum/dsh; новый профиль</text>
-<text x="649" y="488.6" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">agents.ioainet.io → :3080 (тоннель+2FA)</text>
-<text x="649" y="500.2" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">workspace: /srv/ioainet/volume</text>
-<text x="649" y="511.8" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">MCP-клиент: один эндпоинт 1MCP</text>
+<text x="649" y="462" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">dsh — официальный 0.3.0-rc.4</text>
+<text x="649" y="477" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">без stratum/dsh; официальный npm-пакет</text>
+<text x="649" y="488.6" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">Node 24.22.3+; тонкий контейнер</text>
+<text x="649" y="500.2" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">agents.ioainet.io → :3080 (тоннель+2FA)</text>
+<text x="649" y="511.8" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">workspace: /srv/ioainet/volume; MCP → 1MCP</text>
 <rect x="925" y="446" width="268" height="82" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
 <text x="934" y="462" font-size="11" font-weight="bold" fill="#1f2937" text-anchor="start">code — code-server:4.146.0</text>
 <text x="934" y="477" font-size="8.2" font-weight="normal" fill="#1f2937" text-anchor="start">VS Code в браузере, только тоннель</text>
@@ -211,19 +211,19 @@
 <text x="1264" y="1002" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">ДОСТУП И 2FA (максимально закрыто)</text>
 <text x="1264" y="1020" font-size="8.7" font-weight="normal" fill="#1f2937" text-anchor="start">A. Публично: spiral.stratum.is; сайты зон ioainet.* (reg.ru); stratum.today — позже</text>
 <text x="1264" y="1032.1" font-size="8.7" font-weight="normal" fill="#1f2937" text-anchor="start">B. NPM Access List: school.ioainet.io (как сейчас)</text>
-<text x="1264" y="1044.2" font-size="8.7" font-weight="normal" fill="#1f2937" text-anchor="start">C. Только тоннель + SSO 2FA (Authelia): core, agents, status, logs, nginx, auth, code, portainer, dozzle, beszel, forgejo, new-api</text>
+<text x="1264" y="1044.2" font-size="8.7" font-weight="normal" fill="#1f2937" text-anchor="start">C. Только тоннель + SSO 2FA (Authelia 4.39.28, SQLite): core, agents, status, logs, nginx, auth, code, portainer, dozzle, beszel, forgejo, new-api</text>
 <text x="1264" y="1056.3" font-size="8.7" font-weight="normal" fill="#1f2937" text-anchor="start">D. Только proxy_net: 1MCP, search-mcp, ioainet-mcp, searxng, stt, ollama, socket-proxy</text>
 <text x="1264" y="1068.4" font-size="8.7" font-weight="normal" fill="#1f2937" text-anchor="start">E. API по ключу/HMAC: ingress; F. SSH 2222 (пока) + тоннель</text>
 <text x="1264" y="1080.5" font-size="8.7" font-weight="normal" fill="#1f2937" text-anchor="start">карты: access.html, security.html, devices.html; NPM-админка 2FA; внешние аккаунты 2FA</text>
 <rect x="1250" y="1155" width="620" height="155" rx="10" fill="#f8fafc" stroke="#b6c2cf" stroke-width="1.2"/>
 <text x="1264" y="1177" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">ОТКРЫТЫЕ ВОПРОСЫ (уточнить при реализации)</text>
-<text x="1264" y="1195" font-size="8.5" font-weight="normal" fill="#1f2937" text-anchor="start">1. DSH «из коробки»: способ (пакет/образ); tgbridge — этап 2–3, образ/упаковка при адаптации</text>
+<text x="1264" y="1195" font-size="8.5" font-weight="normal" fill="#1f2937" text-anchor="start">1. DSH: официальный 0.3.0-rc.4 (Node 24.22.3+) решено; tgbridge — этап 2–3, образ/упаковка при адаптации</text>
 <text x="1264" y="1206.9" font-size="8.5" font-weight="normal" fill="#1f2937" text-anchor="start">2. Точные URL/авторизация Яндекс 360 MCP, Context7, yandex-wiki — взять из профилей offlinenet</text>
-<text x="1264" y="1218.8" font-size="8.5" font-weight="normal" fill="#1f2937" text-anchor="start">3. SSO 2FA: Authelia или аналог; хранилище/Redis; интеграция с NPM</text>
-<text x="1264" y="1230.7" font-size="8.5" font-weight="normal" fill="#1f2937" text-anchor="start">4. Упаковка локальных MCP (serena/playwright/sequential-thinking): контейнер с HTTP или stdio</text>
-<text x="1264" y="1242.6" font-size="8.5" font-weight="normal" fill="#1f2937" text-anchor="start">5. Файл-комбайн: Windows .bat; macOS/Linux — решить; endpoint одноразового токена</text>
-<text x="1264" y="1254.5" font-size="8.5" font-weight="normal" fill="#1f2937" text-anchor="start">6. Ключ записи в GitHub (deploy key write / token Contents:write)</text>
-<text x="1264" y="1266.4" font-size="8.5" font-weight="normal" fill="#1f2937" text-anchor="start">7. ТЗ владельца на второе мнение (Perplexity) — после этого ответа</text>
+<text x="1264" y="1218.8" font-size="8.5" font-weight="normal" fill="#1f2937" text-anchor="start">3. SSO 2FA: Authelia 4.39.28, SQLite auth_data, forward-auth NPM — решено</text>
+<text x="1264" y="1230.7" font-size="8.5" font-weight="normal" fill="#1f2937" text-anchor="start">4. MCP-упаковка: Serena HTTP-контейнер; Playwright официальный образ HTTP/SSE; Sequential stdio в 1MCP — решено</text>
+<text x="1264" y="1242.6" font-size="8.5" font-weight="normal" fill="#1f2937" text-anchor="start">5. Файл-комбайн: одноразовый SSH-ключ + forced command; Windows .bat, macOS .command+launchd, Linux .sh+systemd — решено</text>
+<text x="1264" y="1254.5" font-size="8.5" font-weight="normal" fill="#1f2937" text-anchor="start">6. GitHub: deploy key (write) + fine-grained PAT (90 дней) — решено; ключ/токен даёт владелец</text>
+<text x="1264" y="1266.4" font-size="8.5" font-weight="normal" fill="#1f2937" text-anchor="start">7. Второе мнение: карта docs/second-opinion, 9 запросов с разными интервалами (sanitized, verified:false)</text>
 <rect x="1250" y="1325" width="620" height="100" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
 <text x="1264" y="1347" font-size="11.5" font-weight="bold" fill="#1f2937" text-anchor="start">ОБРАЗЫ, СОБЫТИЯ, ЖУРНАЛ</text>
 <text x="1264" y="1365" font-size="8.8" font-weight="normal" fill="#1f2937" text-anchor="start">stratum/dsh не используем: DSH — официальный; свои теги ioainet/* или официальные</text>

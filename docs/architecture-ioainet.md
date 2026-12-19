@@ -147,13 +147,13 @@ flowchart TB
    `-Stop/-RemoveTask`, задача Планировщика с автозапуском, `RestartCount 3`,
    reconnect loop; обратные форварды 8410/8411 на `172.21.0.1`, SOCKS 1080, RDP
    13389, `ServerAliveInterval=30`; `GatewayPorts clientspecified`; ufw 8410/8411
-   только с `172.21.0.0/16`). **Файл-комбайн нового устройства:** пакет из почты с
-   одноразовым токеном (TTL, single-use; без приватного ключа): генерация ключа на
-   устройстве → регистрация pub-ключа на сервере → `~/.ssh/config` (`Host ioainet`,
-   2222, `ioainet`) → `bridge.bat` (`-InstallTask`, `-Status`) → проверка → удаление
-   временных файлов; страница `devices.html` (список/отзыв). Ключ — на устройство;
-   отзыв — удалить строку в `authorized_keys`. Позже SSH закрываем (IP-allowlist/
-   WireGuard/тоннель).
+   только с `172.21.0.0/16`). **Файл-комбайн нового устройства:** одноразовый SSH-ключ с
+   forced-command (TTL, single-use; без публичного endpoint): генерация постоянного
+   ключа на устройстве → регистрация pub-ключа через helper → `~/.ssh/config` (`Host ioainet`,
+   2222, `ioainet`) → `bridge.bat`/`bridge.sh` (автозагрузка, `-Status`) → проверка → удаление
+   временных файлов; macOS `.command`+launchd, Linux `.sh`+systemd user; страница
+   `devices.html` (список/отзыв). Ключ — на устройство; отзыв — удалить строку в
+   `authorized_keys`. Позже SSH закрываем (IP-allowlist/WireGuard/тоннель).
 4. **MCP-слой (с точки 0).** `mcp-proxy` = **1MCP Agent**
    (`ghcr.io/1mcp-app/agent:<пин>`) только в `proxy_net`, `http://mcp-proxy:3050/mcp`,
    наружу не публикуется, телеметрия off. DSH (и code) подключаются к одному

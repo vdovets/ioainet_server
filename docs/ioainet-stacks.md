@@ -86,12 +86,12 @@ MCP-прокси — **с точки 0** (вместе со скелетом), �
 | 1 | **`portainer`** | Управление стеками/контейнерами, live compose, API-токен; **первый стек**; с него ведём портал | 1 | `127.0.0.1:9443` / тоннель; страница `stacks/portainer` |
 | 2 | `infra` | NPM: внешний вход 80/443, TLS LE, маршруты, Access List | 1 | публично только 80/443; админка 81 на 127.0.0.1/тоннель |
 | 3 | `portal` | Внутренний портал/журнал `core.ioainet.io`; меню-дерево как проводник; версии/хеши/антидубли | 1 | только тоннель; правила [portal-rules.md](portal-rules.md) |
-| 4 | `tunnel` | SSH-reverse «как offlinenet» + свой `bridge.bat` (комбайн) с автозагрузкой; **файл-комбайн для нового устройства** (одноразовый токен → ключ → ssh config → bridge → проверка → удалить) | 1 | SSH 2222 пока публично (только ключ); тоннель без публичных портов |
-| 5 | `sso` | SSO с 2FA (Authelia/аналог: TOTP/WebAuthn, forward-auth) для закрытых веб-точек; NPM-админка — 2FA | 1 | страница `access.html`; `auth.ioainet.io` — только тоннель |
+| 4 | `tunnel` | SSH-reverse «как offlinenet» + свой `bridge.bat`/`bridge.ps1`/`bridge.sh` с автозагрузкой; **файл-комбайн нового устройства** (одноразовый SSH-ключ с forced-command → свой постоянный ключ → ssh config → bridge → проверка → удалить; macOS `.command`+launchd, Linux `.sh`+systemd user, Windows `.bat`+Планировщик) | 1 | SSH 2222 пока публично (только ключ); тоннель без публичных портов; генератор `device-kit.mjs` |
+| 5 | `sso` | **Authelia 4.39.28**: TOTP/WebAuthn, forward-auth для закрытых веб-точек; SQLite в томе `auth_data`, `users_database.yml`, конфиг ro из git, без Postgres/Redis; NPM-админка — 2FA | 1 | страница `access.html`; `auth.ioainet.io` — только тоннель; [ioainet-software-choices.md](ioainet-software-choices.md) |
 | 6 | `socket-proxy` | Ограниченный Docker API (вместо сырого `docker.sock`) для Dozzle/Portainer/autoheal/Docker MCP | 1 | только внутри `proxy_net` |
 | 7 | `backup` (хост) | restic 03:30 → `/opt/backups/restic` → Яндекс Диск (своя папка `ioainet-backups`), freshness + restore-drill | 1 | свои пароль/токен; модели ollama/GeoIP/браузеры вне restic |
-| 8 | `dsh` | Официальный DSH «из коробки»; агент/сессии; общий `/srv/ioainet/volume` (`projects/`, `memory/`, `.skills/`) | 1 | `agents.ioainet.io` только тоннель (+SSO 2FA) |
-| 9 | **`mcp-proxy`** | 1MCP Agent: единый MCP-эндпоинт, ленивая загрузка, пресеты/фильтры; все MCP через него | 1 | только `proxy_net`; `http://mcp-proxy:3050/mcp` |
+| 8 | `dsh` | **Официальный** `@deepseek-ai/dsh@0.3.0-rc.4` (npm latest/next 19.12.2026; Node `^24.22.3 \|\| >=26.13.1`) в тонком контейнере из официального Node-образа — без `stratum/dsh` и своей сборки; агент/сессии; workspace `/srv/ioainet/volume` (`projects/`, `memory/`, `.skills/`) | 1 | `agents.ioainet.io` только тоннель (+SSO 2FA); обновление — копия профиля → проверка → прод |
+| 9 | **`mcp-proxy`** | **1MCP Agent** (`ghcr.io/1mcp-app/agent:<пин>`, `DO_NOT_TRACK=1`): единый MCP-эндпоинт, ленивые `tool_list`/`tool_schema`/`tool_invoke`, пресеты/`disabledTools`; в тонком образе предустановлен Sequential Thinking; все MCP через него | 1 | только `proxy_net`; `http://mcp-proxy:3050/mcp`; наружу не публикуется; [ioainet-mcp.md](ioainet-mcp.md) |
 | 10 | `code` | code-server (VS Code в браузере; по задумке Kilo Code/Continue), общий workspace | 1 | только тоннель (+SSO 2FA) |
 | 11 | `monitor` | Kuma (мониторы/push/алерты) + Dozzle (логи через socket-proxy) | 1 | только тоннель; алерты в @ioainet_tg_bot + `ioainet_alert@stratum.is` |
 | 12 | `dispatcher` (хост) | Сборщик 60 с → JSON в `portal/html/{admin,dispatcher}` | 1 | только тоннель; docker-метрики через socket-proxy |
@@ -102,9 +102,9 @@ MCP-прокси — **с точки 0** (вместе со скелетом), �
 | 17 | `yandex-mcp` (5 серверов) | 5 официальных MCP Яндекс 360: Календарь, Почта, Диск, Телемост, Админ — **не контейнер, а upstream-записи в 1MCP** | 2 | только через 1MCP; OAuth-токены по сервисам в secrets |
 | 18 | `yandex-wiki` (MCP) | Яндекс Вики MCP (dsh-yandex-wiki/официальный) | 2 | через 1MCP; токен |
 | 19 | `context7` (MCP) | Context7 MCP — документация библиотек | 2 | через 1MCP; опц. ключ |
-| 20 | `serena` (MCP) | Serena — LSP-навигация по коду (экономия токенов) | 2 | отдельный контейнер/stdio; общий workspace; через 1MCP |
-| 21 | `playwright` (MCP) | Playwright MCP — браузер/скриншоты (Chromium) | 2 | отдельный контейнер; через 1MCP; тяжёлый образ |
-| 22 | `sequential-thinking` (MCP) | Sequential Thinking MCP — пошаговое планирование | 2 | через 1MCP |
+| 20 | `serena` (MCP) | Serena — LSP-навигация по коду (экономия токенов) | 2 | **отдельный контейнер в HTTP-режиме** (родной HTTP Serena, `uv`, GPL-3.0+ учтена), общий workspace, лимиты; upstream HTTP в 1MCP |
+| 21 | `playwright` (MCP) | Playwright MCP — браузер/скриншоты (Chromium) | 2 | **официальный образ** `mcr.microsoft.com/playwright/mcp` (pin/digest), HTTP/SSE `--port 8931`, headless/isolated, внутренние `--allowed-hosts`; upstream в 1MCP; тяжёлый |
+| 22 | `sequential-thinking` (MCP) | Sequential Thinking MCP — пошаговое планирование | 2 | **stdio внутри 1MCP** (пакет предустановлен в тонком образе, pin; без отдельного порта) |
 | 23 | `docker-mcp` (MCP) | Docker/Portainer MCP через Portainer API или ограниченный socket-proxy | 2 | через 1MCP; только разрешённые операции |
 | 24 | `perplexity` (MCP на ноутбуке) | Сторонний `perplexity-web-mcp` на ноутбуке через SSH-reverse тоннель; upstream в 1MCP | 2 | только через тоннель/1MCP |
 | 25 | `ollama` | Своя локальная LLM; модели — отдельный том | 2 | внутренний `:11434`; вне restic |
@@ -148,14 +148,38 @@ MCP-прокси — **с точки 0** (вместе со скелетом), �
   8410/8411 только с `172.21.0.0/16` на `172.21.0.1`; на устройстве `bridge.bat` +
   `bridge.ps1` (режимы `-All`/`-Sensor`/`-Tunnel`/`-Status`/`-InstallTask`/`-Stop`/
   `-RemoveTask`, задача Планировщика с автозапуском, `RestartCount 3`, reconnect loop).
-- **Файл-комбайн нового устройства** (одноразовый вход): пакет из почты/менеджера
-  паролей с одноразовым токеном (TTL, single-use), без приватного ключа внутри:
-  запуск → генерация ключа на устройстве → регистрация pub-ключа на сервере (endpoint
-  за одноразовым токеном) → запись `~/.ssh/config` (`Host ioainet`, порт 2222,
-  пользователь `ioainet`) → установка/запуск `bridge.bat` (`-InstallTask`, `-Status`) →
-  показ результата → удаление временных файлов; файл-комбайн пользователь удаляет.
-  На сервере — страница «Устройства»: список ключей/устройств, дата, отзыв. Ключ — на
-  каждое устройство (отзыв — удалить строку в `authorized_keys`).
+- **Файл-комбайн нового устройства** (одноразовый вход, без публичного enroll-endpoint):
+  сервер генерирует временную пару ключей (TTL 15–30 мин, single-use), публичная часть —
+  в `authorized_keys` пользователя `ioainet` с опциями
+  `restrict,command="/usr/local/sbin/ioainet-enroll <id>"`; helper проверяет токен/TTL,
+  принимает **новый постоянный pub-ключ** устройства, добавляет его с комментарием
+  `ioainet-device:<имя>`, удаляет временную строку и токен, пишет журнал.
+  Скрипт из письма: генерирует `ed25519`-ключ на устройстве (`~/.ssh/id_ed25519_ioainet_<имя>`),
+  через временный ssh-ключ передаёт pub-ключ в forced command, пишет `~/.ssh/config`
+  (`Host ioainet`, host `212.108.82.12`, port `2222`, user `ioainet`), ставит/запускает
+  тоннель с автозагрузкой, проверяет `-Status`, удаляет временный ключ/временные файлы;
+  файл-комбайн владелец удаляет. Форматы: Windows `.bat`+PowerShell/Планировщик,
+  macOS `.command`+launchd (`com.ioainet.bridge.plist`), Linux `.sh`+systemd user
+  (`ioainet-bridge.service`, `enable-linger`), общий POSIX `bridge.sh`; генератор
+  `scripts/device-kit.mjs`; страница `devices.html` (список/отзыв). Приватные ключи не
+  в логах/портале/git; после закрытия публичного SSH enroll — через тоннель/доверенный канал.
+
+### 3.5 Реестры плагинов и второе мнение
+
+- **Три реестра:** [registries/README.md](registries/README.md) (аудит-правила),
+  [registries/vscode-plugins.md](registries/vscode-plugins.md),
+  [registries/dsh-plugins.md](registries/dsh-plugins.md),
+  [registries/our-dsh.md](registries/our-dsh.md); полные списки:
+  `our-scripts-full.md` (384 файла), `our-rules-full.md` (30 правил). Без аудита
+  (12 пунктов README) и решения/PR плагины/расширения на новом сервере не ставим;
+  каждый кандидат получает статус в реестре.
+- **Оптимальный софт:** [ioainet-software-choices.md](ioainet-software-choices.md) —
+  DSH `0.3.0-rc.4`, Authelia `4.39.28`, упаковка Serena/Playwright/Sequential Thinking,
+  файл-комбайн (одноразовый SSH-ключ + forced command), GitHub deploy key + fine-grained PAT.
+- **Второе мнение:** [second-opinion/map.md](second-opinion/map.md) — 9 запросов
+  (01–08, включая 04a/04b) с разными интервалами, sanitized, `verified:false`; запросы
+  и ответы — файлами в `requests/`/`responses/`; карточка сессии —
+  `docs/sessions/2026-12-19-ioainet-second-opinion.md`.
 
 ---
 
@@ -269,9 +293,7 @@ Docker — политика «наружу только 80/443 + 2222 (пока)
 12. **Доступ максимально закрытый + 2FA:** админ/служебные поддомены — только тоннель;
     NPM Access List для `school` (как сейчас); SSO 2FA (TOTP/WebAuthn) для закрытых
     веб-точек; NPM-админка и все внешние аккаунты — 2FA; карта — `access.html`.
-13. **Новое устройство — только файлом-комбайном:** одноразовый токен (TTL, single-use),
-    свой ключ на устройстве, `authorized_keys` (строка на устройство), `~/.ssh/config`,
-    `bridge.bat` + автозагрузка, проверка `-Status`, временные файлы удалить; отзыв —
+13. **Новое устройство — только файлом-комбайном:** одноразовый SSH-ключ с forced-command (TTL, single-use, без публичного endpoint), свой ключ на устройстве, `authorized_keys` (строка на устройство), `~/.ssh/config`, `bridge.bat`/`bridge.sh` + автозагрузка, проверка `-Status`, временные файлы удалить; отзыв —
     страница «Устройства».
 14. **Портал: версии, хеши, антидубли** — по [portal-rules.md](portal-rules.md): page-hash,
     `/versions.html`, теги, снимки, деплой с чистого дерева, канонические страницы,

@@ -71,9 +71,7 @@ MCP-серверы (`ioainet-mcp`, `search-mcp`) и сторонний Perplexit
   аналогия с offlinenet; токен на каждый сервис, формат `Authorization: OAuth <токен>`
   (из `docs/yandex360.md` старого проекта). Точные хосты/URL проверить при настройке
   (в старой документации указаны пути `/v1/.../mcp`).
-- Серверы, которые умеют только stdio (serena/playwright/sequential-thinking), лучше
-  держать **отдельными контейнерами с HTTP-транспортом** (изоляция, лимиты, рестарт),
-  а в 1MCP регистрировать как `type: http`; если HTTP нет — 1MCP запускает stdio.
+- Упаковка локальных MCP (решение 19.12, детали — [ioainet-software-choices.md](ioainet-software-choices.md)): **Serena** — отдельный контейнер в родном HTTP-режиме (`uv`, GPL-3.0+, workspace, лимиты); **Playwright MCP** — официальный образ `mcr.microsoft.com/playwright/mcp` (pin/digest), `--headless --isolated --port 8931`, HTTP/SSE, внутренние `--allowed-hosts`; **Sequential Thinking** — stdio внутри 1MCP (пакет предустановлен в тонком образе, pin, без отдельного порта). В 1MCP — как upstream (`type: http`/`stdio`).
 - Для опасных инструментов (перезапуск, запись) — `disabledTools`/пресеты ролей; доступ
   к 1MCP — только из `proxy_net` (наружу порт не публикуется; NPM-маршрута нет).
 - Политика токенов: 1MCP-ленивая загрузка (3 мета-инструмента вместо всех схем) +

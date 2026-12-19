@@ -26,21 +26,14 @@ NPM-маршруты админ-сервисов — «Tunnel only»/SSO 2FA; п
 ## 2. 2FA (максимально)
 
 - **NPM-админка** — собственная 2FA администратора NPM (включить сразу).
-- **SSO-слой `sso`:** **Authelia** (или аналог; TOTP/WebAuthn, forward-auth) —
-  закрывает веб-точки уровня C: `core`, `agents`, `status`, `logs`, `nginx`, `code`,
-  `portainer` (через reverse-proxy-маршрут), `dozzle`, `beszel`, `forgejo`, `new-api`.
-  NPM Access List сам по себе 2FA не даёт (это Basic Auth) — поэтому для «максимально
-  2FA» нужен SSO-слой. Хранилище/Redis — уточнить при реализации `sso`.
+- **SSO-слой `sso`:** **Authelia 4.39.28** (TOTP/WebAuthn, forward-auth) — закрывает веб-точки уровня C: `core`, `agents`, `status`, `logs`, `nginx`, `code`, `portainer` (через reverse-proxy-маршрут), `dozzle`, `beszel`, `forgejo`, `new-api`. NPM Access List сам по себе 2FA не даёт (Basic Auth) — поэтому для «максимально 2FA» нужен SSO-слой. **Хранилище — SQLite** `/data/db.sqlite3` (сессии/бан-лист/TOTP) + `users_database.yml` в томе `auth_data`; конфиг ro из git; без Postgres/Redis (один контейнер). Детали — [ioainet-software-choices.md](ioainet-software-choices.md) §2.
 - **Внешние аккаунты — 2FA везде:** reg.ru, GitHub, Яндекс 360 (владелец/сервисные
   аккаунты), Telegram (облачный пароль + код; BotFather), Portainer (2FA, если
   доступна; иначе — только за SSO/тоннелем), Forgejo (2FA), new-api (если есть).
 - **Recovery-коды** — в менеджере паролей владельца; не в git, не на портале.
 - **SSH** — только ключ (без пароля), `AllowUsers ioainet`, `PermitRootLogin
   prohibit-password`, `PasswordAuthentication no`.
-- **Файл-комбайн нового устройства** — одноразовый токен (TTL, single-use), приватный
-  ключ генерируется на устройстве и не покидает его; токен после использования
-  сгорает; временные файлы удаляются; отзыв — удалением строки ключа (страница
-  `devices.html`).
+- **Файл-комбайн нового устройства** — **одноразовый SSH-ключ с forced-command** (`restrict,command="/usr/local/sbin/ioainet-enroll <id>"`, TTL ~15–30 мин, single-use); публичного enroll-endpoint нет. Сервер добавляет временную pub-часть в `authorized_keys` пользователя `ioainet`; скрипт на устройстве генерирует **свой постоянный** `ed25519`-ключ, через временный ssh-ключ передаёт pub-ключ в helper (helper проверяет токен/TTL, добавляет ключ с комментарием `ioainet-device:<имя>`, удаляет временную строку/токен, пишет журнал), настраивает `~/.ssh/config`, ставит/запускает тоннель с автозагрузкой, проверяет статус, удаляет временный ключ/временные файлы. Форматы: Windows `.bat`+PowerShell/Планировщик, macOS `.command`+launchd, Linux `.sh`+systemd user; общий `bridge.sh`; генератор `scripts/device-kit.mjs`; страница `devices.html` (список/отзыв). Приватные ключи — не в git/логах/портале; после закрытия публичного SSH enroll — через тоннель/доверенный канал.
 
 ## 3. Периметр и порты
 
@@ -57,7 +50,7 @@ NPM-маршруты админ-сервисов — «Tunnel only»/SSO 2FA; п
   WireGuard — только если решим).
 - SSH-reverse: `GatewayPorts clientspecified`, обратные форварды только на
   `172.21.0.1` (не `0.0.0.0`), `ServerAliveInterval=30`, автозагрузка задачей
-  Планировщика; `bridge.bat`/`bridge.ps1` — свои (новый IP, ключ, `BridgeIp 172.21.0.1`).
+  Планировщика (Windows); на macOS/Linux — `bridge.sh` + launchd/systemd user; свои (новый IP, ключ, `BridgeIp 172.21.0.1`).
 
 ## 4. Секреты
 

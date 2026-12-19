@@ -15,25 +15,35 @@
 ## 0. Коротко: что решено (детали — в decisions)
 
 - **Берём всё сразу** (единая целевая карта, этапы — только по зависимостям):
-  Portainer, NPM, portal, tunnel, sso (2FA), socket-proxy, backup, dsh (официальный «из
-  коробки»), **mcp-proxy (1MCP) с точки 0**, code, monitor, dispatcher, ingress,
-  searxng+search-mcp, ioainet-mcp, 5 MCP Яндекс 360 + yandex-wiki/context7/serena/
-  playwright/sequential-thinking/docker-mcp/perplexity, ollama, school, spiral-site,
-  beszel, stt, new-api, forgejo/gitea, SOPS+age, counter, tgbridge-test, tgbridge.
+  Portainer, NPM, portal, tunnel, sso (**Authelia 4.39.28**), socket-proxy, backup,
+  **dsh** (официальный `@deepseek-ai/dsh@0.3.0-rc.4`, Node 24.22.3+, тонкий контейнер
+  из официального Node-образа), **mcp-proxy (1MCP) с точки 0**, code, monitor,
+  dispatcher, ingress, searxng+search-mcp, ioainet-mcp, 5 MCP Яндекс 360 +
+  yandex-wiki/context7/serena/playwright/sequential-thinking/docker-mcp/perplexity,
+  ollama, school, spiral-site, beszel, stt, new-api, forgejo/gitea, SOPS+age, counter,
+  tgbridge-test, tgbridge.
+- **Реестры и аудит:** 3 реестра — [registries/vscode-plugins.md](registries/vscode-plugins.md),
+  [registries/dsh-plugins.md](registries/dsh-plugins.md), [registries/our-dsh.md](registries/our-dsh.md)
+  (+ `README.md` с 12 правилами аудита; `our-scripts-full.md` 384, `our-rules-full.md` 30);
+  **без аудита по ним VS Code-расширения и DSH-плагины не ставим**.
 - **Исключено:** Plane, BTC, x-ui (тоннель), `stratum/dsh`, `stratum/btc-*`, stub;
   Cursor IDE, DesktopCommanderMCP, Infisical, Obsidian, SQLite-сервер — не берём.
-- **MCP:** готовый прокси-контейнер **1MCP Agent** (`ghcr.io/1mcp-app/agent`), свой
-  шлюз не пишем; отбрасываем `spiral-gateway`, `yandex-mcp`, сенсор-обёртку; оставляем
-  доменные `ioainet-mcp` (быв. `stratum-mcp`) и `search-mcp`; все MCP — через 1MCP.
+- **MCP:** готовый прокси-контейнер **1MCP Agent** (`ghcr.io/1mcp-app/agent`, pin);
+  выбираем упаковку по [ioainet-software-choices.md](ioainet-software-choices.md):
+  Serena — HTTP-контейнер, Playwright — официальный образ HTTP/SSE, Sequential
+  Thinking — stdio в 1MCP; свои шлюзы `spiral-gateway`/`yandex-mcp`/сенсор-обёртку не пишем;
+  оставляем доменные `ioainet-mcp` (быв. `stratum-mcp`) и `search-mcp`; все MCP — через 1MCP.
 - **Доступ:** максимально закрыто + 2FA: `school.ioainet.io` — за NPM Access List (как
   сейчас); `spiral.stratum.is` — остаётся на своём домене, сайт переезжает на новый
   сервер (DNS A → `212.108.82.12`); админ/служебные поддомены — только тоннель + SSO
   2FA; NPM-админка и внешние аккаунты — 2FA; карты `access.html`/`security.html` на
   портале.
-- **Тоннель:** SSH-reverse «как offlinenet» + свой `bridge.bat` («комбайн») с
+- **Тоннель:** SSH-reverse «как offlinenet» + свой `bridge.bat`/`bridge.ps1`/`bridge.sh` с
   автозагрузкой; SSH **пока публично, только ключ** (`ioainet`:2222, TZ Europe/Moscow);
-  ключ на устройство; новое устройство — **файл-комбайн** (одноразовый токен → свой
-  ключ → ssh config → bridge → проверка → удалить; страница `devices.html`).
+  ключ на устройство; новое устройство — **файл-комбайн** (одноразовый SSH-ключ с
+  forced-command → свой постоянный ключ → ssh config → bridge → проверка → удалить;
+  Windows `.bat`+Планировщик, macOS `.command`+launchd, Linux `.sh`+systemd user;
+  страница `devices.html`; генератор `device-kit.mjs`).
 - **Портал-первым:** первый стек — **Portainer**, сразу за ним `core.ioainet.io`
   (только тоннель) + SSO 2FA; меню-дерево как проводник Windows; версии/коммит/хеши,
   `/versions.html`, теги, claims-снимок, деплой с чистого дерева, антидубли/антираздувание.
@@ -42,7 +52,8 @@
 - **`counter`** — нужен (позже журнал `stratum.today` + счётчик + Яндекс Метрика);
   разворачиваем заранее; старый журнал `offlinenet.tech` идёт до переноса.
 - **Финал:** сайт `ioainet.tech` + юр. страница — **самый последний шаг общего плана
-  после бота**; после этого ответа владелец даёт ТЗ на второе мнение (Perplexity).
+  после бота**; второе мнение Perplexity идёт сейчас по [second-opinion/map.md](second-opinion/map.md)
+  (9 запросов, разные интервалы, файлы в `requests/`/`responses/`, `verified:false`).
 - **Позже всего:** перенос журнала на `stratum.today` + Метрика.
 - **Свои значения:** `172.21.0.0/16`/`172.21.0.0/24`/`172.21.0.1`,
   `/srv/ioainet/volume`, `/opt/stacks/<стек>`, `/opt/backups/restic` → Яндекс Диск
@@ -168,11 +179,7 @@ mkdir -p /opt/stacks /opt/backups/restic /srv/ioainet/volume/{projects,memory,.s
   (обратные форварды 8410/8411 на `172.21.0.1`, SOCKS 1080, RDP 13389,
   `ServerAliveInterval=30`). Параметры ioainet: IP `212.108.82.12`, пользователь
   `ioainet`, порт 2222, ключ устройства, `BridgeIp 172.21.0.1`.
-- **Файл-комбайн нового устройства** (одноразовый вход): пакет с одноразовым токеном
-  (TTL, single-use; без приватного ключа): запуск → генерация ключа на устройстве →
-  регистрация pub-ключа на сервере → `~/.ssh/config` → `bridge.bat` (`-InstallTask`,
-  `-Status`) → проверка → удаление временных файлов; файл пользователь удаляет.
-  На сервере — endpoint за одноразовым токеном + страница `devices.html` (список/отзыв).
+- **Файл-комбайн нового устройства** (одноразовый вход, без публичного enroll-endpoint): пакет с одноразовым SSH-ключом (TTL 15–30 мин, single-use, `restrict,command="/usr/local/sbin/ioainet-enroll <id>"`): запуск → генерация постоянного ключа на устройстве → передача pub-ключа в forced command → helper добавляет ключ и удаляет временный → `~/.ssh/config` → `bridge.bat`/`bridge.sh` (автозагрузка) → проверка → удаление временных файлов; файл пользователь удаляет. На сервере — `devices.html` (список/отзыв). Форматы: Windows `.bat`+PowerShell, macOS `.command`+launchd, Linux `.sh`+systemd user.
 - Админки: NPM Access List «Tunnel only» + SSO 2FA; порты `127.0.0.1`. Из интернета —
   даже форма логина недоступна.
 - `x-ui` не переносим: тоннель технически грамотнее (нет публичного VPN-порта/панели).
@@ -231,10 +238,10 @@ portal-dedup, сборка портала), без прямых пушей; ре
 | Этап | Что ставим | Проверка | Примечание |
 |---|---|---|---|
 | **0** | Хост (§2), DNS, снапшоты | `ssh` по ключу, ufw, `proxy_net`, TZ | — |
-| **1. Скелет** | 1) **Portainer** (первый стек) → 2) **portal** (`core.ioainet.io`, тоннель) + скелет+меню-дерево → 3) **infra** NPM + **sso** (2FA) → 4) **tunnel** + `bridge.bat` + файл-комбайн → 5) **socket-proxy** → 6) **backup** (restic/офсайт/restore) → 7) **dsh** (официальный) → 8) **mcp-proxy (1MCP)** с точки 0 → 9) **code** → 10) **monitor** (Kuma+Dozzle) → 11) **dispatcher** → 12) **ingress** → 13) **counter** | Portainer через тоннель; `core` только тоннель+2FA; NPM 2FA; тоннель/автозагрузка; restic восстановлен; DSH отвечает; 1MCP отвечает и имеет `tool_list`; Kuma живая; `/admin`/`/dispatcher` обновляются | портал-первым: страница стека в том же PR; `core` 0.1.0+ |
-| **2. Единая система** | 14) `searxng` + `search-mcp`; 15) `ioainet-mcp`; 16) MCP-серверы: 5 Яндекс 360, yandex-wiki, context7, serena, playwright, sequential-thinking, docker-mcp, perplexity (ноутбук через тоннель) — в 1MCP; 17) `ollama`; 18) `school`; 19) `spiral-site` (DNS A → новый IP); 20) `beszel`; 21) `stt`; 22) `new-api`; 23) `forgejo`/`gitea`; 24) `SOPS+age`; 25) `tgbridge-test` | каждый MCP виден в 1MCP (`tool_list`/`tool_schema`), тестовый вызов; `school` за ACL; `spiral.stratum.is` открывается с нового IP; ollama отвечает; счётчик готов | страницы `stacks/*`, `mcp.html` обновлены; Kuma/алерты |
+| **1. Скелет** | 1) **Portainer** (первый стек) → 2) **portal** (`core.ioainet.io`, тоннель) + скелет+меню-дерево → 3) **infra** NPM + **sso** (Authelia 4.39.28, SQLite `auth_data`) → 4) **tunnel** + `bridge.bat`/`bridge.sh` + файл-комбайн (одноразовый SSH-ключ) → 5) **socket-proxy** → 6) **backup** (restic/офсайт/restore) → 7) **dsh** (официальный `0.3.0-rc.4`) → 8) **mcp-proxy (1MCP)** с точки 0 → 9) **code** (VS Code-расширения — только после аудита) → 10) **monitor** (Kuma+Dozzle) → 11) **dispatcher** → 12) **ingress** → 13) **counter** | Portainer через тоннель; `core` только тоннель+2FA; NPM 2FA; тоннель/автозагрузка; restic восстановлен; DSH отвечает; 1MCP отвечает и имеет `tool_list`; Kuma живая; `/admin`/`/dispatcher` обновляются | портал-первым: страница стека в том же PR; `core` 0.1.0+; DSH-плагины и расширения — по реестрам (`docs/registries/README.md`) |
+| **2. Единая система** | 14) `searxng` + `search-mcp`; 15) `ioainet-mcp`; 16) MCP-серверы: 5 Яндекс 360, yandex-wiki, context7, serena (HTTP-контейнер), playwright (официальный образ HTTP/SSE), sequential-thinking (stdio в 1MCP), docker-mcp, perplexity (ноутбук через тоннель) — в 1MCP; 17) `ollama`; 18) `school`; 19) `spiral-site` (DNS A → новый IP); 20) `beszel`; 21) `stt`; 22) `new-api`; 23) `forgejo`/`gitea`; 24) `SOPS+age`; 25) `tgbridge-test` | каждый MCP виден в 1MCP (`tool_list`/`tool_schema`), тестовый вызов; `school` за ACL; `spiral.stratum.is` открывается с нового IP; ollama отвечает; счётчик готов | VS Code-расширения и DSH-плагины — только после аудита (12 правил README, статус в реестре); страницы `stacks/*`, `mcp.html`, `registries` обновлены; Kuma/алерты |
 | **3. Бот** | **`tgbridge`** (`@ioainet_tg_bot`) — **этап 2–3** (после скелета и обживания); код `projects/tgbridge`; вместе с `tgbridge-test` | `/health`, сообщение → сессия DSH; алерты Kuma в TG + `ioainet_alert@stratum.is` | свой токен/том; образ/упаковка — при адаптации (не `stratum/dsh`) |
-| **4. Финал** | **Сайт `ioainet.tech` + юр. страница** — последний шаг после бота; затем владелец даёт ТЗ на второе мнение (Perplexity) | сайт/юр. страница открываются; второе мнение (sanitized, один узкий вопрос) — результат в `inbox/` | хостинг reg.ru; состав юр. страницы уточнить |
+| **4. Финал** | **Сайт `ioainet.tech` + юр. страница** — последний шаг после бота; второе мнение Perplexity идёт параллельно/ранее по [second-opinion/map.md](second-opinion/map.md) | сайт/юр. страница открываются; ответы 2 мнения — файлы в `docs/second-opinion/responses/`, `verified:false` до проверки; свод в план | хостинг reg.ru; состав юр. страницы уточнить |
 | **5. После всего** | Перенос журнала на **`stratum.today`** (новый сервис) + `counter` + Яндекс Метрика; старый `offlinenet.tech` идёт до переноса (редакционная очередь) | журнал на новом сервисе, счётчик считает, Метрика работает | отдельный поздний этап |
 
 Замечания: **yandex-mcp — не контейнер**: 5 upstream-записей в 1MCP; **1MCP** — только
@@ -281,9 +288,7 @@ NPM-маршруты, сертификаты, Access List, SSO, env-файлы, 
 
 - [ ] `ssh` по ключу (с любого устройства с ключом), пароль/root-пароль запрещены
       (`sshd -T`); SSH публично, только ключ — осознанное временное решение.
-- [ ] Файл-комбайн нового устройства работает: одноразовый токен → ключ → `~/.ssh/config`
-      → `bridge.bat` (`-InstallTask`) → `-Status`; временные файлы удалены; ключ виден
-      на `devices.html`; отзыв работает.
+- [ ] Файл-комбайн нового устройства работает: одноразовый SSH-ключ с forced-command → свой ключ → `~/.ssh/config` → `bridge.bat`/`bridge.sh` (автозагрузка) → `-Status`; временные файлы удалены; ключ виден на `devices.html`; отзыв работает.
 - [ ] `ufw status`: 2222 (пока), 80, 443, 8410/8411 только с `172.21.0.0/16` на
       `172.21.0.1`; `ss -ltn` без лишних `0.0.0.0`.
 - [ ] Docker: стеки `Up`/healthy; `restart: unless-stopped`, лимиты, healthcheck,
@@ -298,7 +303,7 @@ NPM-маршруты, сертификаты, Access List, SSO, env-файлы, 
       без JS) = реестр = карта; сборка/тесты зелёные; версия/коммит/хеш в подвале;
       `/versions.html`; тег `portal-v…`; `html.bak-*` (3); claims-снимок из коммита;
       `portal-dedup` без дублей; секретов нет; страницы только админ-серверные;
-      `access.html`/`security.html`/`devices.html`/`mcp.html` заполнены.
+      `access.html`/`security.html`/`devices.html`/`mcp.html` заполнены; страницы `registries*`, `second-opinion`, `sessions` есть.
 - [ ] `school.ioainet.io` — аналог ai-school, за NPM Access List (как сейчас);
       `spiral.stratum.is` — открывается с нового IP (DNS A сменён); сайты зон
       `ioainet.*` — на reg.ru; `ioainet.tech` — до финала не поднимается.
@@ -306,7 +311,12 @@ NPM-маршруты, сертификаты, Access List, SSO, env-файлы, 
       off; `tool_list`/`tool_schema` работают; в списке: 5 Яндекс 360, yandex-wiki,
       context7, serena, playwright, sequential-thinking, docker-mcp, search,
       ioainet-mcp, perplexity (ноутбук); DSH подключён к одному эндпоинту.
-- [ ] `dsh` — официальный «из коробки», вход через тоннель+2FA; `code` — только тоннель;
+- [ ] `dsh` — официальный `0.3.0-rc.4` (Node 24.22.3+), вход через тоннель+2FA; `code` — только тоннель;
+- [ ] **Реестры:** `docs/registries/README.md` (12 правил), `vscode-plugins.md`, `dsh-plugins.md`, `our-dsh.md`; без аудита ни один плагин/расширение не установлен; версии/статусы проставлены;
+- [ ] **Второе мнение:** `docs/second-opinion/map.md` + `requests/` (9) + `responses/`; разные интервалы; sanitized; `verified:false` до проверки; карточка сессии — `docs/sessions/2026-12-19-ioainet-second-opinion.md`;
+- [ ] SSO: Authelia 4.39.28 (SQLite `auth_data`, конфиг ro из git), TOTP/WebAuthn, forward-auth NPM; `auth.ioainet.io` только тоннель;
+- [ ] Устройства: файл-комбайн (одноразовый SSH-ключ + forced command) Windows/macOS/Linux; генератор `device-kit.mjs`; `devices.html`; отзыв работает;
+- [ ] **MCP-упаковка:** Serena — HTTP-контейнер; Playwright — официальный образ HTTP/SSE; Sequential Thinking — stdio в 1MCP; 1MCP pin; `code`-расширения и DSH-плагины только после аудита.
       `ollama` — :11434 внутрь, модель отвечает; `stt`, `beszel`, `new-api`, `forgejo`,
       `searxng`, `counter`, `ingress` — работают; SOPS+age настроен.
 - [ ] `tgbridge-test`, затем `@ioainet_tg_bot`/`tgbridge` — этап 2–3 (не на старте);
@@ -321,8 +331,7 @@ NPM-маршруты, сертификаты, Access List, SSO, env-файлы, 
       маршрутов, дампов); Cursor IDE/DesktopCommander/Infisical/Obsidian/SQLite — нет.
 - [ ] Снапшот «prod-ready-01» у провайдера; recovery-коды 2FA сохранены; runbook записан.
 - [ ] Внешний dead-man — помечен «отложено до 2-й независимой машины».
-- [ ] **Финал:** сайт `ioainet.tech` + юр. страница (после бота); затем — ТЗ владельца на
-      второе мнение (Perplexity, sanitized, один узкий вопрос) — результат в `inbox/`.
+- [ ] **Финал:** сайт `ioainet.tech` + юр. страница (после бота).
 - [ ] **После всего:** журнал `stratum.today` (новый сервис) + `counter` + Яндекс Метрика.
 
 ---

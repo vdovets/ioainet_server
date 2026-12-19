@@ -63,7 +63,7 @@ box(320, 216, 285, 38, 'DNS reg.ru', ['зоны ioainet.*; spiral.stratum.is A �
 band(640, 72, 590, 190, 'ПЕРИМЕТР: ПУБЛИЧНО ТОЛЬКО ЯВНО ПУБЛИЧНОЕ');
 box(655, 96, 560, 64, 'ТОННЕЛЬ — SSH-reverse «как offlinenet» + файл-комбайн нового устройства', [
   'вся админ-плоскость: core, agents, status, logs, nginx, auth, code, Portainer; без x-ui/8443',
-  'bridge.bat + автозагрузка (Планировщик) + одноразовый токен enroll → свой ключ → ssh config',
+  'bridge.bat/.sh + автозагрузка; файл-комбайн: одноразовый SSH-ключ (forced command) → свой ключ → ssh config',
 ], { fill: C.edge, size: 8.6 });
 box(655, 172, 270, 80, 'NPM :80/:443 (публично)', [
   'публично: spiral.stratum.is; school.ioainet.io —',
@@ -103,11 +103,11 @@ const G = (c, r, title, lines) => box(GX(c), GY(r), GW, GH, title, lines, { size
 G(0, 0, 'portainer (первый стек)', ['portainer-ce:2.45.5 · 127.0.0.1:9443/тоннель', 'live compose, API-токен; наружу нет', 'с него начинаем вести портал']);
 G(1, 0, 'infra: npm (NPM)', ['jc21/nginx-proxy-manager:2.17.1', ':80/:443, TLS LE', 'публично: spiral.stratum.is; school — ACL', 'админка 81 — 127.0.0.1/тоннель']);
 G(2, 0, 'portal (nginx:1.27)', ['core.ioainet.io — тоннель + SSO 2FA', 'портал-первым; меню-дерево (проводник)', 'версии/хеши, /versions.html, антидубли', 'только админ-серверные страницы']);
-G(3, 0, 'tunnel + файл-комбайн', ['bridge.bat + автозагрузка; 8410/8411 на 172.21.0.1', 'SOCKS 1080, RDP 13389; ufw — 172.21/16', 'новое устройство: токен → ключ → bridge', 'замена x-ui (8443 не открываем)']);
+G(3, 0, 'tunnel + файл-комбайн', ['bridge.bat/.sh + автозагрузка; 8410/8411 на 172.21.0.1', 'SOCKS 1080, RDP 13389; ufw — 172.21.0.0/16', 'новое устройство: одноразовый SSH-ключ → bridge', 'замена x-ui (8443 не открываем)']);
 
-G(0, 1, 'sso (Authelia, 2FA)', ['TOTP/WebAuthn; forward-auth для веба', 'core, agents, status, logs, nginx, code,', 'portainer, dozzle, beszel, forgejo, new-api', 'NPM-админка — своя 2FA; 2FA везде']);
+G(0, 1, 'sso — Authelia 4.39.28 (2FA)', ['TOTP/WebAuthn; forward-auth для веба', 'SQLite auth_data; конфиг ro из git', 'core, agents, status, logs, nginx, code,', 'portainer, dozzle, beszel, forgejo, new-api']);
 G(1, 1, 'mcp-proxy — 1MCP Agent (с точки 0)', ['ghcr.io/1mcp-app/agent:<пин>; :3050/mcp внутрь', 'tool_list / tool_schema / tool_invoke', 'теги, пресеты, disabledTools; telemetry off', 'свой шлюз не пишем (см. ioainet-mcp.md)']);
-G(2, 1, 'dsh — официальный «из коробки»', ['без stratum/dsh; новый профиль', 'agents.ioainet.io → :3080 (тоннель+2FA)', 'workspace: /srv/ioainet/volume', 'MCP-клиент: один эндпоинт 1MCP']);
+G(2, 1, 'dsh — официальный 0.3.0-rc.4', ['без stratum/dsh; официальный npm-пакет', 'Node 24.22.3+; тонкий контейнер', 'agents.ioainet.io → :3080 (тоннель+2FA)', 'workspace: /srv/ioainet/volume; MCP → 1MCP']);
 G(3, 1, 'code — code-server:4.146.0', ['VS Code в браузере, только тоннель', 'общий workspace с dsh', 'по задумке: Kilo Code/Continue', 'порт внутрь; наружу нет']);
 
 G(0, 2, 'monitor: kuma + dozzle + beszel', ['kuma 2.5.12: мониторы + push; dozzle: логи', 'beszel: ресурсы хоста; всё только тоннель', 'docker-доступ — через socket-proxy', 'алерты @ioainet_tg_bot + почта (позже)']);
@@ -198,7 +198,7 @@ text(1264, 1002, 'ДОСТУП И 2FA (максимально закрыто)', 
 text(1264, 1020, [
   'A. Публично: spiral.stratum.is; сайты зон ioainet.* (reg.ru); stratum.today — позже',
   'B. NPM Access List: school.ioainet.io (как сейчас)',
-  'C. Только тоннель + SSO 2FA (Authelia): core, agents, status, logs, nginx, auth, code, portainer, dozzle, beszel, forgejo, new-api',
+  'C. Только тоннель + SSO 2FA (Authelia 4.39.28, SQLite): core, agents, status, logs, nginx, auth, code, portainer, dozzle, beszel, forgejo, new-api',
   'D. Только proxy_net: 1MCP, search-mcp, ioainet-mcp, searxng, stt, ollama, socket-proxy',
   'E. API по ключу/HMAC: ingress; F. SSH 2222 (пока) + тоннель',
   'карты: access.html, security.html, devices.html; NPM-админка 2FA; внешние аккаунты 2FA',
@@ -207,13 +207,13 @@ text(1264, 1020, [
 rect(1250, 1155, 620, 155, { fill: C.soft, stroke: '#b6c2cf', rx: 10 });
 text(1264, 1177, 'ОТКРЫТЫЕ ВОПРОСЫ (уточнить при реализации)', { size: 11.5, weight: 'bold' });
 text(1264, 1195, [
-  '1. DSH «из коробки»: способ (пакет/образ); tgbridge — этап 2–3, образ/упаковка при адаптации',
+  '1. DSH: официальный 0.3.0-rc.4 (Node 24.22.3+) решено; tgbridge — этап 2–3, образ/упаковка при адаптации',
   '2. Точные URL/авторизация Яндекс 360 MCP, Context7, yandex-wiki — взять из профилей offlinenet',
-  '3. SSO 2FA: Authelia или аналог; хранилище/Redis; интеграция с NPM',
-  '4. Упаковка локальных MCP (serena/playwright/sequential-thinking): контейнер с HTTP или stdio',
-  '5. Файл-комбайн: Windows .bat; macOS/Linux — решить; endpoint одноразового токена',
-  '6. Ключ записи в GitHub (deploy key write / token Contents:write)',
-  '7. ТЗ владельца на второе мнение (Perplexity) — после этого ответа',
+  '3. SSO 2FA: Authelia 4.39.28, SQLite auth_data, forward-auth NPM — решено',
+  '4. MCP-упаковка: Serena HTTP-контейнер; Playwright официальный образ HTTP/SSE; Sequential stdio в 1MCP — решено',
+  '5. Файл-комбайн: одноразовый SSH-ключ + forced command; Windows .bat, macOS .command+launchd, Linux .sh+systemd — решено',
+  '6. GitHub: deploy key (write) + fine-grained PAT (90 дней) — решено; ключ/токен даёт владелец',
+  '7. Второе мнение: карта docs/second-opinion, 9 запросов с разными интервалами (sanitized, verified:false)'
 ], { size: 8.5 });
 
 rect(1250, 1325, 620, 100, { fill: C.white, stroke: '#cbd5e1', rx: 10 });
