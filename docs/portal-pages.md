@@ -9,20 +9,24 @@
 (решение владельца 19.12.2026) — не все 69 страниц. Итоговый список:
 
 - **Обязательное ядро (сервер/админ):** `index.html`, `sitemap.html`, `documents.html`,
-  `resources.html`, `monitoring.html`, `dispatcher.html`, `admin.html`, `backup.html`,
-  `dns.html`, `mail.html`, `recovery.html`, `engine.html`, `security.html`, `rules.html`,
-  `scripts.html`, `inventory.html`, `inventory-engine.html`, `control.html`, `github.html`,
-  `recon.html`, `releases.html`, `server-tests.html`, `security-tests.html`,
-  `incidents.html`, `backlog.html`, `repositories.html`, `payments.html`.
-- **По мере появления:** `decisions.html` (новое), `stacks/*` (новое — страница на стек,
-  начиная с Portainer), `ingress.html`, `exposure.html`, `install.html` (новое),
-  `sessions.html` / `coordination.html`, `code-review.html`, `analytics.html` (позже);
-  страницы агента и бота — когда появятся (бот — позже, по решению).
+  `decisions.html` (новое), `resources.html`, `monitoring.html`, `dispatcher.html`,
+  `admin.html`, `backup.html`, `dns.html`, `mail.html`, `recovery.html`, `engine.html`,
+  `security.html` (карта безопасности), `access.html` (новое — карта доступа/2FA),
+  `devices.html` (новое — устройства/ключи/файл-комбайн), `rules.html`, `scripts.html`,
+  `inventory.html`, `inventory-engine.html`, `control.html`, `github.html`, `recon.html`,
+  `releases.html`, `server-tests.html`, `security-tests.html`, `incidents.html`,
+  `backlog.html`, `repositories.html`, `payments.html`, `stacks/*` (новое — страница на
+  стек, начиная с Portainer; `stacks/mcp-proxy` и т.д.), `ingress.html`, `exposure.html`,
+  `install.html` (новое), `mcp.html` (MCP-слой/1MCP, новое), `versions.html` (служебная,
+  не в меню; версии/коммит/хеш всех сервисов).
+- **По мере появления:** `sessions.html` / `coordination.html`, `code-review.html`,
+  `analytics.html` (позже), страницы агента/бота/DSH (`dsh.html`, `agent.html`,
+  `models.html`, `memory.html`, `tools.html`, `perplexity.html`, `second-opinion.html`) —
+  по мере внедрения; `bot.html`, `guide.html`, `code.html` — когда появится tgbridge
+  (этап 2–3).
 - **Не берём:** `plane.html`, `crypto.html`, `journal.html`, `journal-tests.html`,
   `journal-findings.html`, `one*.html`, `manifest.html`, `program-*.html` (Spiral —
-  не переносим), `tags.html`, `polygon.html`, `bot.html`, `guide.html`, `code.html`,
-  `mobile.html`, `map.html`, `agent.html`, `dsh.html`, `mcp.html`, `perplexity.html`,
-  `second-opinion.html`, `tools.html`, `models.html`, `memory.html`, `spiral.html`,
+  не переносим), `tags.html`, `polygon.html`, `mobile.html`, `map.html`, `spiral.html`,
   `mechanics.html`, `catalog.html`, `knowledge.html`, `portal-loop.html`.
 
 Колонка «ioainet» в таблице ниже — исходное предложение по всем 69; приоритет —

@@ -1,34 +1,31 @@
-# ioainet: стеки, входы/выходы, 10 правил (обновлено 19.12.2026)
+# ioainet: стеки, входы/выходы, правила (обновлено 19.12.2026, раунд 3)
 
 Основа — живой снимок `offlinenet.io` ([offlinenet-map.md](offlinenet-map.md)),
-решения владельца ([ioainet-decisions.md](ioainet-decisions.md)) и разбор
-сессии-задумки ([ioainet-idea-session.md](ioainet-idea-session.md)).
-Проекты разведены полностью: `ioainet` — чистый старт на `212.108.82.12`,
-`ioainet.io`. Plane и BTC подтверждённо исключены.
+решения владельца ([ioainet-decisions.md](ioainet-decisions.md)), разбор
+сессии-задумки ([ioainet-idea-session.md](ioainet-idea-session.md)) и анализ MCP
+([ioainet-mcp.md](ioainet-mcp.md)). Проекты разведены полностью: `ioainet` — чистый
+старт на `212.108.82.12`, `ioainet.io`. Plane/BTC/x-ui/кастомный DSH подтверждённо
+исключены.
 
 ---
 
-## 1. Что исключаем, что заменяем, что добавляем
+## 1. Что исключаем, что заменяем
 
 | Было в offlinenet | Решение | В ioainet |
 |---|---|---|
-| `plane` (13 контейнеров: web/admin/space/live/api/worker/beat-worker/migrator/proxy/db/redis/mq/minio) | не будет (подтверждено) | — |
-| `plane-hook` (node) | не будет | — |
-| `btc` (btc-dashboard, btc-collector, btc-db TimescaleDB) | не будет (подтверждено) | — |
-| сети `plane_default`, `btc_btc_internal` | не будет | остаётся `proxy_net` (+ свои сети только где нужно) |
-| образ `stratum/dsh` (кастомный) | не нужен: DSH «из коробки» (подтверждено) | официальный DSH; `stratum/btc-*` не будет |
-| `tgbridge` | на старте не ставим; позже — адаптация под ioainet (база кода из offlinenet) | отдельный стек `tgbridge` (позже), бот `@ioainet_tg_bot` |
-| таймеры `plane-*`, `btc-db-dump`, дампы Plane/BTC | не будет | бэкап-контур свой (restic + офсайт) |
-| веб-маршруты `plane.`, `btc.` | не будет | — |
-| задачи/планирование в Plane | заменяется | **Яндекс Календарь 360 + MCP** (полная аналогия с offlinenet: Календарь, Почта, Диск, Телемост, Админ; оптимизированные правила) |
-| `x-ui` (VPN 3x-ui, публичный 8443) | заменяем **тоннелем** — технически грамотнее | SSH-reverse тоннель «как offlinenet» (laptop-bridge + свой `bridge.bat` с автозагрузкой); при необходимости позже WireGuard; публичный 8443 отсутствует |
-| `counter` (python:3.13-slim) | напоминание: счётчик посещений журнала offlinenet.tech + GeoIP | сейчас не нужен (своего публичного журнала нет) |
-| `school` (nginx:1.27-alpine) | **переносим**: `school.ioainet.io` — аналог, та же задумка и функционал | стек `school` в целевом наборе |
-| `spiral-site` (nginx:1.27-alpine) | **ведём с нового сервера** | стек `spiral-site` в целевом наборе (домен уточнить) |
-| `ollama` (ollama/ollama) | **ставим**: памяти 32 ГБ хватает | стек `ollama` в целевом наборе; порт только внутренний; модели — отдельный том, вне restic |
-| `code` (code-server:4.146.0) | по задумке — VS Code Server в контейнере рядом с DSH | стек `code` в целевом наборе (доступ только тоннель) |
-| `stub`, `counter`, журнал offlinenet.tech | не переносим | `ioainet.tech` пока не нужен (хостинг reg.ru; сайт позже) |
-| `stratum-mcp`, `search`/`search-mcp`, `stt`, `ingress`, `beszel` | опционально/позже | по отдельным решениям |
+| `plane` (13 контейнеров), `plane-hook`, сеть `plane_default`, таймеры plane-* | не будет (подтверждено) | — |
+| `btc` (dashboard/collector/db), сеть `btc_btc_internal`, таймер `btc-db-dump`, дампы | не будет (подтверждено) | — |
+| `x-ui` (VPN 3x-ui, публичный 8443), сеть `x-ui_xui_net` | заменяем **SSH-reverse тоннелем** (технически грамотнее: нет публичного VPN-порта/панели) | тоннель «как offlinenet»: `laptop-bridge` + свой `bridge.bat` с автозагрузкой; при необходимости позже WireGuard |
+| образ `stratum/dsh` (кастомный), `stratum/btc-*` | не используем | официальный DSH «из коробки»; свои образы — только `ioainet/*` или официальные |
+| `stub` (заглушки stratum.*) | не переносим | сайты зон — на хостинге reg.ru |
+| `spiral-gateway` (свой MCP-шлюз, 4 мета-инструмента) | **отбрасываем код** | 1MCP Agent — готовый прокси-контейнер с ленивой загрузкой (`tool_list`/`tool_schema`/`tool_invoke`) и пресетами/фильтрами |
+| `yandex-mcp` (планировавшийся свой шлюз) | **не пишем** | 5 официальных MCP-серверов Яндекс 360 (Streamable HTTP, `Authorization: OAuth <токен>`) регистрируются в 1MCP |
+| `dsh-laptop-proxy-1` / сенсор-обёртка (4 инструмента) | **отбрасываем обёртку** | сторонний Perplexity MCP на ноутбуке + SSH-тоннель; в 1MCP — upstream HTTP, экономия схем — за счёт ленивой загрузки 1MCP |
+| `stratum-mcp` (свой MCP к данным проекта) | **оставляем логику**, адаптируем → `ioainet-mcp` | доменный MCP-сервер; upstream HTTP в 1MCP |
+| `search-mcp` (свой MCP поиска + история) | **оставляем** | upstream HTTP в 1MCP (SearXNG остаётся за ним) |
+| `counter` (python:3.13-slim) | **нужен**: позже перенос журнала на `stratum.today` + счётчик + Яндекс Метрика | стек `counter` возвращается (разворачиваем заранее; старый журнал работает до переноса) |
+| `ioainet.tech` (сайт/юр. страница) | пока не нужен; **самый последний шаг общего плана — после бота** | финальный этап |
+| Cursor IDE, DesktopCommanderMCP, Infisical, Obsidian, SQLite-сервер | не берём (подтверждено) | — |
 
 ---
 
@@ -38,106 +35,127 @@
 
 | Стек (compose) | Контейнеры / образы | Что это и что делает | В ioainet |
 |---|---|---|---|
-| `infra` | `npm` (jc21/nginx-proxy-manager:2.17.1); `autoheal` (willfarrell/autoheal:1.2.0) | Точка входа: HTTP/HTTPS 80/443, TLS Let's Encrypt, маршрутизация, Access List, HSTS/block-exploits. `autoheal` перезапускает unhealthy (нужен `docker.sock`) | **NPM — да.** `autoheal` — только через ограниченный `docker-socket-proxy` или без него |
-| `monitor` | `kuma` (louislam/uptime-kuma:2.5.12); `dozzle` (amir20/dozzle:v8.14.12) | Uptime Kuma: мониторы HTTP/SSH/push, статус-страница, алерты. Dozzle: просмотр логов контейнеров (`docker.sock:ro`) | **Да**, только через тоннель. Dozzle — через socket-proxy |
-| `beszel` | `beszel` (henrygd/beszel:0.21.2); `beszel-agent` (host-сеть, `docker.sock`) | Лёгкий мониторинг ресурсов хоста: CPU/RAM/диск/сеть | Опционально; агент — без прямого `docker.sock` |
-| `portal` | `portal` (nginx:1.27-alpine) | Статический портал владельца `core.*`: панель, кабинеты, документация (69 страниц) | **Да** (`core.ioainet.io`), только через тоннель; берём только админ-серверную часть (см. §6) |
-| `dsh` | `dsh` (stratum/dsh:…pwm3); `dsh-laptop-proxy-1` (node:22-alpine); `memory-index`; `spiral-gateway` | DSH web (3080): сессии/инструменты/плагины; `laptop-proxy` — мост к ноутбуку (8410/8411 на 172.20.0.1); `memory-index` — ночной индекс памяти; `spiral-gateway` — MCP-шлюз (`mcp_servers/mcp_tools/mcp_call`) | **DSH — официальный «из коробки»**; `laptop-proxy`/мост — по решению (тоннель «комбайн»); шлюз → основа `yandex-mcp`; `memory-index` — по решению |
-| `tgbridge` | `tgbridge` (stratum/dsh:…pwm) | Telegram-мост: HTTP `/api`, WS `/api/remote.mux`, :8098 (`/health`, `/tags`, `/notify`, `/inventory/*`), тема = сессия | Позже (адаптация кода из offlinenet), бот `@ioainet_tg_bot`; на старте не ставим |
-| `tgbridge-test` | `tgbridge-test` | Второй экземпляр бота для полигона | Позже, по желанию |
-| `stt` | `stt` (openai-whisper-asr-webservice, digest, small) | Распознавание речи (`:9000/asr`) | Опционально (после MVP) |
-| `search` | `search` (searxng, digest) | Свой метапоиск, JSON-API | Опционально |
-| `search-mcp` | `search-mcp` (node:22-alpine) | MCP-инструмент поиска + история | Опционально |
-| `stratum-mcp` | `stratum-mcp` (node:24-alpine) | MCP-мост к данным проекта | Опционально / свой аналог |
-| `plane` | 13 контейнеров: web/admin/space/live, api/worker/beat-worker/migrator, proxy, postgres:15.7, valkey, rabbitmq, pgsty/silo | Система задач/планирования Plane CE | **Исключено.** Вместо — Яндекс Календарь 360 + `yandex-mcp` |
+| `infra` | `npm` (jc21/nginx-proxy-manager:2.17.1); `autoheal` (willfarrell/autoheal:1.2.0) | Точка входа: 80/443, TLS LE, маршрутизация, Access List, HSTS; `autoheal` перезапускает unhealthy (нужен `docker.sock`) | **Да.** `autoheal` — только через ограниченный `docker-socket-proxy` |
+| `monitor` | `kuma` (louislam/uptime-kuma:2.5.12); `dozzle` (amir20/dozzle:v8.14.12) | Uptime Kuma: мониторы, статус-страница, push, алерты. Dozzle: логи контейнеров (`docker.sock:ro`) | **Да**, только через тоннель; Dozzle — через socket-proxy |
+| `beszel` | `beszel` (henrygd/beszel:0.21.2); `beszel-agent` (host-сеть, `docker.sock`) | Лёгкий мониторинг ресурсов хоста: CPU/RAM/диск/сеть | **Да**: агент без прямого `docker.sock` |
+| `portal` | `portal` (nginx:1.27-alpine) | Статический портал владельца `core.*`: панель, кабинеты, документация (69 страниц) | **Да** (`core.ioainet.io`), только тоннель; только админ-серверная часть (§6) |
+| `dsh` | `dsh` (stratum/dsh:…pwm3); `dsh-laptop-proxy-1` (node:22-alpine); `memory-index`; `spiral-gateway` | DSH web (3080): сессии/инструменты/плагины; `laptop-proxy` — мост/сенсор к ноутбуку; `memory-index` — ночной индекс памяти; `spiral-gateway` — MCP-шлюз | **DSH — официальный «из коробки»**; `spiral-gateway`/сенсор-обёртка — отбрасываем; свой шлюз — 1MCP; `memory-index` — по решению (Memory Bank в `/srv/ioainet/volume/memory`) |
+| `tgbridge` | `tgbridge` (stratum/dsh:…pwm) | Telegram-мост: HTTP `/api`, WS `/api/remote.mux`, :8098 (`/health`, `/tags`, `/notify`, `/inventory/*`), тема = сессия | **Этап 2–3** (после скелета и обживания); адаптация кода `projects/tgbridge`, бот `@ioainet_tg_bot`, свой образ/деплой |
+| `tgbridge-test` | `tgbridge-test` | Второй экземпляр бота для полигона | **Да** (целевой набор; вместе с tgbridge) |
+| `stt` | `stt` (openai-whisper-asr-webservice, digest, small) | Распознавание речи (`:9000/asr`) | **Да** |
+| `search` | `search` (searxng, digest) | Свой метапоиск, JSON-API | **Да** |
+| `search-mcp` | `search-mcp` (node:22-alpine) | MCP-инструмент поиска + история | **Да** (через 1MCP) |
+| `stratum-mcp` | `stratum-mcp` (node:24-alpine) | MCP-мост к данным проекта | **Да**, свой аналог `ioainet-mcp` (через 1MCP) |
+| `plane` | 13 контейнеров | Система задач/планирования Plane CE | **Исключено.** Вместо — Яндекс 360 + MCP |
 | `plane-hook` | `plane-hook` (node:22-alpine) | Вебхуки/события Plane → агент | **Исключено** |
-| `ingress` | `ingress` (node:22-alpine) | Дверь внешних событий: HMAC, ключ на источник, Idempotency-Key, 256 КБ, rate limit, карантин в `inbox/events/` | Опционально позже |
-| `counter` | `counter` (python:3.13-slim) | Счётчик посещений журнала offlinenet.tech + GeoIP; NPM `counter.offlinenet.io` (публичный), соль в secrets, GeoIP ~850 МБ (вне restic), обновление раз в месяц | Не нужен (журнала на ioainet нет) |
-| `btc` | `btc-dashboard` (stratum/btc-dashboard:0.2.1), `btc-collector` (stratum/btc-collector:0.1.2), `btc-db` (timescaledb:2.31.2-pg17) | Крипто-дашборд и сбор данных в TimescaleDB; сеть `btc_btc_internal` | **Исключено** |
-| `code` | `code` (codercom/code-server:4.146.0) | VS Code Server в браузере | **Да/кандидат** (по задумке: VS Code + Kilo Code/Continue), только тоннель |
-| `school` | `school` (nginx:1.27-alpine) | Статический сайт ai-school | **Да** — `school.ioainet.io`, аналог (та же задумка/функционал) |
-| `spiral-site` | `spiral-site` (nginx:1.27-alpine) | Витрина Spiral Stratum | **Да** — ведём с нового сервера |
+| `ingress` | `ingress` (node:22-alpine) | Дверь внешних событий: HMAC, ключ на источник, Idempotency-Key, 256 КБ, rate limit, карантин в `inbox/events/` | **Да** |
+| `counter` | `counter` (python:3.13-slim) | Счётчик посещений журнала + GeoIP; публичный маршрут; соль в secrets, GeoIP ~850 МБ (вне restic), обновление раз в месяц | **Да** (под будущий журнал `stratum.today` + Метрика; разворачиваем заранее) |
+| `btc` | `btc-dashboard`, `btc-collector`, `btc-db` (timescaledb) | Крипто-дашборд и сбор данных; сеть `btc_btc_internal` | **Исключено** |
+| `code` | `code` (codercom/code-server:4.146.0) | VS Code Server в браузере | **Да**, только тоннель (по задумке: VS Code + DSH/Kilo Code/Continue) |
+| `school` | `school` (nginx:1.27-alpine) | Статический сайт ai-school | **Да** — `school.ioainet.io`, аналог (та же задумка/функционал); **за NPM Access List, как сейчас** |
+| `spiral-site` | `spiral-site` (nginx:1.27-alpine) | Витрина Spiral Stratum | **Да** — ведём с нового сервера; домен **`spiral.stratum.is`** (DNS A → новый IP) |
 | `stub` | `stub` (nginx:1.27-alpine) | Заглушки доменов stratum.* | Не нужен (сайты на reg.ru) |
-| `ollama` | `ollama` (ollama/ollama:latest) | Локальная LLM (в старом: только 172.20.0.1:11434) | **Да** (решение владельца); внутренний порт, модели вне restic |
-| `x-ui` | `x-ui` (ghcr.io/mhsanaei/3x-ui:v3.12.0) | Резервный VPN Xray/REALITY: публичный 8443, панель 127.0.0.1:2053 | Не переносим — заменяем тоннелем (безопаснее: нет публичного VPN-порта/панели) |
-| `(без compose)` | `portainer` (portainer/portainer-ce:2.45.5) | Управление стеками/контейнерами, live compose | **Да, первый стек** — `127.0.0.1:9443`/тоннель, API-токен |
-
-Сети offlinenet: `proxy_net`, `plane_default`, `btc_btc_internal`, `x-ui_xui_net`,
-`ollama_default`, `host` (beszel-agent). В ioainet — `proxy_net` (`172.21.0.0/24`
-в `172.21.0.0/16`) + отдельные сети под конкретные стеки при необходимости.
+| `ollama` | `ollama` (ollama/ollama) | Локальная LLM, :11434 внутрь | **Да**, порт только внутренний; модели отдельный том, вне restic |
+| `auth`? (был в списке кандидатов) | — | — | **SSO с 2FA** (`sso`, Authelia/аналог) — добавляем (см. §3) |
 
 ---
 
-## 3. Целевой набор ioainet (MVP-кандидат)
+## 3. Единая целевая карта ioainet (всё сразу; этапы — только по зависимостям)
 
-Финальный список уточняется владельцем (после проработки проекта и второго
-мнения Perplexity).
+Владелец: **берём всё сразу** — ниже единый целевой набор (MVP+), без «когда-нибудь».
+Этапы отражают порядок разворачивания (зависимости/безопасность), а не отказ.
+MCP-прокси — **с точки 0** (вместе со скелетом), чтобы всё сразу сшивалось в систему.
 
-### 3.1 Стеки и компоненты
+### 3.1 MCP-слой (подробно — [ioainet-mcp.md](ioainet-mcp.md))
 
-| # | Стек / компонент | Что внутри | Зачем | Доступ | Данные |
-|---|---|---|---|---|---|
-| 1 | **`portainer` (первый стек)** | `portainer/portainer-ce:2.45.5` | Управление стеками с первого дня, live compose, API-токен | `127.0.0.1:9443`/тоннель; наружу нет | том `portainer_data` |
-| 2 | `infra` | `npm` (jc21/nginx-proxy-manager:2.17.1); `autoheal` — через socket-proxy/без | Единственный внешний HTTP(S)-вход, TLS, маршруты, ACL «Tunnel only» | 80/443 публично (только публичные сайты) | `/opt/stacks/infra/npm` |
-| 3 | `tunnel` (bridge) | SSH-reverse тоннель «как offlinenet»: `laptop-bridge` (laptop `bridge.bat`/`bridge.ps1`, серверная часть) — режимы `-All`, `-Sensor`, `-Tunnel`, `-Status`, `-InstallTask`, `-Stop`, `-RemoveTask`; автозагрузка задачей Планировщика; в будущем, если решим, WireGuard | Вся админ-плоскость только через тоннель; «комбайн» на всё + автозагрузка | SSH 22/2222 публично пока (только ключ); админ-порты 127.0.0.1 | ключи у владельца/агента (по одному на устройство) |
-| 4 | `monitor` | `kuma` (uptime-kuma:2.5.12); `dozzle` (через socket-proxy) | Мониторы, статус, алерты → @ioainet_tg_bot + ioainet_alert@stratum.is; логи | только тоннель | `/opt/stacks/monitor` |
-| 5 | `portal` | `portal` (nginx:1.27-alpine) | Внутренний портал `core.ioainet.io` — ведём проект с первого дня | только тоннель (ACL «Tunnel only» + 127.0.0.1) | `/opt/stacks/portal/html` (сборка из источников) |
-| 6 | `dsh` | официальный DSH «из коробки» (не `stratum/dsh`); новый профиль; общий `/srv/ioainet/volume` (`projects/`, `memory/`, `.skills/`) | Агент/сессии/инструменты/плагины; рядом с code-server | `agents.ioainet.io` только через тоннель | профиль на хосте, секреты 600 |
-| 7 | `yandex-mcp` | Node-шлюз (по образцу `spiral-gateway`): `mcp_servers`/`mcp_tools`/`mcp_call`; клиенты к MCP Яндекс 360 | Замена Plane: **Календарь, Почта, Диск, Телемост, Админ** (полная аналогия с offlinenet); оптимизированные правила экономии токенов — из offlinenet | только `proxy_net`; выход HTTPS OAuth | секреты OAuth по одному на сервис; своей БД нет |
-| 8 | `code` | `code-server:4.146.0` (по задумке — с Kilo Code/Continue) | VS Code в браузере рядом с DSH, общий workspace | только тоннель | `/opt/stacks/code/{projects,data}` |
-| 9 | `school` | `nginx:1.27-alpine` (статика) | Сайт `school.ioainet.io` — аналог ai-school, та же задумка/функционал | NPM → `school:80`; доступ — как в offlinenet (ACL/решение) | `/opt/stacks/school` |
-| 10 | `spiral-site` | `nginx:1.27-alpine` (статика) | Витрина Spiral — ведём с нового сервера | NPM → `spiral-site:80`; домен уточнить | `/opt/stacks/spiral-site/html` |
-| 11 | `ollama` | `ollama/ollama:latest` | Своя локальная LLM (памяти 32 ГБ хватает) | только внутренний (`ollama:11434`/172.21.0.1, не интернет) | том моделей (вне restic) |
-| 12 | `socket-proxy` | напр. `tecnativa/docker-socket-proxy` (ограниченный набор API) | `docker.sock` без прямого монтирования в прикладные контейнеры | только внутри сети | — |
-| 13 | `tgbridge` (позже) | мост к DSH, бот `@ioainet_tg_bot`; код — из offlinenet с переработкой | Telegram-интерфейс, алерты/отчёты | исходящий к Telegram; :8098 не публикуется | `tgbridge/app`, `data`, `secrets` |
-| 14 | `backup` (хост) | restic + таймеры backup/freshness/restore-drill; офсайт на Яндекс Диск | Бэкапы стеков и данных | — | `/opt/backups/restic` → своя папка `ioainet-backups` |
-| 15 | `dispatcher` (хост) | host-сборщик раз в 60 с → JSON в portal | `/admin.html`, `/dispatcher.html` (живые) | только тоннель | `/var/lib/ioainet/...` |
+- **`mcp-proxy`** = 1MCP Agent (`ghcr.io/1mcp-app/agent:<пин>`), один контейнер в
+  `proxy_net`, `http://mcp-proxy:3050/mcp`, наружу не публикуется, телеметрия off
+  (`DO_NOT_TRACK=1`). Ленивые мета-инструменты `tool_list`/`tool_schema`/`tool_invoke`,
+  теги/пресеты/`disabledTools`, OAuth 2.1 для клиентов (при необходимости).
+- **Своё отбрасываем:** `spiral-gateway`, `yandex-mcp`, сенсор-обёртку ноутбука.
+- **Своё оставляем (доменные MCP-серверы):** `ioainet-mcp` (быв. `stratum-mcp`),
+  `search-mcp`; сторонний `perplexity-web-mcp` на ноутбуке (через SSH-тоннель).
+- **Заводим в 1MCP сразу:** 5 MCP Яндекс 360 (Календарь, Почта, Диск, Телемост, Админ) +
+  `yandex-wiki`, `context7`, `serena`, `playwright`, `sequential-thinking`,
+  `docker-mcp`/`portainer`, `search`, `ioainet-mcp`, `perplexity`.
 
-### 3.2 Новые кандидаты из сессии-задумки
+### 3.2 Стеки/компоненты (целевая карта)
 
-Из вложения ([ioainet-idea-session.md](ioainet-idea-session.md)); решаем после MVP.
+| # | Стек / компонент | Что это, зачем | Этап | Доступ / примечание |
+|---|---|---|---|---|
+| 1 | **`portainer`** | Управление стеками/контейнерами, live compose, API-токен; **первый стек**; с него ведём портал | 1 | `127.0.0.1:9443` / тоннель; страница `stacks/portainer` |
+| 2 | `infra` | NPM: внешний вход 80/443, TLS LE, маршруты, Access List | 1 | публично только 80/443; админка 81 на 127.0.0.1/тоннель |
+| 3 | `portal` | Внутренний портал/журнал `core.ioainet.io`; меню-дерево как проводник; версии/хеши/антидубли | 1 | только тоннель; правила [portal-rules.md](portal-rules.md) |
+| 4 | `tunnel` | SSH-reverse «как offlinenet» + свой `bridge.bat` (комбайн) с автозагрузкой; **файл-комбайн для нового устройства** (одноразовый токен → ключ → ssh config → bridge → проверка → удалить) | 1 | SSH 2222 пока публично (только ключ); тоннель без публичных портов |
+| 5 | `sso` | SSO с 2FA (Authelia/аналог: TOTP/WebAuthn, forward-auth) для закрытых веб-точек; NPM-админка — 2FA | 1 | страница `access.html`; `auth.ioainet.io` — только тоннель |
+| 6 | `socket-proxy` | Ограниченный Docker API (вместо сырого `docker.sock`) для Dozzle/Portainer/autoheal/Docker MCP | 1 | только внутри `proxy_net` |
+| 7 | `backup` (хост) | restic 03:30 → `/opt/backups/restic` → Яндекс Диск (своя папка `ioainet-backups`), freshness + restore-drill | 1 | свои пароль/токен; модели ollama/GeoIP/браузеры вне restic |
+| 8 | `dsh` | Официальный DSH «из коробки»; агент/сессии; общий `/srv/ioainet/volume` (`projects/`, `memory/`, `.skills/`) | 1 | `agents.ioainet.io` только тоннель (+SSO 2FA) |
+| 9 | **`mcp-proxy`** | 1MCP Agent: единый MCP-эндпоинт, ленивая загрузка, пресеты/фильтры; все MCP через него | 1 | только `proxy_net`; `http://mcp-proxy:3050/mcp` |
+| 10 | `code` | code-server (VS Code в браузере; по задумке Kilo Code/Continue), общий workspace | 1 | только тоннель (+SSO 2FA) |
+| 11 | `monitor` | Kuma (мониторы/push/алерты) + Dozzle (логи через socket-proxy) | 1 | только тоннель; алерты в @ioainet_tg_bot + `ioainet_alert@stratum.is` |
+| 12 | `dispatcher` (хост) | Сборщик 60 с → JSON в `portal/html/{admin,dispatcher}` | 1 | только тоннель; docker-метрики через socket-proxy |
+| 13 | `ingress` | Дверь внешних событий: HMAC, ключ на источник, Idempotency-Key, лимиты, карантин | 1 | только тоннель/HTTPS с ключом; страница `stacks/ingress` |
+| 14 | `searxng` | Метапоиск (JSON-API) | 2 | внутри; без публичного маршрута |
+| 15 | `search-mcp` | Наш MCP поиска + история; upstream в 1MCP | 2 | внутри; MCP `search-mcp:8080/mcp` |
+| 16 | `ioainet-mcp` | Наш MCP-мост к данным проекта (адаптация `stratum-mcp`); upstream в 1MCP | 2 | внутри |
+| 17 | `yandex-mcp` (5 серверов) | 5 официальных MCP Яндекс 360: Календарь, Почта, Диск, Телемост, Админ — **не контейнер, а upstream-записи в 1MCP** | 2 | только через 1MCP; OAuth-токены по сервисам в secrets |
+| 18 | `yandex-wiki` (MCP) | Яндекс Вики MCP (dsh-yandex-wiki/официальный) | 2 | через 1MCP; токен |
+| 19 | `context7` (MCP) | Context7 MCP — документация библиотек | 2 | через 1MCP; опц. ключ |
+| 20 | `serena` (MCP) | Serena — LSP-навигация по коду (экономия токенов) | 2 | отдельный контейнер/stdio; общий workspace; через 1MCP |
+| 21 | `playwright` (MCP) | Playwright MCP — браузер/скриншоты (Chromium) | 2 | отдельный контейнер; через 1MCP; тяжёлый образ |
+| 22 | `sequential-thinking` (MCP) | Sequential Thinking MCP — пошаговое планирование | 2 | через 1MCP |
+| 23 | `docker-mcp` (MCP) | Docker/Portainer MCP через Portainer API или ограниченный socket-proxy | 2 | через 1MCP; только разрешённые операции |
+| 24 | `perplexity` (MCP на ноутбуке) | Сторонний `perplexity-web-mcp` на ноутбуке через SSH-reverse тоннель; upstream в 1MCP | 2 | только через тоннель/1MCP |
+| 25 | `ollama` | Своя локальная LLM; модели — отдельный том | 2 | внутренний `:11434`; вне restic |
+| 26 | `school` | `school.ioainet.io` — аналог ai-school | 2 | NPM + Access List (как сейчас); SSO 2FA при желании |
+| 27 | `spiral-site` | Витрина Spiral; домен **`spiral.stratum.is`** (DNS A → новый IP) | 2 | публично (как сейчас) |
+| 28 | `beszel` (+agent) | Лёгкий мониторинг ресурсов хоста | 2 | только тоннель; агент без `docker.sock` |
+| 29 | `stt` | ASR (whisper-asr-webservice) | 2 | внутри; страница `stacks/stt` |
+| 30 | `new-api` | Шлюз ключей/моделей (LLM API gateway) | 2 | только тоннель; свои ключи |
+| 31 | `forgejo`/`gitea` | Локальный Git-сервер (зеркало/резерв GitHub) | 2 | только тоннель; 2FA; свои учётки |
+| 32 | SOPS+age | Шифрование секретов (CLI на хосте, не контейнер) | 2 | локально; ключ age в менеджере паролей; в git — только шифртекст |
+| 33 | `counter` | Счётчик посещений + GeoIP (под будущий журнал `stratum.today`; позже Яндекс Метрика) | 2 | развернуть заранее; GeoIP вне restic; данные `/opt/stacks/counter/data` |
+| 34 | `tgbridge-test` | Полигон второго бота | 2 | внутри; страница `stacks/tgbridge-test` |
+| 35 | **`tgbridge`** | Новый бот `@ioainet_tg_bot`; код `projects/tgbridge` под ioainet | **2–3** (после скелета и обживания) | только тоннель; свой токен/том; `/health` 8098 внутрь |
+| 36 | **Сайт `ioainet.tech` + юр. страница** | Публичный сайт проекта и юридическая страница | **финал** (после бота, последний шаг) | хостинг reg.ru; контент позже |
+| 37 | Журнал `stratum.today` + Метрика | Перенос журнала на новый сервис; счётчик уже готов; Яндекс Метрика | после всего | отдельный поздний этап |
 
-| Кандидат | Что это | Зачем | Замечание |
-|---|---|---|---|
-| `serena` (MCP) | LSP-навигация по коду | Поиск функций/классов без чтения файлов целиком — экономия токенов | контейнер в `proxy_net`; доступ к workspace |
-| `context7` (MCP) | актуальная документация библиотек | Снижает галлюцинации по API | лёгкий; можно remote |
-| `playwright` (MCP) | headless-браузер | Проверка своих сайтов/дашбордов, скриншоты в Telegram | тяжёлый образ (~ГБ+), диск/память |
-| `docker-mcp` / Portainer MCP | перезапуск/логи через API | Безопаснее сырого `docker.sock` | только через socket-proxy/Portainer API с ограничениями |
-| `sequential-thinking` (MCP) | пошаговое планирование | Сложные задачи | лёгкий |
-| `yandex-wiki` (MCP) | Яндекс Вики | Внешняя база знаний/ТЗ | позже |
-| `new-api` | шлюз ключей/моделей | Централизованно ключи/квоты | опционально; своих ключей достаточно |
-| `forgejo`/`gitea` | локальный Git | Ветки/история для агентов | позже/обсудить (вторая БД); сейчас GitHub |
-| SOPS+age | шифрование секретов в файлах | Секреты в git в зашифрованном виде | CLI, без контейнера; базово — файлы 600 |
-| Memory Bank | `memory/{projectbrief,activeContext,TASKS}.md`, `.skills/`, `projects/` | Общая память агентов | соглашение в `/srv/ioainet/volume` |
-| Плагины DSH (session guard, экономия токенов) | сторож смысла/размера сессии, заметки, `/pin` и др. | Не раздувать контекст, вести несколько сессий | плагины/правила, не контейнеры |
-| DesktopCommanderMCP | доступ к процессам/хосту | широкие права | **НЕ сейчас** (только отдельным решением) |
-| Obsidian | заметки | заменяется Memory Bank + Яндекс Wiki | не ставим |
-| SQLite | лёгкое хранилище | внутри приложений/портала | отдельный сервер не нужен |
+### 3.3 Кандидаты из задумки — все включены (подтверждено)
 
-### 3.3 Тоннель «как offlinenet» (рекомендация)
+| Кандидат | Решение | Где в карте |
+|---|---|---|
+| `searxng` + `search-mcp` | берём | №14, №15 |
+| `stt` | берём | №29 |
+| `ingress` | берём | №13 |
+| `beszel` | берём | №28 |
+| `tgbridge-test` | берём | №34 |
+| свой MCP-мост к данным | берём (адаптация `stratum-mcp`) | №16 (`ioainet-mcp`) |
+| `serena` | берём | №20 |
+| `context7` | берём | №19 |
+| `playwright` | берём | №21 |
+| docker/portainer MCP | берём | №23 |
+| `sequential-thinking` | берём | №22 |
+| `yandex-wiki` | берём | №18 |
+| `new-api` | берём | №30 |
+| `forgejo`/`gitea` | берём | №31 |
+| `SOPS+age` | берём | №32 |
+| Cursor IDE, DesktopCommanderMCP, Infisical, Obsidian, SQLite-сервер | **не берём** (подтверждено) | — |
 
-- В offlinenet `x-ui` даёт публичный VPN-порт 8443 — лишняя поверхность атаки; для
-  админ-доступа **технически грамотнее SSH-reverse тоннель** (его поднимает
-  ноутбук/устройство на сервер), без публичного VPN-порта и без панели 3x-ui.
-- В старом контуре уже есть готовый «комбайн»: `infra/laptop-bridge/laptop/bridge.bat`
-  (Windows: распаковывает встроенный PowerShell, UAC, режимы `-All`/`-Sensor`/
-  `-Tunnel`/`-Status`/`-InstallTask`/`-Stop`/`-RemoveTask`, задача
-  `dsh-laptop-bridge` с автозапуском при входе, `RestartCount 3` и цикл
-  переподключения) + `bridge.ps1` (обратные форварды `-R 8410/-R 8411`, SOCKS
-  `-D 1080`, RDP `-L 13389`, `ServerAliveInterval=30`).
-- Для ioainet: новый `bridge.bat` «комбайн» с параметрами под ioainet
-  (IP `212.108.82.12`, порт/пользователь/ключ — позже; `BridgeIp 172.21.0.1`,
-  те же/новые порты 8410/8411; `GatewayPorts clientspecified`; ufw разрешает
-  8410/8411 только из `172.21.0.0/16`); **автозагрузка** — задачей Планировщика
-  (`-InstallTask`). Публичных портов у тоннеля нет.
-- **Про другие машины:** ключ — это файл, он не привязан к «железу»: на другой
-  машине достаточно положить тот же ключ (или лучше — отдельный ключ на каждое
-  устройство в `authorized_keys` одного пользователя) и запустить тот же
-  `bridge.bat`/аналог. Для отзыва — удалить строку ключа. Пока SSH остаётся
-  публичным (только ключ, `fail2ban`), вход с новой машины не зависит от
-  работающего тоннеля; позже решим (IP-allowlist/WireGuard/только тоннель).
-- Админки: NPM Access List «Tunnel only» + админ-порты на `127.0.0.1` (NPM admin 81,
-  Portainer 9443) — из интернета даже форма логина не открывается.
+### 3.4 Тоннель и новое устройство (детали)
+
+- SSH-reverse как offlinenet: на сервере `GatewayPorts clientspecified`, ufw
+  8410/8411 только с `172.21.0.0/16` на `172.21.0.1`; на устройстве `bridge.bat` +
+  `bridge.ps1` (режимы `-All`/`-Sensor`/`-Tunnel`/`-Status`/`-InstallTask`/`-Stop`/
+  `-RemoveTask`, задача Планировщика с автозапуском, `RestartCount 3`, reconnect loop).
+- **Файл-комбайн нового устройства** (одноразовый вход): пакет из почты/менеджера
+  паролей с одноразовым токеном (TTL, single-use), без приватного ключа внутри:
+  запуск → генерация ключа на устройстве → регистрация pub-ключа на сервере (endpoint
+  за одноразовым токеном) → запись `~/.ssh/config` (`Host ioainet`, порт 2222,
+  пользователь `ioainet`) → установка/запуск `bridge.bat` (`-InstallTask`, `-Status`) →
+  показ результата → удаление временных файлов; файл-комбайн пользователь удаляет.
+  На сервере — страница «Устройства»: список ключей/устройств, дата, отзыв. Ключ — на
+  каждое устройство (отзыв — удалить строку в `authorized_keys`).
 
 ---
 
@@ -147,60 +165,75 @@
 
 | Вход снаружи | Порт | Проходит | Выход (куда) | Что это | Публично? |
 |---|---|---|---|---|---|
-| `school.ioainet.io` | 80/443 | NPM | `school:80` | Школа — аналог ai-school, та же задумка/функционал | NPM-маршрут есть; доступ — как в offlinenet (ACL `Ioainet_admin` или решение) |
-| `spiral.<домен>` (уточнить, напр. `spiral.ioainet.io`) | 80/443 | NPM | `spiral-site:80` | Витрина Spiral (ведём с нового сервера) | да (как в offlinenet) |
-| `www.ioainet.io`, `www.ioainet.com/.ru/.space/.store/.tech/.today` | 80/443 | хостинг reg.ru | сайты/лендинги reg.ru | Домены бренда; `ioainet.tech` пока не нужен | публично (не наш сервер) |
-| `ioainet.tech` | — | — | — | Пока не нужен | нет |
-| `core.ioainet.io` | 443 | NPM | `portal:80` | Внутренний портал/журнал проекта | **Нет: только тоннель** (ACL «Tunnel only») |
-| `agents.ioainet.io` | 443 | NPM | `dsh:3080` | Веб-агент DSH | Нет: только тоннель |
-| `status.ioainet.io` | 443 | NPM | `kuma:3001` | Статус/мониторинг | Нет: только тоннель |
-| `logs.ioainet.io` | 443 | NPM | `dozzle:8080` | Логи контейнеров | Нет: только тоннель |
-| `nginx.ioainet.io` | 443 | NPM | `npm:81` | Админка NPM | Нет: только тоннель; 81 на 127.0.0.1 |
-| `mcp.ioainet.io` / `hooks.ioainet.io` (если появятся) | 443 | NPM | `yandex-mcp` / `ingress` | API/MCP/события | по умолчанию нет (только тоннель) |
-| Portainer 9443 | — | 127.0.0.1 | `portainer:9443` | Управление стеками | только тоннель/SSH-форвард |
-| Тоннель (SSH reverse «как offlinenet»; позже, возможно, WireGuard) | — | хост | внутренние порты | Вся админ-плоскость | ключи у владельца/агента |
-| SSH 22/2222 | 2222 | sshd | хост | Администрирование | **пока публично, только ключ**; позже решим (IP-allowlist/тоннель) |
+| `spiral.stratum.is` | 80/443 | NPM | `spiral-site:80` | Витрина Spiral (с нового сервера) | да (как сейчас) |
+| `school.ioainet.io` | 80/443 | NPM | `school:80` | Школа — аналог ai-school | **за NPM Access List** (как сейчас); + SSO 2FA при желании |
+| `www.ioainet.*` (зоны) | 80/443 | хостинг reg.ru | сайты/лендинги reg.ru | Домены бренда | публично (не наш сервер) |
+| `ioainet.tech` | — | — | — | Сайт+юр. страница — финальный шаг после бота | пока нет |
+| `core.ioainet.io` | 443 | NPM | `portal:80` | Внутренний портал/журнал | **только тоннель** (+SSO 2FA) |
+| `agents.ioainet.io` | 443 | NPM | `dsh:3080` | Веб-агент DSH | только тоннель (+SSO 2FA) |
+| `status.ioainet.io` | 443 | NPM | `kuma:3001` | Статус/мониторинг | только тоннель (+SSO 2FA) |
+| `logs.ioainet.io` | 443 | NPM | `dozzle:8080` | Логи контейнеров | только тоннель (+SSO 2FA) |
+| `nginx.ioainet.io` | 443 | NPM | `npm:81` | Админка NPM | только тоннель; 81 на 127.0.0.1 |
+| `auth.ioainet.io` | 443 | NPM | `sso` (Authelia) | SSO-портал 2FA | только тоннель |
+| `code.ioainet.io` | 443 | NPM | `code:8080` | VS Code Server | только тоннель (+SSO 2FA) |
+| `portainer` 9443 | — | 127.0.0.1 | `portainer:9443` | Управление стеками | только тоннель/SSH-форвард (+2FA) |
+| `forgejo`, `new-api`, `beszel`, `mcp`, `hooks` | 443 | NPM/внутрь | соответствующие | Админ/служебные | только тоннель (+SSO 2FA); наружу нет |
+| Тоннель (SSH reverse) | — | хост | внутренние порты | Вся админ-плоскость | ключи у владельца (файл-комбайн) |
+| SSH 2222 | 2222 | sshd | хост | Администрирование | **пока публично, только ключ**; позже — закрыть |
 
-Правило: NPM-маршруты админ-сервисов закрыты Access List «Tunnel only» (разрешён
-только адрес тоннеля/127.0.0.1), а порты админок (81, 9443, 8080, 3001, 3080, JSON)
-не публикуются в интернет. NPM обходит ufw через Docker — политика «только 80/443
-+ 2222 (пока)», всё остальное — на 127.0.0.1/внутри сети; `DOCKER-USER` и security
-group провайдера — дополнительно.
+Правило: NPM-маршруты админ-сервисов закрыты «Tunnel only»/SSO 2FA; порты админок
+(81, 9443, 8080, 3001, 3080 и др.) не публикуются в интернет. NPM обходит ufw через
+Docker — политика «наружу только 80/443 + 2222 (пока)», остальное — `127.0.0.1`/внутри
+сети; `DOCKER-USER`/security group провайдера — дополнительно.
 
 ### 4.2 Выходы сервера в интернет (исходящие)
 
 | Куда | Зачем | Кто инициирует |
 |---|---|---|
-| Telegram API | бот `@ioainet_tg_bot`, алерты, отчёты | `tgbridge` (позже), скрипты |
-| Яндекс 360 MCP/API (HTTPS) | Календарь, Почта, Диск, Телемост, Админ | `yandex-mcp` |
+| Telegram API | бот `@ioainet_tg_bot`, алерты, отчёты | `tgbridge` (этап 2–3), скрипты |
+| Яндекс 360 MCP/API (HTTPS) | Календарь, Почта, Диск, Телемост, Админ | `mcp-proxy` (1MCP) по токенам |
+| Яндекс Вики MCP (HTTPS) | база знаний | `mcp-proxy` |
+| Context7 MCP (HTTPS) | документация | `mcp-proxy` |
 | Яндекс Диск (REST, HTTPS) | офсайт-бэкапы, своя папка `ioainet-backups` | таймер бэкапа |
 | GitHub | репо `vdovets/ioainet_server`, CI, деплой | скрипты/деплой |
 | Let's Encrypt (80/443) | сертификаты | NPM |
-| SMTP `@stratum.is` | письма-алерты/отчёты на `ioainet_alert@stratum.is` | скрипты |
-| Реестры образов, apt, Trivy DB | установка и патчи | Docker/apt/trivy |
-| API моделей (DeepSeek и др.) | работа агента | `dsh` (свои ключи) |
+| SMTP `@stratum.is` | алерты/отчёты на `ioainet_alert@stratum.is` | скрипты |
+| Реестры образов, npm/uv/GitHub-релизы MCP | установка/обновление MCP | Docker/1MCP/контейнеры MCP |
+| API моделей (DeepSeek и др.) | работа агента и new-api | `dsh`/`new-api` (свои ключи) |
+| Perplexity (через ноутбук) | второе мнение | Perplexity MCP на ноутбуке (трафик с ноутбука) |
 
 ### 4.3 Внутренние связи и порты (вход → выход)
 
 | Сервис | Вход (кто → куда) | Выход (куда) |
 |---|---|---|
-| `npm` | 80/443 интернет/тоннель | `portal:80`, `dsh:3080`, `kuma:3001`, `dozzle:8080`, `school:80`, `spiral-site:80`, (позже) `site` |
-| `portal` | NPM (тоннель) | `tgbridge:8098` (`/tags/export`, `/inventory/*`, `/scripts/*` — если эти функции будут) |
-| `dsh` | NPM (тоннель) → `:3080` | `yandex-mcp` (MCP); `ollama:11434` (если нужно); поиск/STT/MCP — если включены; интернет по API моделей |
-| `yandex-mcp` | `dsh`/`tgbridge`/скрипты → `:PORT/mcp` (только `proxy_net`) | Яндекс 360 MCP (HTTPS, OAuth): Calendar, Mail, Disk, Telemost, Admin |
-| `code` | NPM (тоннель) → `:8080` | общий `/srv/ioainet/volume` (`projects/`, `memory/`, `.skills/`); MCP-клиенты к `yandex-mcp` (по желанию) |
-| `school` / `spiral-site` | NPM → `:80` | статика из `/opt/stacks/...` |
-| `ollama` | `dsh`/скрипты → `:11434` (внутри) | локальные модели; без выхода в интернет |
-| `kuma` | NPM (тоннель); push-эндпоинты от таймеров; опрос сервисов изнутри | Telegram `@ioainet_tg_bot`, почта `ioainet_alert@stratum.is` |
-| `dozzle` | NPM (тоннель) | Docker API через socket-proxy |
-| `portainer` | тоннель/`127.0.0.1:9443` + API-токен | Docker API (том `portainer_data`; по возможности через ограниченный доступ) |
+| `npm` | 80/443 интернет/тоннель | `portal:80`, `dsh:3080`, `kuma:3001`, `dozzle:8080`, `school:80`, `spiral-site:80`, `code:8080`, `sso`, позже `site` |
+| `portal` | NPM (тоннель) | `tgbridge:8098` (`/tags/export`, `/inventory/*`, `/scripts/*` — если будут) |
+| `dsh` | NPM (тоннель) → `:3080` | **`mcp-proxy:3050/mcp`** (один MCP-эндпоинт); `ollama:11434`; интернет по API моделей |
+| `mcp-proxy` (1MCP) | `dsh`, `code`, скрипты → `:3050/mcp` (только `proxy_net`) | upstream MCP: Яндекс 360 (HTTPS/OAuth), yandex-wiki, context7, serena, playwright, sequential-thinking, docker-mcp, search-mcp, ioainet-mcp, perplexity (через тоннель) |
+| `yandex-mcp` | — (не контейнер) | — (5 upstream-записей в 1MCP) |
+| `search-mcp` / `search` | `mcp-proxy` → `search-mcp:8080/mcp` | `searxng` (JSON-API) |
+| `ioainet-mcp` | `mcp-proxy` → `ioainet-mcp:<порт>/mcp` | данные проекта (файлы/реестры) |
+| `serena` / `playwright` / `sequential-thinking` / `docker-mcp` | `mcp-proxy` | workspace/браузер/Portainer API/socket-proxy |
+| `perplexity` (ноутбук) | `mcp-proxy` → тоннель (`172.21.0.1:8410/…`) | ноутбук → Perplexity |
+| `code` | NPM (тоннель) → `:8080` | общий `/srv/ioainet/volume`; MCP-клиенты к `mcp-proxy` |
+| `school` / `spiral-site` | NPM → `:80` | статика |
+| `ollama` | `dsh`/`new-api`/скрипты → `:11434` | локальные модели |
+| `stt` | `dsh`/скрипты → `:9000` | ASR |
+| `kuma` | NPM (тоннель); push от таймеров; опрос сервисов | Telegram `@ioainet_tg_bot`, почта `ioainet_alert@stratum.is` |
+| `dozzle` / `beszel` | NPM (тоннель) | Docker API через socket-proxy |
+| `portainer` | тоннель/`127.0.0.1:9443` + API-токен | Docker API (том `portainer_data`) |
+| `forgejo` | NPM (тоннель) | локальные репозитории/зеркала |
+| `new-api` | NPM (тоннель) | API моделей (свои ключи), `ollama` |
+| `counter` | NPM (позже публично для `stratum.today`) | GeoIP (вне restic), данные `/opt/stacks/counter/data` |
+| `sso` (Authelia) | NPM forward-auth (auth_request) | `portal`, `dsh`, `code`, `kuma`, `dozzle`, `nginx`, `forgejo`, `new-api` |
 | `backup` (таймеры) | файлы `/opt/stacks`, `/srv/ioainet/volume`, юниты | `/opt/backups/restic` → Яндекс Диск (своя папка) |
-| `dispatcher` | метрики хоста/контейнеров (docker — через proxy) | JSON в `portal/html/{admin,dispatcher}/status.json` |
-| `tunnel` | ноутбук/устройство → `ssh 2222` (публично пока) | обратные форварды 8410/8411 на `172.21.0.1`; локальные SOCKS/RDP/админ-форварды; задача автозагрузки |
+| `dispatcher` | метрики хоста/контейнеров (docker через proxy) | JSON в `portal/html/{admin,dispatcher}/status.json` |
+| `tunnel` | устройство → `ssh 2222` (публично пока) | обратные форварды 8410/8411 на `172.21.0.1`; локальные SOCKS/RDP/админ-форварды; задача автозагрузки |
+| `tgbridge` | NPM (тоннель)/`dsh` | Telegram API (этап 2–3) |
 
 ---
 
-## 5. Десять админ-правил (полностью)
+## 5. Правила администрирования (10 базовых + новые для ioainet)
 
 1. **Админ-операции — только скриптами/командами, без ИИ (0 токенов).** Нет скрипта —
    сначала пишем скрипт (PR), потом запускаем. ИИ выбирает операцию и читает итог.
@@ -211,7 +244,8 @@ group провайдера — дополнительно.
    в журнал выкладок и релизный тег `<проект>-v<версия>`.
 4. **Секреты:** только файлы 600 на хосте или Portainer Env; не печатать env/файлы/токены;
    ротация окном (два ключа), старый отзывается только после проверки нового; 2FA на
-   панелях и регистраторах; перед коммитом — `check-secrets.sh`.
+   панелях и регистраторах; перед коммитом — `check-secrets.sh`. В MCP-конфиге — только
+   `${VAR}`, значения — в env.
 5. **Экспертный шлюз (R-28):** прод/сеть/порты/DNS/секреты/данные/удаление/миграция/
    бэкап/архитектура — T3: факты скриптами → интернет → второе мнение Perplexity → единое
    решение с «почему не очень», рисками, альтернативами, откатом и стоимостью.
@@ -228,10 +262,22 @@ group провайдера — дополнительно.
 10. **Токен-экономия:** детерминированную часть делают скрипты и таймеры (0 токенов);
     ИИ — только анализ/суждение; длинные промты — файлом; «сначала софт» (R-26).
 
-**Дополнительно для ioainet:** админ-плоскость только через тоннель (SSH пока
-публично, только ключ); `docker.sock` — только через ограниченный socket-proxy или
-без него; внешний dead-man — когда появится вторая независимая машина; все
-пароли/ключи свои; проекты не смешиваются; **портал-первым** — см. [portal-rules.md](portal-rules.md).
+**Новое для ioainet:**
+11. **MCP — только через `mcp-proxy` (1MCP):** свой шлюз не пишем; новый MCP — запись в
+    `mcp.json` + секрет в env + рестарт + проверка + страница портала; опасные инструменты —
+    `disabledTools`/пресеты; 1MCP — только `proxy_net`, наружу не публикуется.
+12. **Доступ максимально закрытый + 2FA:** админ/служебные поддомены — только тоннель;
+    NPM Access List для `school` (как сейчас); SSO 2FA (TOTP/WebAuthn) для закрытых
+    веб-точек; NPM-админка и все внешние аккаунты — 2FA; карта — `access.html`.
+13. **Новое устройство — только файлом-комбайном:** одноразовый токен (TTL, single-use),
+    свой ключ на устройстве, `authorized_keys` (строка на устройство), `~/.ssh/config`,
+    `bridge.bat` + автозагрузка, проверка `-Status`, временные файлы удалить; отзыв —
+    страница «Устройства».
+14. **Портал: версии, хеши, антидубли** — по [portal-rules.md](portal-rules.md): page-hash,
+    `/versions.html`, теги, снимки, деплой с чистого дерева, канонические страницы,
+    проверка повторов, советчик смысла.
+15. **`docker.sock` — только socket-proxy;** внешний dead-man — когда появится вторая
+    независимая машина; все пароли/ключи свои; проекты не смешиваются; **портал-первым**.
 
 ---
 
@@ -239,14 +285,17 @@ group провайдера — дополнительно.
 
 Из 69 страниц offlinenet для ioainet нужны только связанные с администрированием
 сервера (остальные — бот/Plane/BTC/журнал/Stratum One — не берём). Подробно —
-[portal-pages.md](portal-pages.md) и правила — [portal-rules.md](portal-rules.md).
+[portal-pages.md](portal-pages.md), правила — [portal-rules.md](portal-rules.md).
 
-**Берём (адаптируем):** панель (`index`), карта портала (`sitemap`), документы;
-ресурсы, мониторинг, диспетчерская, админ, бэкапы, DNS, почта, восстановление,
-движок и задачи; безопасность, правила, скрипты, инвентаризация, движок
-инвентаризации, контроль, GitHub, сверка, релизы/выкладки, тесты сервера, тесты
-безопасности, реестр кода; инциденты, долги, репозитории, оплаты, сессии/координация.
-**Не берём:** всё про Plane, BTC, журнал offlinenet.tech, бота (бот появится позже —
-тогда и страницы), Spiral/Stratum One, аналитику (позже).
-**Новое:** страницы стеков (по одной на стек, начиная с Portainer), решения (ADR),
-входы/выходы и порты, установка сервера.
+**Берём (адаптируем):** `index`, `sitemap`, `documents`, `decisions`, `resources`,
+`monitoring`, `dispatcher`, `admin`, `backup`, `dns`, `mail`, `recovery`, `engine`,
+`security`, `rules`, `scripts`, `inventory`, `inventory-engine`, `control`, `github`,
+`recon`, `releases`, `server-tests`, `security-tests`, `code-review`, `incidents`,
+`backlog`, `repositories`, `payments`, `sessions`/`coordination`, `stacks/*` (по странице
+на стек, начиная с Portainer), `ingress`, `exposure`, `install`.
+**Новое:** `access.html` (карта доступа/2FA), `security.html` (карта безопасности
+сервера), `stacks/mcp-proxy` + `mcp.html` (MCP-слой), `devices.html` (устройства/ключи,
+файл-комбайн), `versions.html` (версии/хеши всех сервисов).
+**Не берём:** всё про Plane, BTC, журнал offlinenet.tech, бота (появится на этапе 2–3 —
+тогда и страницы), Spiral/Stratum One (витрина — отдельный сайт `spiral.stratum.is`),
+аналитику (позже).

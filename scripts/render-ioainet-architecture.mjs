@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// Генератор docs/architecture-ioainet.svg — целевая схема ioainet (решения 19.12.2026, обновлено).
+// Генератор docs/architecture-ioainet.svg — целевая схема ioainet (решения 19.12.2026, раунд 3).
 // Запуск: node scripts/render-ioainet-architecture.mjs [out.svg]
 import { writeFileSync } from 'node:fs';
 
 const out = process.argv[2] || new URL('../docs/architecture-ioainet.svg', import.meta.url).pathname;
-const W = 1900, H = 1500;
+const W = 1900, H = 1630;
 const C = {
   ink: '#1f2937', muted: '#475569', line: '#94a3b8', soft: '#f8fafc',
   ext: '#eef2f7', edge: '#fdf1e0', proxy: '#eaf3ea', host: '#f7f5ef',
@@ -13,15 +13,12 @@ const C = {
 };
 const parts = [];
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
 function rect(x, y, w, h, { fill = C.white, stroke = C.line, rx = 8, sw = 1.2, dash = '' } = {}) {
   parts.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`);
 }
 function text(x, y, lines, { size = 9.6, weight = 'normal', fill = C.ink, anchor = 'start' } = {}) {
   const ls = Array.isArray(lines) ? lines : [lines];
-  ls.forEach((s, i) => {
-    parts.push(`<text x="${x}" y="${y + i * (size + 3.4)}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}">${esc(s)}</text>`);
-  });
+  ls.forEach((s, i) => parts.push(`<text x="${x}" y="${y + i * (size + 3.4)}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}">${esc(s)}</text>`));
 }
 function band(x, y, w, h, title) {
   rect(x, y, w, h, { fill: 'none', stroke: '#cbd5e1', rx: 12, sw: 1.2, dash: '6 5' });
@@ -44,106 +41,115 @@ parts.push(`<?xml version="1.0" encoding="UTF-8"?>
   <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
 </defs>
 <rect x="0" y="0" width="${W}" height="${H}" fill="#f7f6f2"/>
-<text x="40" y="38" font-size="22" font-weight="bold" fill="${C.ink}">ioainet — целевая карта инфраструктуры (решения 19.12.2026, обновлено)</text>
-<text x="40" y="59" font-size="12" fill="${C.muted}">212.108.82.12 · 8 vCPU / 32 GB / 240 GB NVMe · ioainet.io · vdovets/ioainet_server · без Plane и BTC · Яндекс 360 MCP · тоннель как offlinenet · портал-первым (Portainer)</text>`);
+<text x="40" y="38" font-size="22" font-weight="bold" fill="${C.ink}">ioainet — целевая карта инфраструктуры (19.12.2026, раунд 3)</text>
+<text x="40" y="59" font-size="12" fill="${C.muted}">212.108.82.12 · 8 vCPU / 32 GB / 240 GB NVMe · ioainet.io · vdovets/ioainet_server · без Plane и BTC · всё сразу · MCP-прокси 1MCP с точки 0 · максимально закрыто + 2FA · портал-первым</text>`);
 
 // ── Внешний мир ─────────────────────────────────────────────────────────────
 band(40, 72, 580, 190, 'ВНЕШНИЙ МИР');
-box(55, 96, 250, 50, 'Владелец (ноутбук/телефон)', ['тоннель как offlinenet; SSH пока публично', 'ключ — файл (на др. машине — свой ключ)'], { fill: C.ext, size: 8.6 });
-box(320, 96, 285, 50, 'Telegram: @ioainet_tg_bot', ['новый бот; tgbridge — позже (не на старте)'], { fill: C.ext, size: 8.8 });
-box(55, 156, 250, 50, 'Посетители', ['school.ioainet.io · spiral.* (домен уточнить)', 'ioainet.tech пока не нужен'], { fill: C.ext, size: 8.6 });
-box(320, 156, 285, 50, 'Яндекс 360 (SaaS)', ['Календарь, Почта, Диск, Телемост, Админ', 'полная аналогия с offlinenet'], { fill: C.ext, size: 8.6 });
-box(55, 216, 250, 38, 'GitHub: vdovets/ioainet_server', ['репо, PR/CI, релизы; ключ будет дан'], { fill: C.ext, size: 8.4 });
-box(320, 216, 285, 38, 'DNS reg.ru', ['зоны ioainet.*; сайты на хостинге reg.ru'], { fill: C.ext, size: 8.4 });
+box(55, 96, 250, 50, 'Владелец (ноутбук/телефон)', [
+  'тоннель как offlinenet; SSH ioainet:2222 ключ (пока публично)',
+  'новое устройство — файл-комбайн из почты (одноразовый)',
+], { fill: C.ext, size: 8.3 });
+box(320, 96, 285, 50, 'Telegram: @ioainet_tg_bot', ['новый бот; tgbridge — этап 2–3 (после скелета)'], { fill: C.ext, size: 8.8 });
+box(55, 156, 250, 50, 'Посетители', [
+  'school.ioainet.io — за NPM Access List (как сейчас)',
+  'spiral.stratum.is — открыт; ioainet.tech — финал (после бота)',
+], { fill: C.ext, size: 8.2 });
+box(320, 156, 285, 50, 'Яндекс 360 (SaaS)', ['5 MCP: Календарь, Почта, Диск, Телемост, Админ', 'OAuth по сервисам; в 1MCP как upstream'], { fill: C.ext, size: 8.5 });
+box(55, 216, 250, 38, 'GitHub: vdovets/ioainet_server', ['PR/CI, релизы; ключ будет дан; страница в PR'], { fill: C.ext, size: 8.3 });
+box(320, 216, 285, 38, 'DNS reg.ru', ['зоны ioainet.*; spiral.stratum.is A → 212.108.82.12'], { fill: C.ext, size: 8.3 });
 
 // ── Периметр ────────────────────────────────────────────────────────────────
 band(640, 72, 590, 190, 'ПЕРИМЕТР: ПУБЛИЧНО ТОЛЬКО ЯВНО ПУБЛИЧНОЕ');
-box(655, 96, 560, 64, 'ТОННЕЛЬ — SSH-reverse «как offlinenet» (bridge.bat + автозагрузка)', [
-  'вся админ-плоскость: core, agents, status, logs, nginx admin, Portainer; без x-ui и порта 8443',
-  'bridge.bat «комбайн»: -All/-Sensor/-Tunnel/-Status/-InstallTask/-Stop/-RemoveTask; задача Планировщика',
-], { fill: C.edge, size: 8.7 });
+box(655, 96, 560, 64, 'ТОННЕЛЬ — SSH-reverse «как offlinenet» + файл-комбайн нового устройства', [
+  'вся админ-плоскость: core, agents, status, logs, nginx, auth, code, Portainer; без x-ui/8443',
+  'bridge.bat + автозагрузка (Планировщик) + одноразовый токен enroll → свой ключ → ssh config',
+], { fill: C.edge, size: 8.6 });
 box(655, 172, 270, 80, 'NPM :80/:443 (публично)', [
-  'публично: school.ioainet.io, spiral.* (если решим);',
-  'админ-хосты — Access List «Tunnel only»;',
-  'всё остальное — 404/закрыто; TLS LE;',
-  'админка NPM :81 — только 127.0.0.1/тоннель;',
-  'сайты ioainet.* — на хостинге reg.ru',
-], { fill: C.edge, size: 8.5 });
-box(940, 172, 275, 80, 'SSH 22/2222 (пока публично)', [
-  'только ключ, без пароля; fail2ban;',
-  'порт/пользователь/ключ — уточнить позже;',
+  'публично: spiral.stratum.is; school.ioainet.io —',
+  'Access List NPM (как сейчас); админ-хосты —',
+  'Tunnel only + SSO 2FA (Authelia); TLS LE;',
+  'NPM :81 — 127.0.0.1/тоннель; сайты ioainet.* —',
+  'на хостинге reg.ru',
+], { fill: C.edge, size: 8.3 });
+box(940, 172, 275, 80, 'SSH ioainet:2222 (пока публично)', [
+  'только ключ, без пароля; ключ на устройство;',
+  'файл-комбайн; fail2ban; TZ Europe/Moscow;',
   'закроем позже: IP-allowlist/WireGuard/тоннель;',
   'проверять sshd -T, а не только sshd_config',
-], { fill: C.edge, size: 8.5 });
+], { fill: C.edge, size: 8.4 });
 
 // ── Внешние сервисы (исходящие) ─────────────────────────────────────────────
 band(1250, 72, 620, 190, 'ИСХОДЯЩИЕ: ВНЕШНИЕ СЕРВИСЫ');
 text(1264, 108, [
-  'Telegram API → @ioainet_tg_bot (tgbridge позже, алерты/отчёты)',
-  'Яндекс 360 MCP/API → Календарь, Почта, Диск, Телемост, Админ',
+  'Telegram API → @ioainet_tg_bot (tgbridge — этап 2–3; алерты/отчёты)',
+  'Яндекс 360 MCP/API → 5 сервисов (OAuth) — через 1MCP',
+  'Яндекс Вики MCP, Context7 MCP; Perplexity — через ноутбук',
   'Яндекс Диск → своя папка ioainet-backups (свой пароль restic)',
   'SMTP @stratum.is → ioainet_alert@stratum.is (свои папки)',
-  'GitHub → vdovets/ioainet_server; Let\u2019s Encrypt',
-  'Реестры образов, apt, Trivy DB; API моделей (свои ключи)',
-], { size: 9.3 });
+  'GitHub → vdovets/ioainet_server; Let\u2019s Encrypt; реестры/apt/Trivy; API моделей (свои ключи)',
+], { size: 9.2 });
 
 // ── Хост ────────────────────────────────────────────────────────────────────
-rect(40, 275, 1190, 1015, { fill: C.host, stroke: '#94a3b8', rx: 14, sw: 1.6 });
+rect(40, 275, 1190, 1150, { fill: C.host, stroke: '#94a3b8', rx: 14, sw: 1.6 });
 text(55, 296, 'ХОСТ ioainet · 212.108.82.12 · 8 vCPU / 32 GB / 240 GB NVMe · Ubuntu LTS · Docker (live-restore) · 172.21.0.0/16 (proxy_net 172.21.0.0/24)', { size: 11.5, weight: 'bold' });
-text(55, 312, 'Снаружи: 80/443 (NPM) + 2222 (SSH, пока публично, только ключ) + порты тоннеля; Docker-publish на 0.0.0.0 ЗАПРЕЩЁН; ufw + security group + DOCKER-USER', { size: 9.1, fill: C.muted });
+text(55, 312, 'Снаружи: 80/443 (NPM) + 2222 (SSH, пока публично, только ключ); Docker-publish на 0.0.0.0 ЗАПРЕЩЁН; ufw + security group + DOCKER-USER; TZ Europe/Moscow', { size: 9.0, fill: C.muted });
 
-// proxy_net
-rect(55, 322, 1160, 495, { fill: C.proxy, stroke: '#86a789', rx: 10, sw: 1.3 });
-text(68, 341, 'proxy_net — 172.21.0.0/24 (Docker external) · сервисы не публикуют порты на хост · админ-доступ только через тоннель (SSH пока публично)', { size: 10.8, weight: 'bold', fill: '#22543d' });
+rect(55, 322, 1160, 590, { fill: C.proxy, stroke: '#86a789', rx: 10, sw: 1.3 });
+text(68, 341, 'proxy_net — 172.21.0.0/24 · сервисы не публикуют порты на хост · админ-доступ только через тоннель + SSO 2FA · MCP — только из proxy_net', { size: 10.6, weight: 'bold', fill: '#22543d' });
 const GX = (c) => 70 + c * 285, GY = (r) => 350 + r * 96, GW = 268, GH = 82;
-const G = (c, r, title, lines) => box(GX(c), GY(r), GW, GH, title, lines, { size: 8.4 });
+const G = (c, r, title, lines) => box(GX(c), GY(r), GW, GH, title, lines, { size: 8.2 });
 
 G(0, 0, 'portainer (первый стек)', ['portainer-ce:2.45.5 · 127.0.0.1:9443/тоннель', 'live compose, API-токен; наружу нет', 'с него начинаем вести портал']);
-G(1, 0, 'infra: npm (NPM)', ['jc21/nginx-proxy-manager:2.17.1', ':80/:443, TLS LE, ACL Tunnel only', 'публично: school.ioainet.io, spiral.*', 'админка 81 — 127.0.0.1/тоннель']);
-G(2, 0, 'portal (nginx:1.27)', ['core.ioainet.io — только тоннель', 'портал/журнал проекта (портал-первым)', 'только админ-серверные страницы', 'страница на каждый стек']);
-G(3, 0, 'tunnel: SSH-reverse bridge', ['bridge.bat + автозагрузка (Планировщик)', '8410/8411 на 172.21.0.1; SOCKS 1080', 'RDP 13389; ufw — только 172.21/16', 'замена x-ui (8443 не открываем)']);
+G(1, 0, 'infra: npm (NPM)', ['jc21/nginx-proxy-manager:2.17.1', ':80/:443, TLS LE', 'публично: spiral.stratum.is; school — ACL', 'админка 81 — 127.0.0.1/тоннель']);
+G(2, 0, 'portal (nginx:1.27)', ['core.ioainet.io — тоннель + SSO 2FA', 'портал-первым; меню-дерево (проводник)', 'версии/хеши, /versions.html, антидубли', 'только админ-серверные страницы']);
+G(3, 0, 'tunnel + файл-комбайн', ['bridge.bat + автозагрузка; 8410/8411 на 172.21.0.1', 'SOCKS 1080, RDP 13389; ufw — 172.21/16', 'новое устройство: токен → ключ → bridge', 'замена x-ui (8443 не открываем)']);
 
-G(0, 1, 'dsh — официальный «из коробки»', ['без stratum/dsh; новый профиль', 'agents.ioainet.io → :3080 (тоннель)', 'workspace: /srv/ioainet/volume', 'projects/ · memory/ · .skills/']);
-G(1, 1, 'yandex-mcp — замена Plane', ['MCP-шлюз: mcp_servers/tools/call', '→ Я360: Calendar/Mail/Disk/Telemost/Admin', 'OAuth-токены в secrets; своей БД нет', 'оптимизированные правила (offlinenet)']);
-G(2, 1, 'code — code-server:4.146.0', ['VS Code в браузере, только тоннель', 'общий workspace с dsh', 'по задумке: Kilo Code/Continue', 'порт внутрь; наружу нет']);
-G(3, 1, 'monitor: kuma (+dozzle)', ['kuma 2.5.12: мониторы + push', 'status./logs. — только тоннель', 'dozzle — через socket-proxy', 'алерты @ioainet_tg_bot + почта']);
+G(0, 1, 'sso (Authelia, 2FA)', ['TOTP/WebAuthn; forward-auth для веба', 'core, agents, status, logs, nginx, code,', 'portainer, dozzle, beszel, forgejo, new-api', 'NPM-админка — своя 2FA; 2FA везде']);
+G(1, 1, 'mcp-proxy — 1MCP Agent (с точки 0)', ['ghcr.io/1mcp-app/agent:<пин>; :3050/mcp внутрь', 'tool_list / tool_schema / tool_invoke', 'теги, пресеты, disabledTools; telemetry off', 'свой шлюз не пишем (см. ioainet-mcp.md)']);
+G(2, 1, 'dsh — официальный «из коробки»', ['без stratum/dsh; новый профиль', 'agents.ioainet.io → :3080 (тоннель+2FA)', 'workspace: /srv/ioainet/volume', 'MCP-клиент: один эндпоинт 1MCP']);
+G(3, 1, 'code — code-server:4.146.0', ['VS Code в браузере, только тоннель', 'общий workspace с dsh', 'по задумке: Kilo Code/Continue', 'порт внутрь; наружу нет']);
 
-G(0, 2, 'school nginx:1.27', ['school.ioainet.io — аналог ai-school', 'та же задумка и функционал', 'доступ как в offlinenet (ACL/решение)']);
-G(1, 2, 'spiral-site nginx:1.27', ['ведём с нового сервера', 'домен уточнить (spiral.ioainet.io?)', 'доступ как решим']);
-G(2, 2, 'ollama (ollama:latest)', ['свои локальные модели', 'памяти 32 ГБ хватает', 'порт только внутренний; не интернет', 'том моделей вне restic; диск 240 ГБ']);
-G(3, 2, 'socket-proxy (docker.sock)', ['сырой docker.sock не монтируется', 'ограниченный API-прокси или без него', 'autoheal/dozzle/beszel — через proxy', 'portainer — через тоннель']);
+G(0, 2, 'monitor: kuma + dozzle + beszel', ['kuma 2.5.12: мониторы + push; dozzle: логи', 'beszel: ресурсы хоста; всё только тоннель', 'docker-доступ — через socket-proxy', 'алерты @ioainet_tg_bot + почта (позже)']);
+G(1, 2, 'socket-proxy (docker.sock)', ['сырой docker.sock не монтируется', 'ограниченный API-прокси (по минимуму)', 'dozzle/autoheal/beszel/docker-mcp — через него', 'portainer — через тоннель/127.0.0.1']);
+G(2, 2, 'backup (хост, systemd)', ['restic 03:30 → /opt/backups/restic', 'офсайт → Яндекс Диск ioainet-backups', 'freshness + restore-drill', 'свой пароль; модели/GeoIP/браузеры — вне']);
+G(3, 2, 'dispatcher + ingress', ['dispatcher: 60 с → JSON портала', '→ /admin.html, /dispatcher.html', 'ingress: HMAC, ключ источника, идемпотентность,', 'лимиты, карантин inbox/events/']);
 
-G(0, 3, 'secrets (файлы 600)', ['/opt/stacks/*/secrets → /run/secrets:ro', 'свои ключи AI/SSH/Telegram/OAuth', 'в git и в чат не попадают', 'check-secrets перед PR']);
-G(1, 3, 'backup (хост, systemd)', ['restic 03:30 → /opt/backups/restic', 'офсайт → Яндекс Диск ioainet-backups', 'freshness + restore-drill', 'свой пароль; не stratum-backups']);
-G(2, 3, 'dispatcher collector (хост)', ['60 с → /var/lib/ioainet/... JSON', '→ portal /admin.html, /dispatcher.html', 'ufw/fail2ban/trivy/таймеры', 'docker-метрики — через socket-proxy']);
-G(3, 3, 'tgbridge — ПОЗЖЕ', ['@ioainet_tg_bot (новый бот)', 'на старте не ставим; :8098 не публично', 'код — из offlinenet, переработка', 'HTTP /api + WS /api/remote.mux']);
+G(0, 3, 'school nginx:1.27', ['school.ioainet.io — аналог ai-school', 'та же задумка и функционал', 'за NPM Access List (как сейчас); +2FA — да']);
+G(1, 3, 'spiral-site nginx:1.27', ['ведём с нового сервера', 'домен остаётся spiral.stratum.is', 'DNS A → 212.108.82.12']);
+G(2, 3, 'ollama', ['свои локальные модели; 32 ГБ хватает', 'порт только внутренний :11434', 'том моделей вне restic; диск 240 ГБ']);
+G(3, 3, 'stt · searxng · counter', ['stt: whisper-asr :9000 внутрь', 'searxng: метапоиск (JSON) внутрь', 'counter: счётчик+GeoIP — под stratum.today']);
 
-box(70, 742, 1125, 62, 'НЕ ПЕРЕНОСИМ и КАНДИДАТЫ ПОЗЖЕ', [
-  'НЕ ПЕРЕНОСИМ: plane (13) + plane-hook + plane_default · btc (3) + btc_btc_internal · x-ui + x-ui_xui_net (тоннель) · counter (журнал offlinenet) · stratum/dsh · stratum/btc-* · ioainet.tech (пока)',
-  'КАНДИДАТЫ (из задумки, позже/по решению): serena · context7 · playwright · docker/portainer MCP · sequential-thinking · yandex-wiki · new-api · forgejo/gitea · SOPS+age · Memory Bank (memory/)',
-], { fill: C.warn, stroke: C.warnLine, size: 8.7 });
+box(70, 734, 1125, 66, 'MCP-СЛОЙ (всё через 1MCP, с точки 0)', [
+  '5×Яндекс 360 (Календарь/Почта/Диск/Телемост/Админ) · yandex-wiki · context7 · serena · playwright · sequential-thinking · docker-mcp · search-mcp(+searxng) · ioainet-mcp · perplexity (ноутбук)',
+  'своё отбрасываем: spiral-gateway, yandex-mcp, сенсор-обёртка; оставляем доменные ioainet-mcp и search-mcp; новые MCP — запись в mcp.json + env + рестарт',
+], { fill: C.data, stroke: '#8bb8b1', size: 8.3 });
 
-// Политики хоста
-box(55, 830, 1150, 62, 'Порты, периметр, docker.sock, лимиты', [
-  'Снаружи: 80/443 NPM + 2222 SSH (пока публично, только ключ) + порты тоннеля (если появятся). Остальное — 127.0.0.1/внутри proxy_net; Docker-publish на 0.0.0.0 запрещён (обходит ufw).',
-  'docker.sock НЕ монтируется в прикладные контейнеры — только ограниченный socket-proxy (или без него). Лимиты mem/cpu/pids, healthcheck, no-new-privileges, cap_drop; логи 10m×3; live-restore; fail2ban/auditd.',
-], { fill: C.white, size: 8.8 });
+box(70, 810, 1125, 66, 'ОСТАЛЬНОЕ (всё сразу) и ЧЕГО НЕТ', [
+  'ЕСТЬ: searxng · ingress · beszel · stt · new-api · forgejo/gitea · SOPS+age · counter · tgbridge-test · tgbridge (этап 2–3) · Memory Bank (memory/) · второе мнение (Perplexity)',
+  'НЕ БЕРЁМ: Plane (13) + plane-hook + plane_default · BTC (3) + btc_btc_internal · x-ui + x-ui_xui_net (тоннель) · stub · stratum/dsh · stratum/btc-* · Cursor IDE · DesktopCommanderMCP · Infisical · Obsidian · SQLite-сервер',
+], { fill: C.warn, stroke: C.warnLine, size: 8.2 });
 
-box(55, 902, 1150, 84, 'ПОРТАЛ-ПЕРВЫМ: core.ioainet.io (только админ-серверная часть)', [
-  'Старт: Portainer → portal + NPM (core.ioainet.io, ACL Tunnel only) → каждый стек = страница стека на портале (что, вход/выход, секреты-имена, проверка, откат, история).',
-  'Один реестр страниц (registry.json) = меню + карта + проверки; страницы собираются из источников, не правятся руками; JS только на живых (admin/dispatcher); HTML no-store.',
-  '«Продукт меняется — страница меняется» (portal-sync в PR); версия + тег portal-v…; деплой скриптом с бэкапом/откатом; свежесть страниц — светофор; секретов в HTML нет.',
-  'Берём только страницы про администрирование сервера (не 69): панель, ресурсы, стек(и), входы/выходы, админ, диспетчер, бэкапы, DNS, почта, восстановление, движок, безопасность, правила, скрипты, инвентарь, релизы, инциденты...',
+box(55, 930, 1150, 62, 'Порты, периметр, docker.sock, лимиты', [
+  'Снаружи: 80/443 NPM + 2222 SSH (пока публично, только ключ). Остальное — 127.0.0.1/внутри proxy_net; Docker-publish на 0.0.0.0 запрещён (обходит ufw).',
+  'docker.sock НЕ монтируется в прикладные контейнеры — только ограниченный socket-proxy. Лимиты mem/cpu/pids, healthcheck, no-new-privileges, cap_drop; логи 10m×3; live-restore; fail2ban/auditd.',
+], { fill: C.white, size: 8.7 });
+
+box(55, 1004, 1150, 96, 'ПОРТАЛ-ПЕРВЫМ: core.ioainet.io (только тоннель + 2FA)', [
+  'Старт: Portainer → portal + NPM (core.ioainet.io, Tunnel only) → каждый стек = страница стека (что, вход/выход, секреты-имена, проверка, откат, история).',
+  'Реестр (registry.json) = меню-дерево (папки, как проводник) + карта + проверки; страницы из источников; JS только на живых (admin/dispatcher); HTML no-store.',
+  '«Продукт меняется — страница меняется» (portal-sync в PR); page-hash + версия + коммит; /versions.html (страница·версия·коммит·хеш); тег portal-v…; 3 бэкапа html; снимок claims.',
+  'Антидубли/антираздувание: один факт — каноническая страница; portal-dedup (повторы блоков/строк/таблиц); portal-meaning (Ollama: ложится/GAP/дубль); бюджеты; карты access/security/devices.',
+], { fill: C.white, size: 8.4 });
+
+box(55, 1112, 1150, 80, 'GitHub, CI, релизы, секреты, финал', [
+  'Репо vdovets/ioainet_server, main защищён; PR + проверки (check-secrets, links, compose-drift, тесты, portal-sync, portal-dedup); тег релиза <проект>-v<версия>; ключ записи — будет дан.',
+  'Секреты — только файлы 600/Portainer Env/1MCP ${VAR}; в git — имена переменных; SOPS+age; свои ключи/сессии/данные, ничего из offlinenet; свой deploy key/CI.',
+  'ФИНАЛ (после бота, последний шаг): сайт ioainet.tech + юр. страница; затем ТЗ владельца на второе мнение (Perplexity, sanitized, один узкий вопрос). ПОСЛЕ ВСЕГО: журнал stratum.today + counter + Яндекс Метрика.',
 ], { fill: C.white, size: 8.5 });
 
-box(55, 992, 1150, 80, 'GitHub, CI, релизы (с учётом опыта)', [
-  'Репо vdovets/ioainet_server, main защищён; PR + проверки (check-secrets, links, compose-drift, тесты, portal-sync); тег релиза <проект>-v<версия>; ключ записи — будет дан.',
-  'Секреты — только файлы 600/Portainer Env; в git — имена переменных. Никаких старых ключей/сессий/данных offlinenet; свой deploy key, свой CI, свои правила.',
-  'Портал/доки: изменения = PR + страница портала (или обход с причиной); история — docs/history; решения — ADR; инциденты/долги — страницы. Пуш ждёт ключ.',
-], { fill: C.white, size: 8.6 });
-
 // Правая колонка
-rect(1250, 280, 620, 175, { fill: C.backup, stroke: '#d6a99b', rx: 10 });
+rect(1250, 280, 620, 165, { fill: C.backup, stroke: '#d6a99b', rx: 10 });
 text(1264, 302, 'БЭКАПЫ (решения владельца)', { size: 11.5, weight: 'bold', fill: '#7c2d12' });
 text(1264, 320, [
   'restic 03:30 → /opt/backups/restic (7д/4нед/6мес — пересчитать под 240 ГБ)',
@@ -151,75 +157,94 @@ text(1264, 320, [
   'все пароли независимые; stratum-backups не используем',
   'freshness ежечасно + restore-drill ежемесячно; восстановление до открытия порта',
   'бэкап: /opt/stacks, /srv/ioainet/volume, юниты; Plane/BTC данных нет',
-  'Ollama-модели/тяжёлое — вне restic (отдельный том / вне основного диска)',
+  'Ollama-модели / GeoIP / Playwright-браузеры / STT — вне restic',
 ], { size: 9.0 });
 
-rect(1250, 470, 620, 170, { fill: C.ctrl, stroke: '#9db8d6', rx: 10 });
-text(1264, 492, 'ПОЧТА И АЛЕРТЫ', { size: 11.5, weight: 'bold', fill: '#1e3a8a' });
-text(1264, 510, [
-  'Telegram: @ioainet_tg_bot (новый; свой токен; tgbridge — позже)',
+rect(1250, 460, 620, 150, { fill: C.ctrl, stroke: '#9db8d6', rx: 10 });
+text(1264, 482, 'ПОЧТА И АЛЕРТЫ', { size: 11.5, weight: 'bold', fill: '#1e3a8a' });
+text(1264, 500, [
+  'Telegram: @ioainet_tg_bot (новый; свой токен; tgbridge — этап 2–3)',
   'Почта домена @ioainet.io — на хостинге reg.ru; основа проекта — @stratum.is',
   'своя система адресов: ioainet_alert@stratum.is и др.; свои папки/правила',
   'сборщик писем из ящиков @ioainet.io — свой процесс/стек со своими учётками',
-  'Kuma/скрипты шлют в TG + ioainet_alert@stratum.is; код бота — из offlinenet',
+  'Kuma/скрипты → TG + ioainet_alert@stratum.is; код бота — из offlinenet',
 ], { size: 9.0 });
 
-rect(1250, 655, 620, 200, { fill: C.data, stroke: '#8bb8b1', rx: 10 });
-text(1264, 677, 'ЯНДЕКС 360 MCP — замена Plane (полная аналогия)', { size: 11.5, weight: 'bold', fill: '#134e4a' });
-text(1264, 695, [
+rect(1250, 625, 620, 150, { fill: C.data, stroke: '#8bb8b1', rx: 10 });
+text(1264, 647, 'ЯНДЕКС 360 MCP — замена Plane (в 1MCP, не контейнер)', { size: 11.5, weight: 'bold', fill: '#134e4a' });
+text(1264, 665, [
   'Календарь, Почта, Диск, Телемост, Админ — как в offlinenet (проверено у нас)',
-  'yandex-mcp — локальный шлюз в proxy_net: dsh/скрипты → шлюз → Яндекс 360',
   'Streamable HTTP, Authorization: OAuth <токен>; токен на сервис в secrets (600)',
-  'мета-инструменты mcp_servers/mcp_tools/mcp_call — как spiral-gateway',
+  'регистрируются в 1MCP как upstream-записи с headers; своей БД нет',
   'оптимизированные правила/протоколы из offlinenet — чтобы не жечь токены',
-  'своей БД нет; порт наружу не публикуется; данные — в Яндексе',
+  'yandex-wiki, context7 — тоже upstream; Perplexity — с ноутбука через тоннель',
   'Plane, plane-hook, plane_default, задачи/дампы Plane — отсутствуют',
 ], { size: 9.0 });
 
-rect(1250, 870, 620, 200, { fill: C.soft, stroke: '#b6c2cf', rx: 10 });
-text(1264, 892, 'ОТКРЫТЫЕ ВОПРОСЫ (уточнить)', { size: 11.5, weight: 'bold' });
-text(1264, 910, [
-  '1. DSH «из коробки»: способ (пакет/образ), tgbridge — когда и на каком образе',
-  '2. Домен spiral-site и доступ school.ioainet.io (ACL как в offlinenet?)',
-  '3. Тоннель: SSH-reverse как сейчас; вход с др. машин — ключ на устройство',
-  '4. SSH пока публично (ключ); когда закрываем (IP/WireGuard/тоннель)',
-  '5. MVP + новые стеки из задумки (serena, context7, playwright, docker MCP и др.)',
-  '6. MCP помимо Яндекс 360 — что берём и когда',
-  '7. Сроки сайта ioainet.tech и юр. страницы (пока не нужен)',
-  '8. Ключ записи в GitHub (deploy key write / token Contents:write)',
-], { size: 8.8 });
+rect(1250, 790, 620, 175, { fill: '#eaf3ea', stroke: '#86a789', rx: 10 });
+text(1264, 812, 'MCP-ПРОКСИ: 1MCP Agent (выбор по анализу)', { size: 11.5, weight: 'bold', fill: '#22543d' });
+text(1264, 830, [
+  'Apache-2.0, TypeScript, активный; образ ghcr.io/1mcp-app/agent:<пин>; один контейнер',
+  'агрегирует stdio/HTTP/SSE/Streamable HTTP; mcp.json + config.toml; теги/фильтры/пресеты',
+  'ленивая загрузка: tool_list → tool_schema → tool_invoke (экономия токенов без своего кода)',
+  'disabledTools; OAuth 2.1 для клиентов (при необходимости); телеметрия off (DO_NOT_TRACK=1)',
+  'запись в proxy_net, http://mcp-proxy:3050/mcp; наружу не публикуется; доступ только изнутри',
+  'отбрасываем: spiral-gateway, yandex-mcp, сенсор-обёртку; оставляем: ioainet-mcp, search-mcp',
+  'запас: TBXark/mcp-proxy или mcp-hub; MetaMCP/Docker MCP Gateway — не основной (тяжелее)',
+], { size: 8.5 });
 
-rect(1250, 1085, 620, 170, { fill: C.white, stroke: '#cbd5e1', rx: 10 });
-text(1264, 1107, 'ОБРАЗЫ, СБОРКА, СЕКРЕТЫ, ЗАМЕНА x-ui', { size: 11.5, weight: 'bold' });
-text(1264, 1125, [
-  'stratum/dsh не используем: DSH — официальный «из коробки» на старте',
-  'stratum/btc-* не будет; свои теги (ioainet/*) или официальные образы',
-  'registry (GHCR) — по решению; в compose — точный тег/digest',
-  'tgbridge: код из offlinenet (projects/tgbridge) — свой деплой, позже',
-  'все пароли/ключи/токены — свои: SSH, restic, ACL, Portainer, Telegram, OAuth, AI',
-  'x-ui заменяем тоннелем: нет публичного 8443 и панели 3x-ui — безопаснее',
-], { size: 9.0 });
+rect(1250, 980, 620, 160, { fill: C.soft, stroke: '#b6c2cf', rx: 10 });
+text(1264, 1002, 'ДОСТУП И 2FA (максимально закрыто)', { size: 11.5, weight: 'bold' });
+text(1264, 1020, [
+  'A. Публично: spiral.stratum.is; сайты зон ioainet.* (reg.ru); stratum.today — позже',
+  'B. NPM Access List: school.ioainet.io (как сейчас)',
+  'C. Только тоннель + SSO 2FA (Authelia): core, agents, status, logs, nginx, auth, code, portainer, dozzle, beszel, forgejo, new-api',
+  'D. Только proxy_net: 1MCP, search-mcp, ioainet-mcp, searxng, stt, ollama, socket-proxy',
+  'E. API по ключу/HMAC: ingress; F. SSH 2222 (пока) + тоннель',
+  'карты: access.html, security.html, devices.html; NPM-админка 2FA; внешние аккаунты 2FA',
+], { size: 8.7 });
+
+rect(1250, 1155, 620, 155, { fill: C.soft, stroke: '#b6c2cf', rx: 10 });
+text(1264, 1177, 'ОТКРЫТЫЕ ВОПРОСЫ (уточнить при реализации)', { size: 11.5, weight: 'bold' });
+text(1264, 1195, [
+  '1. DSH «из коробки»: способ (пакет/образ); tgbridge — этап 2–3, образ/упаковка при адаптации',
+  '2. Точные URL/авторизация Яндекс 360 MCP, Context7, yandex-wiki — взять из профилей offlinenet',
+  '3. SSO 2FA: Authelia или аналог; хранилище/Redis; интеграция с NPM',
+  '4. Упаковка локальных MCP (serena/playwright/sequential-thinking): контейнер с HTTP или stdio',
+  '5. Файл-комбайн: Windows .bat; macOS/Linux — решить; endpoint одноразового токена',
+  '6. Ключ записи в GitHub (deploy key write / token Contents:write)',
+  '7. ТЗ владельца на второе мнение (Perplexity) — после этого ответа',
+], { size: 8.5 });
+
+rect(1250, 1325, 620, 100, { fill: C.white, stroke: '#cbd5e1', rx: 10 });
+text(1264, 1347, 'ОБРАЗЫ, СОБЫТИЯ, ЖУРНАЛ', { size: 11.5, weight: 'bold' });
+text(1264, 1365, [
+  'stratum/dsh не используем: DSH — официальный; свои теги ioainet/* или официальные',
+  'tgbridge: код из offlinenet (projects/tgbridge) — свой деплой, этап 2–3',
+  'x-ui заменён тоннелем: нет публичного 8443 и панели 3x-ui — безопаснее',
+  'журнал: old offlinenet.tech идёт; после всего — stratum.today + counter + Метрика',
+], { size: 8.8 });
 
 // ── Связи ───────────────────────────────────────────────────────────────────
 edge([[305, 121], [655, 121]], 'тоннель / SSH-ключ (пока публично)', { labelX: 480, labelY: 111 });
-edge([[305, 181], [655, 190]], 'HTTPS: school, spiral', { labelX: 480, labelY: 174 });
+edge([[305, 181], [655, 190]], 'HTTPS: spiral, school (ACL)', { labelX: 480, labelY: 174 });
 edge([[930, 160], [800, 172]], 'Tunnel only', { labelX: 870, labelY: 176 });
 edge([[790, 252], [790, 322]], 'HTTPS → upstream', { labelX: 885, labelY: 270 });
-edge([[1250, 700], [1190, 700]], '', {});
+edge([[1250, 700], [1240, 700]], '', {});
 
 // ── Нижняя полоса ────────────────────────────────────────────────────────────
-rect(40, 1305, 1830, 160, { fill: C.white, stroke: '#cbd5e1', rx: 10 });
-text(55, 1327, 'ВХОДЫ И ВЫХОДЫ (кратко)', { size: 11.5, weight: 'bold' });
-text(55, 1345, [
-  '1. ПУБЛИЧНО: 80/443 → NPM → school.ioainet.io (аналог ai-school; доступ как в offlinenet) и spiral.* (витрина с нового сервера; домен уточнить). ioainet.tech пока не нужен; сайты зон ioainet.* — на хостинге reg.ru (DNS reg.ru).',
-  '2. ТОННЕЛЬ: устройство → SSH 2222 (пока публично, только ключ) → SSH-reverse (bridge.bat: -All/-Sensor/-Tunnel/-Status/-InstallTask; автозагрузка) → обратные форварды 8410/8411 на 172.21.0.1;',
-  '   админ-хосты (core, agents, status, logs, nginx admin) — NPM Access List «Tunnel only»; Portainer 9443 и NPM 81 — только 127.0.0.1/тоннель; из интернета админки недоступны.',
-  '3. ДАННЫЕ: хост-таймеры → restic /opt/backups/restic → Яндекс Диск (своя папка ioainet-backups, свой пароль); Kuma/скрипты → @ioainet_tg_bot + ioainet_alert@stratum.is; внешний dead-man — отложен (2-я машина).',
-  '4. АГЕНТ/СЕРВИСЫ: dsh → yandex-mcp → Яндекс 360 MCP (Calendar/Mail/Disk/Telemost/Admin, OAuth); dsh/code/others → общий /srv/ioainet/volume (projects/memory/.skills); dsh → ollama:11434 (внутри);',
-  '   tgbridge (позже) ↔ Telegram; portal → tgbridge:8098 (если нужны /tags,/inventory,/scripts); school/spiral-site — статика; Plane/BTC/x-ui/counter/stratum-dsh отсутствуют.',
-  '5. ИСХОДЯЩИЕ: Telegram API, Яндекс 360/Диск, GitHub, Let\u2019s Encrypt, SMTP @stratum.is, реестры/apt/Trivy, API моделей (свои ключи). 6. ВНУТРИ: docker.sock — только через socket-proxy; секреты :ro; лимиты/healthcheck.',
-  '7. git: PR + проверки + страница портала в том же PR; тег релиза; push ждёт ключ записи в vdovets/ioainet_server.',
-], { size: 9.5, fill: C.ink });
+rect(40, 1440, 1830, 170, { fill: C.white, stroke: '#cbd5e1', rx: 10 });
+text(55, 1462, 'ВХОДЫ И ВЫХОДЫ (кратко)', { size: 11.5, weight: 'bold' });
+text(55, 1480, [
+  '1. ПУБЛИЧНО: 80/443 → NPM → spiral.stratum.is (открыт; DNS A → 212.108.82.12) и school.ioainet.io (аналог ai-school; Access List NPM, как сейчас). ioainet.tech — финальный шаг после бота; сайты зон ioainet.* — на хостинге reg.ru.',
+  '2. ТОННЕЛЬ/ДОСТУП: устройство → SSH ioainet:2222 (пока публично, ключ) → SSH-reverse (bridge.bat + автозагрузка; 8410/8411 на 172.21.0.1) + файл-комбайн нового устройства;',
+  '   админ-хосты (core, agents, status, logs, nginx, auth, code, portainer) — NPM «Tunnel only» + SSO 2FA; порты админок — 127.0.0.1/внутри; из интернета админки недоступны.',
+  '3. MCP: DSH → 1MCP (mcp-proxy:3050/mcp, только proxy_net) → 5×Яндекс 360 (OAuth), yandex-wiki, context7, serena, playwright, sequential-thinking, docker-mcp, search-mcp, ioainet-mcp, perplexity (ноутбук).',
+  '4. ДАННЫЕ: хост-таймеры → restic /opt/backups/restic → Яндекс Диск (своя папка ioainet-backups, свой пароль); Kuma/скрипты → @ioainet_tg_bot + ioainet_alert@stratum.is; dead-man отложен.',
+  '5. АГЕНТ/СЕРВИСЫ: dsh → 1MCP; dsh/code → /srv/ioainet/volume (projects/memory/.skills); dsh → ollama:11434; tgbridge (этап 2–3) ↔ Telegram; portal → tgbridge:8098 (если нужно);',
+  '6. ИСХОДЯЩИЕ: Telegram API, Яндекс 360/Вики/Диск, Context7, Perplexity (ноутбук), GitHub, LE, SMTP @stratum.is, реестры/apt/Trivy, API моделей. ВНУТРИ: docker.sock — только socket-proxy; секреты :ro.',
+  '7. ПОРТАЛ: core.ioainet.io — меню-дерево (проводник), page-hash/коммит/версия, /versions.html, теги, антидубли; страница стека в том же PR; git push ждёт ключ записи в vdovets/ioainet_server.',
+], { size: 9.2, fill: C.ink });
 
 parts.push('</svg>');
 writeFileSync(out, parts.join('\n'), 'utf8');
