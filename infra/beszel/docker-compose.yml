@@ -1,9 +1,10 @@
 # Стек beszel (шаг 4.3): лёгкий мониторинг ресурсов хоста — пока только Hub.
 # Доступ: beszel.ioainet.io (NPM ACL «Tunnel only» + Authelia 2FA, advanced web-sso.conf). Портов наружу нет.
 # Hub работает не-root (1000:1000), read_only, cap_drop ALL, без docker.sock.
-# Агент (henrygd/beszel-agent 0.21.2) добавляется владельцем через UI (Add System → ключ/токен), затем отдельным
-# сервисом ниже/конфигом; см. docs/ioainet-monitoring.md и §9 долгов плана. В start агент не входит:
-# ключ/токен выдаёт Hub после создания админа владельцем (агент не выбирает пароли/ключи).
+    # Агент (henrygd/beszel-agent 0.21.2) работает на хосте (network_mode: host) без docker.sock,
+    # слушает только Unix-сокет /beszel_socket/beszel.sock (не TCP-порт) и использует публичный
+    # ключ Hub (/opt/stacks/beszel/agent-key.pub, не секрет). Владельцу остаётся Add System в UI,
+    # указав Host/IP = /beszel_socket/beszel.sock; см. docs/ioainet-monitoring.md и §9 плана.
 services:
   beszel:
     image: henrygd/beszel:0.21.2@sha256:b0be90bd4aee2993fde763032a5098ce4386fba43cfe5031ec017b8d9e8c97a2
@@ -17,6 +18,7 @@ services:
       TZ: "Europe/Moscow"
     volumes:
       - /opt/stacks/beszel/data:/beszel_data
+      - /opt/stacks/beszel/socket:/beszel_socket
     networks:
       ioainet_net:
     healthcheck:
@@ -44,6 +46,49 @@ services:
       autoheal: "true"
       ioainet.stack: "beszel"
       ioainet.role: "resource-monitor-hub"
+      ioainet.stage: "4"
+      ioainet.owner: "owner"
+      ioainet.managed_by: "portainer"
+      ioainet.repo: "github.com/vdovets/ioainet_server.git"
+
+  beszel-agent:
+    image: henrygd/beszel-agent:0.21.2@sha256:343254226ae57a5cc6f8c23c755b1464730aba2abc7043116a2e222711ec6e1a
+    container_name: beszel-agent
+    restart: unless-stopped
+    network_mode: host
+    user: "1000:1000"
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+    environment:
+      TZ: "Europe/Moscow"
+      LISTEN: "/beszel_socket/beszel.sock"
+      KEY_FILE: "/run/secrets/beszel-hub.pub"
+      DISABLE_SSH: "false"
+      LOG_LEVEL: "info"
+    volumes:
+      - /opt/stacks/beszel/socket:/beszel_socket
+      - /opt/stacks/beszel/agent-data:/var/lib/beszel-agent
+      - /opt/stacks/beszel/agent-key.pub:/run/secrets/beszel-hub.pub:ro
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+          pids: 64
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    labels:
+      autoheal: "true"
+      ioainet.stack: "beszel"
+      ioainet.role: "resource-monitor-agent"
       ioainet.stage: "4"
       ioainet.owner: "owner"
       ioainet.managed_by: "portainer"
