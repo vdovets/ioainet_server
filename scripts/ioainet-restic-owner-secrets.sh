@@ -5,11 +5,12 @@
 #   webdav: /root/.restic-webdav-login + /root/.restic-webdav-pass (логин + пароль приложения «Файлы WebDAV»)
 #           — 600, проверка PROPFIND на https://webdav.yandex.ru и создание папки ioainet-backups (MKCOL).
 # Учётные данные передаются curl через stdin (-H @- / -K -), в argv/лог/чат не попадают.
-# Режимы: oauth (по умолчанию) — OAuth-токен REST API; webdav — логин Яндекса + пароль приложения «Файлы WebDAV».
-# Запуск: bash scripts/ioainet-restic-owner-secrets.sh [oauth|webdav]
+# Режимы: oauth (по умолчанию) — OAuth-токен REST API; webdav — логин Яндекса + пароль приложения «Файлы WebDAV»;
+#         oauth-app — сохранить ClientID и Client secret своего OAuth-приложения (для будущих авторизаций/refresh).
+# Запуск: bash scripts/ioainet-restic-owner-secrets.sh [oauth|webdav|oauth-app]
 set -euo pipefail
 MODE="${1:-oauth}"
-case "$MODE" in oauth|webdav) ;; *) echo "usage: bash scripts/ioainet-restic-owner-secrets.sh [oauth|webdav]" >&2; exit 2;; esac
+case "$MODE" in oauth|webdav|oauth-app) ;; *) echo "usage: bash scripts/ioainet-restic-owner-secrets.sh [oauth|webdav|oauth-app]" >&2; exit 2;; esac
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SSH_HOST=${SSH_HOST:-212.108.82.12}
@@ -20,6 +21,24 @@ SSH_OPTS=(-p "$SSH_PORT" -i "$SSH_KEY" -o UserKnownHostsFile="${KNOWN_HOSTS:-$RO
 ssh_run() { ssh "${SSH_OPTS[@]}" "$SSH_USER@$SSH_HOST" "$@"; }
 SUDO=""; ssh_run "sudo -n true >/dev/null 2>&1" </dev/null && SUDO="sudo -n" || true
 umask 077
+
+if [ "$MODE" = "oauth-app" ]; then
+  # Своё OAuth-приложение Яндекса (например, «backups»): ClientID + Client secret → 600 на сервере.
+  printf 'ClientID вашего OAuth-приложения Яндекса: ' >&2; IFS= read -r YC_ID; printf '\n' >&2
+  YC_ID="$(printf '%s' "$YC_ID" | tr -d '\r' | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')"
+  [ -n "$YC_ID" ] || { echo "пустой ClientID" >&2; exit 1; }
+  if printf '%s' "$YC_ID" | grep -q '[\\"[:space:]]'; then echo "ClientID содержит недопустимые символы/пробелы" >&2; exit 1; fi
+  printf 'Client secret приложения (скрыт): ' >&2; IFS= read -rs YC_SECRET; printf '\n' >&2
+  YC_SECRET="$(printf '%s' "$YC_SECRET" | tr -d '\r' | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')"
+  [ -n "$YC_SECRET" ] || { echo "пустой Client secret" >&2; exit 1; }
+  if printf '%s' "$YC_SECRET" | grep -q '[\\"[:space:]]'; then echo "Client secret содержит недопустимые символы/пробелы" >&2; exit 1; fi
+  printf '%s\n' "$YC_ID" | ssh_run "$SUDO sh -c 'umask 077; cat > /root/yandex-client-id'" || { echo "не удалось записать /root/yandex-client-id" >&2; exit 1; }
+  printf '%s\n' "$YC_SECRET" | ssh_run "$SUDO sh -c 'umask 077; cat > /root/yandex-client-secret'" || { echo "не удалось записать /root/yandex-client-secret" >&2; exit 1; }
+  ssh_run "$SUDO sh -c 'chmod 600 /root/yandex-client-id /root/yandex-client-secret && chown root:root /root/yandex-client-id /root/yandex-client-secret'"
+  unset YC_ID YC_SECRET
+  echo "Готово (oauth-app): /root/yandex-client-id и /root/yandex-client-secret на сервере (600). Текущий токен /root/yandex-token не изменён."
+  exit 0
+fi
 
 printf 'Пароль restic (скрыт; минимум 20 символов): ' >&2; IFS= read -rs RP1; printf '\n' >&2
 printf 'Повторите пароль restic: ' >&2; IFS= read -rs RP2; printf '\n' >&2

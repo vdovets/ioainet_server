@@ -4,7 +4,8 @@
 
 ## Репозитории и секреты
 - Локальный: `/opt/backups/restic` (700).
-- Offsite: `rclone:yd:ioainet-backups/restic` — Яндекс Диск, папка `ioainet-backups` (свои папки `stratum-backups`/`stratum-restic` не тронуты); rclone remote `yd` в `/etc/ioainet/rclone.conf` (600).
+- Offsite: `rclone:yd:ioainet-backups/restic` — Яндекс Диск, папка `ioainet-backups` (свои папки `stratum-backups`/`stratum-restic` не тронуты, кроме созданной по просьбе владельца пустой подпапки `stratum-restic/ioainet_io`); rclone remote `yd` в `/etc/ioainet/rclone.conf` (600).
+- Своё OAuth-приложение владельца (опционально): ClientID + Client secret сохраняются скрытым вводом `bash scripts/ioainet-restic-owner-secrets.sh oauth-app` → `/root/yandex-client-id`, `/root/yandex-client-secret` (600); текущий токен при этом не меняется.
 - Пароль restic: `/root/.restic-pass` (600), дубликат — офлайн у владельца (менеджер паролей). Без пароля бэкапы не восстановить.
 - OAuth-токен Яндекс Диска: `/root/yandex-token` (600); получен владельцем по ссылке со страницы https://yandex.ru/dev/yandex-360/mcp/ru/disk (client_id `da1cbaa895264f08a7f883ba39427032`, приложение «Внешний ИИ-агент для Диска»). В rclone передаётся как JSON `access_token` + `token_type: OAuth` + заглушка `refresh_token: unused` + `expiry: 2099-01-01` — rclone сам токен не обновляет.
 - Отзыв доступа: https://id.yandex.ru/personal/data-access → «Внешний ИИ-агент для Диска» → «Отозвать доступы». Своё именованное OAuth-приложение (свои права/имя, отзыв там же): https://oauth.yandex.ru/client/new. При истечении/отзыве токена бэкап остановится на шаге `token-check` (HTTP 401/403) с записью в лог; перевыпустить: `bash scripts/ioainet-restic-owner-secrets.sh` (или `webdav`-режим), затем `bash scripts/ioainet-restic-setup.sh`.
