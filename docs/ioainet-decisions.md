@@ -107,3 +107,11 @@
 4. GitHub `vdovets/ioainet_server`: deploy key + PAT получены, push и настройка репозитория выполнены 19.12; осталось social preview и отзыв PAT.
 5. Второе мнение: **все 11 запросов получены** (01–10, включая 04a/04b), ответы — `docs/second-opinion/responses/` (`verified:false`), разбор — `analysis.md`; 01/09/10 утверждены, 02–08 — мнение агента в `analysis.md`, решения владельца по ним ожидаются; расписание 02–08 удалено (отправлено вручную 19.12 18:35–18:41).
 6. Аудит кандидатов из 3 реестров (VS Code/DSH/наши) на новом сервере; без аудита ничего не ставим.
+
+## 4.5 (20.12.2026 22:45–23:40 MSK) — сделано по одобрению владельца 20.12 22:30
+
+- autoheal заменён на host-watchdog (root systemd timer 30с; метка autoheal=true + имя в root allowlist + unhealthy; cooldown/cap; POST restart убран из socket-proxy-clients); второе мнение Perplexity — `docs/sessions/2026-12-20-second-opinion-autoheal-watchdog.md`.
+- 1MCP egress-allowlist: mcp-proxy без прямого интернета; egress только через egress-proxy (CONNECT allowlist mcp.360.yandex.net/mcp.context7.com:443) + egress-dns (172.22.0.10) для внешних имён; второе мнение — `docs/sessions/2026-12-20-second-opinion-egress-allowlist.md`.
+- HITL: 35 mutating-инструментов отключены в 1MCP (disabledTools); заявки через hitl-gate → одобрение человеком через root CLI `/usr/local/sbin/ioainet-hitl.py` вне MCP → исполнение с точными args по sha256, TTL, аудит; второе мнение — `docs/sessions/2026-12-20-second-opinion-hitl.md`.
+- VS Code staged шаг 1: code-server отрезан от Portainer API :9443 (выделенная сеть ioainet_code_net только NPM+code); остальные шаги (Tier R/Perplexity с лимитами/короткоживущий токен/аудит/Tier W/red-team) — следующая сессия.
+- NPM Advanced универсальный скрипт проверен идемпотентно; при дублях домена в БД NPM скрипт останавливается (или NPM_HOST_ID); мусорные строки NPM (id 2, 6–10) — долг.

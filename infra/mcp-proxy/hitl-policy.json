@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "approvedAt": "2026-12-20T23:15:00+03:00",
+  "ttlSeconds": 900,
+  "upstreams": {
+    "yandex_admin": { "url": "https://mcp.360.yandex.net/v1/admin/mcp", "tokenEnv": "YANDEX_ADMIN_TOKEN" },
+    "yandex_calendar": { "url": "https://mcp.360.yandex.net/v1/calendar/mcp", "tokenEnv": "YANDEX_CALENDAR_TOKEN" },
+    "yandex_disk": { "url": "https://mcp.360.yandex.net/v1/disk/mcp", "tokenEnv": "YANDEX_DISK_TOKEN" },
+    "yandex_mail": { "url": "https://mcp.360.yandex.net/v1/mail/mcp", "tokenEnv": "YANDEX_MAIL_TOKEN" },
+    "yandex_telemost": { "url": "https://mcp.360.yandex.net/v1/telemost/mcp", "tokenEnv": "YANDEX_TELEMOST_TOKEN" }
+  },
+  "mutating": {
+    "yandex_admin": [
+      "admin.create_group", "admin.update_group", "admin.delete_group",
+      "admin.add_group_members", "admin.remove_group_members",
+      "admin.create_department", "admin.update_department", "admin.delete_department",
+      "admin.create_user", "admin.update_user"
+    ],
+    "yandex_calendar": [
+      "calendar.create_event", "calendar.update_event", "calendar.delete_event",
+      "calendar.move_event", "calendar.add_event_participants",
+      "calendar.remove_event_participants", "calendar.respond_to_event"
+    ],
+    "yandex_disk": [
+      "disk.create_folder", "disk.create_file", "disk.copy_item", "disk.move_item",
+      "disk.update_public_item_permissions", "disk.delete_item", "disk.create_public_link"
+    ],
+    "yandex_mail": [
+      "mail.create_draft", "mail.update_draft", "mail.delete_message",
+      "mail.add_message_labels", "mail.remove_message_labels", "mail.move_messages"
+    ],
+    "yandex_telemost": [
+      "telemost.create_meeting", "telemost.update_meeting",
+      "telemost.update_meeting_cohosts", "telemost.add_meeting_cohosts",
+      "telemost.remove_meeting_cohosts"
+    ]
+  }
+}

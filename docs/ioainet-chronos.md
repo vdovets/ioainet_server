@@ -188,3 +188,7 @@
 - [ioainet-mcp.md](ioainet-mcp.md) — Яндекс Календарь MCP (один из 5 Яндекс 360 MCP);
   может читать/создавать события, но sync-воркеру нужен отдельный минимальный токен.
 - [ioainet-security-access.md](ioainet-security-access.md) — доступ/2FA/секреты.
+
+## 4.5 (20.12.2026 23:40 MSK) — заметка для журнала
+
+- 22:45–23:40: NPM Advanced (проверка идемпотентно, дубли-защита), autoheal→host-watchdog, 1MCP egress-allowlist (+DNS-форвардер), HITL gate+CLI, VS Code шаг 1 (Portainer API отрезан). Проверки verify-core/infra/dsh OK; бэкапы `/opt/backups/45-*`. Долги — `docs/sessions/2026-12-20-ioainet-45.md`, `docs/ioainet-plan-tree.md` §9.

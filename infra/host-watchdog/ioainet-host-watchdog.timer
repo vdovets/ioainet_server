@@ -1,0 +1,11 @@
+[Unit]
+Description=Run ioainet host watchdog every 30s
+
+[Timer]
+OnBootSec=90s
+OnUnitActiveSec=30s
+AccuracySec=1s
+Unit=ioainet-host-watchdog.service
+
+[Install]
+WantedBy=timers.target

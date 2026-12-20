@@ -1,0 +1,20 @@
+# 4.5: host-watchdog allowlist (root-owned /etc/ioainet/host-watchdog.allowlist, 0644).
+# Контейнер перезапускается ТОЛЬКО если он одновременно: label autoheal=true, health=unhealthy,
+# running и его имя есть в этом списке. Явный список = защита от подмены/инъекции метки.
+# НЕ добавлять сюда: socket-proxy, socket-proxy-clients (инфраструктура доступа к Docker API).
+authelia
+beszel
+beszel-agent
+code
+dozzle
+dsh
+egress-dns
+egress-proxy
+hitl-gate
+kuma
+mcp-gateway
+mcp-proxy
+npm
+perplexity-relay
+portainer
+portal

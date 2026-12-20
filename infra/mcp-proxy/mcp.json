@@ -20,36 +20,46 @@
       "type": "http",
       "url": "https://mcp.360.yandex.net/v1/disk/mcp",
       "headers": { "Authorization": "OAuth ${YANDEX_DISK_TOKEN}" },
-      "tags": ["ro", "yandex", "yandex-disk", "dsh"]
+      "tags": ["ro", "yandex", "yandex-disk", "dsh"],
+      "disabledTools": ["disk.create_folder", "disk.create_file", "disk.copy_item", "disk.move_item", "disk.update_public_item_permissions", "disk.delete_item", "disk.create_public_link"]
     },
     "yandex_calendar": {
       "type": "http",
       "url": "https://mcp.360.yandex.net/v1/calendar/mcp",
       "headers": { "Authorization": "OAuth ${YANDEX_CALENDAR_TOKEN}" },
-      "tags": ["ro", "yandex", "yandex-calendar", "dsh"]
+      "tags": ["ro", "yandex", "yandex-calendar", "dsh"],
+      "disabledTools": ["calendar.create_event", "calendar.update_event", "calendar.delete_event", "calendar.move_event", "calendar.add_event_participants", "calendar.remove_event_participants", "calendar.respond_to_event"]
     },
     "yandex_mail": {
       "type": "http",
       "url": "https://mcp.360.yandex.net/v1/mail/mcp",
       "headers": { "Authorization": "OAuth ${YANDEX_MAIL_TOKEN}" },
-      "tags": ["ro", "yandex", "yandex-mail", "dsh"]
+      "tags": ["ro", "yandex", "yandex-mail", "dsh"],
+      "disabledTools": ["mail.create_draft", "mail.update_draft", "mail.delete_message", "mail.add_message_labels", "mail.remove_message_labels", "mail.move_messages"]
     },
     "yandex_telemost": {
       "type": "http",
       "url": "https://mcp.360.yandex.net/v1/telemost/mcp",
       "headers": { "Authorization": "OAuth ${YANDEX_TELEMOST_TOKEN}" },
-      "tags": ["ro", "yandex", "yandex-telemost", "dsh"]
+      "tags": ["ro", "yandex", "yandex-telemost", "dsh"],
+      "disabledTools": ["telemost.create_meeting", "telemost.update_meeting", "telemost.update_meeting_cohosts", "telemost.add_meeting_cohosts", "telemost.remove_meeting_cohosts"]
     },
     "yandex_admin": {
       "type": "http",
       "url": "https://mcp.360.yandex.net/v1/admin/mcp",
       "headers": { "Authorization": "OAuth ${YANDEX_ADMIN_TOKEN}" },
-      "tags": ["ro", "yandex", "yandex-admin", "dsh"]
+      "tags": ["ro", "yandex", "yandex-admin", "dsh"],
+      "disabledTools": ["admin.create_group", "admin.update_group", "admin.delete_group", "admin.add_group_members", "admin.remove_group_members", "admin.create_department", "admin.update_department", "admin.delete_department", "admin.create_user", "admin.update_user"]
     },
     "perplexity": {
       "type": "http",
       "url": "http://perplexity-relay:8410/mcp",
       "tags": ["ro", "perplexity", "dsh"]
+    },
+    "hitl": {
+      "type": "http",
+      "url": "http://hitl-gate:8420/mcp",
+      "tags": ["hitl", "dsh"]
     }
   }
 }

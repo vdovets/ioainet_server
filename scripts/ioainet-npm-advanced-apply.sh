@@ -87,7 +87,7 @@ OLD_ROLES="$(ssh_run "$SUDO docker exec npm node -e 'const s=require(\"sqlite3\"
 echo "roles агентской учётки (id=$AGENT_USER_ID): [$OLD_ROLES]"
 [ "$OLD_ROLES" = "[]" ] || { echo "FAIL: ожидали roles='[]' — состояние нестандартное, стоп." >&2; exit 1; }
 npm_api GET /nginx/proxy-hosts; expect_code "GET proxy-hosts" 200 || exit 1
-HOST_ID="$(printf '%s' "$NPM_BODY" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{const l=JSON.parse(s);const h=l.find(x=>(x.domain_names||[]).includes(process.env.DSH_DOMAIN));process.stdout.write(h?String(h.id):"0")})')"
+HOST_ID="$(printf '%s' "$NPM_BODY" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{const l=JSON.parse(s);const m=l.filter(x=>(x.domain_names||[]).includes(process.env.DSH_DOMAIN));if(process.env.NPM_HOST_ID){process.stdout.write(String(process.env.NPM_HOST_ID));return}if(m.length!==1){console.error("MATCH_COUNT="+m.length+" ids="+m.map(x=>x.id).join(",")+(m.length===0?" (хост не найден)":" (дубли в NPM — укажите NPM_HOST_ID)"));process.exit(2)}process.stdout.write(String(m[0].id))})' 2>&1)" || { echo "FAIL хост $DSH_DOMAIN: $HOST_ID" >&2; exit 1; }
 [ "$HOST_ID" != "0" ] || { echo "FAIL: хост $DSH_DOMAIN не найден" >&2; exit 1; }
 npm_api GET "/nginx/proxy-hosts/$HOST_ID"; expect_code "GET dsh host" 200 || exit 1
 HOST_JSON="$NPM_BODY"

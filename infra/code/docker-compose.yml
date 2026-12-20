@@ -1,7 +1,7 @@
 # Стек code (шаг 4.3): VS Code Server (официальный образ codercom/code-server 4.146.0 pinned digest).
 # Доступ: только через NPM code.ioainet.io (ACL «Tunnel only» + Authelia 2FA). Внутри code-server auth=none:
-# единственный вход — NPM в сети portainer_default (там же только NPM+Portainer); портов наружу нет.
-# Сеть: portainer_default (NPM+egress для расширений/LLM) + ioainet_proxy_net (будущий MCP-клиент к mcp-gateway).
+# единственный вход — NPM в выделенной сети ioainet_code_net (только NPM+code); портов наружу нет.
+# Сеть: ioainet_code_net (NPM ↔ code, egress для расширений/LLM, без Portainer API) + ioainet_proxy_net (MCP-клиент к mcp-gateway).
 # Безопасность: user 1000:1000, cap_drop ALL, no-new-privileges, read_only (tmpfs /tmp), лимиты, без docker.sock.
 services:
   code:
@@ -29,7 +29,7 @@ services:
       # Общий workspace (как у DSH); worktree по задачам — правила владельца/агента.
       - /srv/ioainet/volume:/home/coder/workspace
     networks:
-      portainer_default:
+      ioainet_code_net:
       ioainet_proxy_net:
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:8080/healthz || exit 1"]
@@ -62,10 +62,11 @@ services:
       ioainet.repo: "github.com/vdovets/ioainet_server.git"
 
 networks:
-  # Сеть стека portainer: NPM + Portainer; NPM резолвит code и проксирует сюда.
-  portainer_default:
+  # 4.5: выделенная сеть NPM ↔ code-server (только NPM и code): egress для расширений/LLM,
+  # но БЕЗ Portainer API :9443 (code убран из portainer_default). НЕ ioainet_net (portal/auth/dsh).
+  ioainet_code_net:
     external: true
-    name: portainer_default
+    name: ioainet_code_net
   # Внутренняя сеть MCP-клиентов (mcp-gateway:3050, socket-proxy-clients:2375).
   ioainet_proxy_net:
     external: true

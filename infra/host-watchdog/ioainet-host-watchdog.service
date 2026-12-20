@@ -1,0 +1,20 @@
+[Unit]
+Description=ioainet host watchdog: restart allowlisted unhealthy containers (autoheal=true)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/local/sbin/ioainet-host-watchdog.sh
+TimeoutStartSec=25
+StateDirectory=ioainet-host-watchdog
+StateDirectoryMode=0750
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/ioainet-host-watchdog
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX

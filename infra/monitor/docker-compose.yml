@@ -1,7 +1,8 @@
-# Стек monitor (шаг 4.3): Uptime Kuma + Dozzle + autoheal.
+# Стек monitor (шаг 4.3): Uptime Kuma + Dozzle. autoheal вынесен в host-watchdog (4.5):
+# контейнерного autoheal с POST restart в socket-proxy-clients больше нет.
 # Доступ: Kuma — status.ioainet.io, Dozzle — logs.ioainet.io (NPM ACL «Tunnel only» + Authelia 2FA, advanced web-sso.conf).
-# Портов наружу нет. Dozzle/autoheal — через socket-proxy-clients (ioainet_proxy_net, только внутренняя сеть).
-# Доступ к Docker API ограничен per-container метками socket-proxy.allow.* (Dozzle — только чтение; autoheal — список+restart).
+# Портов наружу нет. Dozzle читает Docker API только через socket-proxy-clients (ioainet_proxy_net, внутренняя сеть)
+# и имеет per-container allowlist только на GET/HEAD (никаких POST/restart).
 services:
   kuma:
     image: louislam/uptime-kuma:2.5.12@sha256:8e4b6bef96417ec98a35dc103c99cc64fc229a01e584e56d95d9004d2003c02a
@@ -92,50 +93,6 @@ services:
       ioainet.managed_by: "portainer"
       ioainet.repo: "github.com/vdovets/ioainet_server.git"
 
-  autoheal:
-    # Тег 1.2.0 не умеет DOCKER_SOCK=tcp:// (проверяет файл); берём pinned digest latest (поддержка TCP).
-    image: willfarrell/autoheal@sha256:32c8af3a84e4fbdb71e6081d51725204aa357c53b0e2ef2c3b168ed79d34942e
-    container_name: autoheal
-    restart: unless-stopped
-    user: "1000:1000"
-    read_only: true
-    tmpfs:
-      - /tmp:size=16m,mode=1777
-    environment:
-      TZ: "Europe/Moscow"
-      DOCKER_SOCK: "tcp://socket-proxy-clients:2375"
-      AUTOHEAL_CONTAINER_LABEL: "autoheal"
-      AUTOHEAL_INTERVAL: "10"
-      AUTOHEAL_START_PERIOD: "30"
-      AUTOHEAL_ONLY_MONITOR_RUNNING: "true"
-      AUTOHEAL_DEFAULT_STOP_TIMEOUT: "10"
-    networks:
-      ioainet_proxy_net:
-    cap_drop:
-      - ALL
-    security_opt:
-      - no-new-privileges:true
-    deploy:
-      resources:
-        limits:
-          cpus: "0.1"
-          memory: 64M
-          pids: 32
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-    labels:
-      # Per-container allowlist socket-proxy: только список unhealthy и restart контейнеров с меткой autoheal=true.
-      "socket-proxy.allow.get": "(/v[0-9.]+/containers/json|/containers/json)"
-      "socket-proxy.allow.post": "(/v[0-9.]+/containers/[^/]+/restart|/containers/[^/]+/restart)"
-      ioainet.stack: "monitor"
-      ioainet.role: "unhealthy-restarter"
-      ioainet.stage: "4"
-      ioainet.owner: "owner"
-      ioainet.managed_by: "portainer"
-      ioainet.repo: "github.com/vdovets/ioainet_server.git"
 
 networks:
   ioainet_net:

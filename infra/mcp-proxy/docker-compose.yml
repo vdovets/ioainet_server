@@ -1,13 +1,14 @@
 # Стек mcp-proxy (шаг 4.2): 1MCP Agent v0.41.0 (ioainet/mcp-proxy:0.41.0, сборка из официального
 # образа pinned digest + sequential-thinking@2.2.2). Клиентский вход — nginx-шлюз http://mcp-gateway:3050/mcp
 # (переписывает Host на localhost:3050 для host allowlist 1MCP), сам 1MCP — http://mcp-proxy:3050/mcp.
-# Доступ: только внутренняя сеть ioainet_proxy_net (клиенты DSH/code-server); наружу порт НЕ публикуется.
-# Egress: отдельная сеть ioainet_mcp_egress_net (только этот контейнер) — внешние MCP по HTTPS;
-# внутренние сервисы (portal/auth/npm) в неё не входят.
+# 4.5: у mcp-proxy НЕТ прямого интернета (убран из ioainet_mcp_egress_net). Egress только через
+# egress-proxy (HTTP CONNECT, allowlist доменов mcp.360.yandex.net и mcp.context7.com, порт 443).
+# Сеть egress-контроля ioainet_mcp_egress_ctl_net внутренняя (только mcp-proxy + egress-proxy).
+# Внутренние сервисы (portal/auth/npm) и клиенты (code/dsh) в egress-сети не участвуют.
 # Безопасность: non-root 1000:1000, cap_drop ALL, no-new-privileges, лимиты, логи 10m×3;
 # read_only не используется: 1MCP пишет в служебный каталог приложения при старте (проверено: с --read-only не стартует);
 # auth OAuth 2.1 (tag-scopes) и lazy-loading (tool_list/tool_schema/tool_invoke) — в config.toml;
-# секретов/литералов в compose нет (внешние токены — только через ${VAR} в будущем .env 600 хоста).
+# секретов/литералов в compose нет (внешние токены — только через ${VAR} в "будущем" .env 600 хоста).
 services:
   mcp-proxy:
     # Образ собирается локально из infra/mcp-proxy/Dockerfile (официальный 1MCP pinned digest).
@@ -36,6 +37,11 @@ services:
       # Телеметрия выключена.
       DO_NOT_TRACK: "1"
       ONE_MCP_LOG_LEVEL: "info"
+      # 4.5: Node global fetch через локальный CONNECT-прокси с allowlist доменов; прямого маршрута в интернет нет.
+      NODE_USE_ENV_PROXY: "1"
+      HTTPS_PROXY: "http://egress-proxy:3128"
+      HTTP_PROXY: "http://egress-proxy:3128"
+      NO_PROXY: "perplexity-relay,mcp-gateway,hitl-gate,localhost,127.0.0.1"
       # OAuth-токены Yandex 360 приходят из env стека Portainer (в git только ${VAR}-ссылки).
       YANDEX_DISK_TOKEN: "${YANDEX_DISK_TOKEN}"
       YANDEX_CALENDAR_TOKEN: "${YANDEX_CALENDAR_TOKEN}"
@@ -47,11 +53,13 @@ services:
       - /opt/stacks/mcp-proxy/config:/config
       # Сессии/токены CLI/состояние (600, 1000:1000, 700 на хосте).
       - /opt/stacks/mcp-proxy/data:/data
+    # 4.5: внешние имена резолвит egress-dns (172.22.0.10); Docker DNS на internal-сетях внешнее не резолвит.
+    dns: ["172.22.0.10"]
     networks:
       # Внутренняя сеть: сюда подключаются клиенты (DSH, будущий code-server); выхода в интернет нет.
       - ioainet_proxy_net
-      # Отдельная egress-сеть: только этот контейнер, нужна для HTTPS к внешним MCP (Context7 и др.).
-      - ioainet_mcp_egress_net
+      # 4.5: внутренняя сеть egress-контроля — только связка с egress-proxy (прямого интернета тут нет).
+      - ioainet_mcp_egress_ctl_net
     healthcheck:
       # readiness = конфиг загружен, нет crash-loop backend'ов; /health/live — простая liveness.
       test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3050/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
@@ -79,6 +87,163 @@ services:
       ioainet.stack: "mcp-proxy"
       ioainet.role: "mcp-aggregator-1mcp"
       ioainet.stage: "4"
+      ioainet.owner: "owner"
+      ioainet.managed_by: "portainer"
+      ioainet.repo: "github.com/vdovets/ioainet_server.git"
+  egress-proxy:
+    # 4.5: HTTP CONNECT-прокси с allowlist доменов; единственный выход mcp-proxy в интернет.
+    image: ioainet/mcp-proxy:0.41.0
+    container_name: egress-proxy
+    restart: unless-stopped
+    user: "1000:1000"
+    entrypoint: ["node", "/app/egress-proxy.mjs"]
+    command: ["--host", "0.0.0.0", "--port", "3128", "--allow", "mcp.360.yandex.net,mcp.context7.com", "--max-conn", "64"]
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    volumes:
+      - /opt/stacks/mcp-proxy/egress/egress-proxy.mjs:/app/egress-proxy.mjs:ro
+    networks:
+      ioainet_mcp_egress_ctl_net:
+        ipv4_address: 172.22.0.11
+      ioainet_mcp_egress_net:
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3128/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+          pids: 128
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    labels:
+      autoheal: "true"
+      ioainet.stack: "mcp-proxy"
+      ioainet.role: "mcp-egress-allowlist-proxy"
+      ioainet.stage: "5"
+      ioainet.owner: "owner"
+      ioainet.managed_by: "portainer"
+      ioainet.repo: "github.com/vdovets/ioainet_server.git"
+  egress-dns:
+    # 4.5: DNS-форвардер для mcp-proxy (external-имена: Docker embedded DNS на internal-сетях их не резолвит).
+    image: ioainet/mcp-proxy:0.41.0
+    container_name: egress-dns
+    restart: unless-stopped
+    user: "1000:1000"
+    entrypoint: ["node", "/app/egress-dns-proxy.mjs"]
+    command: ["--listen-ip", "0.0.0.0", "--listen-port", "53", "--upstreams", "1.1.1.1:53,8.8.8.8:53"]
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: "0"
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    volumes:
+      - /opt/stacks/mcp-proxy/egress/egress-dns-proxy.mjs:/app/egress-dns-proxy.mjs:ro
+    networks:
+      ioainet_mcp_egress_ctl_net:
+        ipv4_address: 172.22.0.10
+      ioainet_mcp_egress_net:
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"const s=require('node:dgram').createSocket('udp4');const q=Buffer.from('123401000001000000000000036d637008636f6e746578743703636f6d0000010001','hex');const t=setTimeout(()=>process.exit(1),4000);s.on('message',()=>{clearTimeout(t);process.exit(0)});s.on('error',()=>process.exit(1));s.send(q,53,'127.0.0.1')\""]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.1"
+          memory: 64M
+          pids: 64
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    labels:
+      autoheal: "true"
+      ioainet.stack: "mcp-proxy"
+      ioainet.role: "mcp-egress-dns-forwarder"
+      ioainet.stage: "5"
+      ioainet.owner: "owner"
+      ioainet.managed_by: "portainer"
+      ioainet.repo: "github.com/vdovets/ioainet_server.git"
+  hitl-gate:
+    # 4.5: HITL для изменяющих MCP-инструментов: заявка (pending) → одобрение человеком вне MCP (CLI на VPS) → исполнение.
+    # decisions/ смонтирован read-only (решения пишет только root-скрипт ioainet-hitl.py на хосте).
+    image: ioainet/mcp-proxy:0.41.0
+    container_name: hitl-gate
+    restart: unless-stopped
+    user: "1000:1000"
+    entrypoint: ["node", "/app/hitl-gate.mjs"]
+    command: ["--port", "8420", "--host", "0.0.0.0", "--data", "/data/hitl", "--policy", "/data/hitl/policy.json"]
+    dns: ["172.22.0.10"]
+    environment:
+      TZ: "Europe/Moscow"
+      NODE_USE_ENV_PROXY: "1"
+      HTTPS_PROXY: "http://egress-proxy:3128"
+      HTTP_PROXY: "http://egress-proxy:3128"
+      NO_PROXY: "mcp-gateway,localhost,127.0.0.1"
+      YANDEX_DISK_TOKEN: "${YANDEX_DISK_TOKEN}"
+      YANDEX_CALENDAR_TOKEN: "${YANDEX_CALENDAR_TOKEN}"
+      YANDEX_MAIL_TOKEN: "${YANDEX_MAIL_TOKEN}"
+      YANDEX_TELEMOST_TOKEN: "${YANDEX_TELEMOST_TOKEN}"
+      YANDEX_ADMIN_TOKEN: "${YANDEX_ADMIN_TOKEN}"
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    volumes:
+      - /opt/stacks/mcp-proxy/hitl/queue:/data/hitl/queue
+      - /opt/stacks/mcp-proxy/hitl/decisions:/data/hitl/decisions:ro
+      - /opt/stacks/mcp-proxy/hitl/results:/data/hitl/results
+      - /opt/stacks/mcp-proxy/hitl/audit:/data/hitl/audit
+      - /opt/stacks/mcp-proxy/hitl/policy.json:/data/hitl/policy.json:ro
+      - /opt/stacks/mcp-proxy/hitl/hitl-gate.mjs:/app/hitl-gate.mjs:ro
+    networks:
+      - ioainet_proxy_net
+      - ioainet_mcp_egress_ctl_net
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:8420/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+          pids: 128
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    labels:
+      autoheal: "true"
+      ioainet.stack: "mcp-proxy"
+      ioainet.role: "hitl-approval-gate"
+      ioainet.stage: "5"
       ioainet.owner: "owner"
       ioainet.managed_by: "portainer"
       ioainet.repo: "github.com/vdovets/ioainet_server.git"
@@ -180,7 +345,11 @@ networks:
   ioainet_proxy_net:
     external: true
     name: ioainet_proxy_net
-  # Egress-сеть только для MCP-агрегатора (создаётся скриптом деплоя; в ней нет других контейнеров).
+  # Egress-сеть: только egress-proxy (интернет) + perplexity-relay (доступ к tunnel 172.21.0.1:8410).
   ioainet_mcp_egress_net:
     external: true
     name: ioainet_mcp_egress_net
+  # 4.5: внутренняя сеть контроля egress: mcp-proxy + egress-proxy + egress-dns (subnet 172.22.0.0/24, static IP).
+  ioainet_mcp_egress_ctl_net:
+    external: true
+    name: ioainet_mcp_egress_ctl_net

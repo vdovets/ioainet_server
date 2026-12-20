@@ -28,9 +28,12 @@ services:
       # Сниппеты Authelia (forward-auth) — только чтение; кладёт скрипт ioainet-auth-prepare.sh.
       - /opt/stacks/nginx/snippets:/snippets:ro
     # Общая сеть с portal и будущими веб-стеками; portainer_default — чтобы проксировать infra.ioainet.io → portainer:9443.
+    # Сеть с portal и инфра-сервисами; portainer_default — проксирование infra.ioainet.io → portainer:9443;
+    # 4.5 ioainet_code_net — выделенная сеть NPM ↔ code-server (code отрезан от portainer_default/Portainer API :9443).
     networks:
       - ioainet_net
       - portainer_default
+      - ioainet_code_net
     healthcheck:
       test: ["CMD-SHELL", "node -e \"require('http').get('http://127.0.0.1:81/', r => process.exit(r.statusCode < 500 ? 0 : 1)).on('error', () => process.exit(1))\""]
       interval: 30s
@@ -53,6 +56,10 @@ networks:
   # Сеть bootstrap-стека Portainer (создана его compose) — только чтение/подключение.
   portainer_default:
     external: true
+  # 4.5: выделенная сеть NPM ↔ code-server (создаётся скриптом ioainet-vscode-isolate-setup.sh).
+  ioainet_code_net:
+    external: true
+    name: ioainet_code_net
 
 volumes:
   npm_data:
