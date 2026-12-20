@@ -1,27 +1,27 @@
-# Промт для новой сессии ioainet (состояние на 20.12.2026 13:24 MSK)
+# Промт новой сессии ioainet (20.12.2026 ~22:15 MSK)
 
-Продолжи работу над ioainet. Сначала прочитай:
-- `docs/ioainet-plan-tree.md` (особенно §9 «Долги»)
-- `docs/ioainet-monitoring.md`
-- `docs/ioainet-mcp.md` §9
-- `docs/sessions/2026-12-20-ioainet-43-plus-final.md`
-- `docs/sessions/2026-12-20-ioainet-beszel-agent.md`
+Продолжи ioainet. Сначала прочитай:
+- `docs/ioainet-plan-tree.md` (§9 «Долги» и §10 «Решения 20.12 22:00»)
+- `docs/sessions/2026-12-20-second-opinion-vscode-all-tools.md`
+- `docs/ioainet-mcp.md` §10
+- `docs/ioainet-monitoring.md`, `docs/github-ioainet.md`
+- `docs/sessions/2026-12-20-ioainet-chrome-yandex-map.md`, `docs/yandex-360-apps-map.md`
+- `docs/ioainet-telemost-bot-plan.md`, `docs/ioainet-hostkey-smtp-ticket.md`
 
-Контекст: репозиторий `/root/ioainet_io`, последний коммит `c4c051d` (main, pushed); VPS `212.108.82.12`, SSH 2222, пользователь `ioainet`, ключ `/root/ioainet_server_key`. Секреты не печатать в чат и не коммитить; админ-операции — скриптами с бэкапом/проверкой/откатом. NPM-сессия агента истекает `2026-12-20T23:06Z`: для новых изменений NPM нужен `bash scripts/ioainet-npm-agent-login.sh` (2FA владельца). Агент не создаёт админов/пароли.
+Состояние: репо `/root/ioainet_io`, main (последний коммит см. `git log`; предыдущий `25a5cc3`), VPS `212.108.82.12:2222` (user `ioainet`, ключ `/root/ioainet_server_key`), push — deploy key `/root/ioainet_deploy_key`; секреты не печатать и не коммитить; админ-операции — скриптами с бэкапом/проверкой/откатом; T3/R-28 — через второе мнение Perplexity (`mcp__gateway__mcp_call` server `laptop`, tool `sensor_ask`, аргумент `query`).
 
-Уже сделано (не переделывать без причины):
-- 4.3+ закрыто: autoheal-метки на существующих стеках + e2e-тест, HSTS для code/status/logs/beszel, SQLite online-бэкап Kuma/Beszel + restore-drill, systemd-ротация токенов 1MCP (Mon,Thu 04:10 Europe/Moscow), узкий `vscode-ro` токен, `beszel-agent` через Unix-сокет (без docker.sock/TCP).
-- autoheal=true на 12 контейнерах; `verify-core/infra/dsh` OK; внешний скан портов — только 2222/80/443.
-- На 13:24 MSK 20.12.2026: Kuma `user=1`, `monitor=0`, `notification=0`; Beszel `systems=0`, `users=1`, `_superusers=1`; `beszel-agent` running; плановая ротация токенов ещё не запускалась (следующий запуск 21.12.2026 04:10 MSK).
+Решения владельца 20.12 22:00 (не переспрашивать):
+- SMTP Hostkey снова в долгах: API/MCP не решают; риск «1 жалоба на спам → блок без обсуждения»; не полагаться на почту Hostkey; тикет готов `docs/ioainet-hostkey-smtp-ticket.md`; альтернатива — T3-релей/внешний провайдер по решению.
+- Telegram `@ioainet_tg_bot`, SSH-логин-уведомления, Kuma-мониторы code/mcp-gateway — отложены в конец (мониторы не плодить).
+- Hostkey 2FA — штатная от сервиса стоит (долг снят); NPM Access List для `core.ioainet.io` — не делать (сайт за тоннелем).
+- Perplexity зависит от ноутбука навсегда (нужен частный IP; массовые IP блокируются) — оба проекта только через ноутбук.
+- NPM-сессия агента истекает `2026-12-20T23:06Z` (21.12 02:06 MSK): когда понадобится NPM, сказать владельцу открыть `scripts/ioainet-npm-agent-login.sh`.
+- Yandex 360 (Трекер, `ioainet_smtp`, OAuth-токены, бот Телемоста, Playwright/Serena) — в конец очереди; токены владелец передаёт txt-файлом.
+- GitHub: PAT отозван 20.12 (`/credentials/revoke` 202 → `/user` 401, файл удалён); social preview остаётся: API не поддерживает; владельцу войти в GitHub в Chrome (агент загрузит через CDP) или загрузить вручную `assets/stratum/branding/github-social-preview-1280x640.png`.
 
 Сделай по шагам:
-1. Проверь актуальное состояние сам: `git status/log`, `verify-core`, `verify-infra`, `verify-dsh`, health контейнеров, метки autoheal, порты, systemd-таймеры, Kuma/Beszel DB counts. Не опирайся на этот текст как на свежие факты.
-2. Проверь действия владельца в UI:
-   - Beszel: Add System — Name `ioainet`, Host/IP `/beszel_socket/beszel.sock` (SSH-режим; KEY/TOKEN/HUB_URL не нужны). Должно стать `systems>=1`, система в статусе `up`.
-   - Kuma: мониторы и уведомления (Telegram `@ioainet_tg_bot`, почта `ioainet_alert@stratum.is`): `monitor`/`notification` должны быть >0.
-   Если сделано — зафиксируй факты, обнови docs/portal/chronos/journal; если нет — не создавай админов/пароли и не обходи UI, перечисли оставшиеся шаги владельцу.
-3. После 21.12.2026 04:10 MSK проверь первый плановый запуск `ioainet-mcp-token-rotate.service`: `systemctl status`/таймер, `/var/lib/ioainet/mcp-token-status.json`, `/var/log/ioainet-mcp-token-rotate.log`; DSH MCP initialize 200, `vscode` preset 200, `dsh` preset с узким токеном 403; `mcp-proxy`/`dsh` healthy. Откат уже реализован в скрипте.
-4. Проверь свежесть SQLite backup/restore-drill по логам/статусу; тяжёлые прогоны — только при необходимости или явном запросе.
-5. VS Code: Kilo Code/Continue — только из `docs/registries/vscode-plugins.md` после аудита; MCP — только с узким токеном (`/opt/stacks/mcp-proxy/secrets/vscode-ro-token`, URL `http://mcp-gateway:3050/mcp?preset=vscode-ro`); all-scope токен DSH не давать.
-6. Долги Yandex 360/Playwright/Serena не подключать без явной команды владельца и T3-шлюза (нужны OAuth-токены/контейнеры/HITL).
-7. В конце: фактологический отчёт, обнови docs/plan/portal/chronos/journal, коммит+push; в ответе — строки «Простыми словами» и «Без ИИ».
+1. Проверь `git status/log`, состояние контейнеров/`verify-core/infra/dsh`, Kuma/Beszel, плановую ротацию токенов 1MCP после 21.12 04:10 MSK.
+2. VS Code — единый контур (T3): строго по второму мнению (Tier R VS Code + Perplexity с лимитами; Tier W предложения/HITL; Tier X только DSH; отдельный токен/аудит; отрезать Portainer API `:9443`; egress allowlist; auth code-server/сайдкар; память append-only с provenance; Kilo Code/Continue — один, из реестра после аудита). Сначала шаги 1–2 минимального rollout + red-team (poisoned file/page), потом расширять. Не давать all-scope/all-tools без override/T3.
+3. Токены Yandex: если владелец положит `C:\Users\vdove\OneDrive\Desktop\yandex_tokens.txt` (или `yandex360_tokens.txt`), скопировать через laptop-туннель, разобрать по подписям, сохранить в secrets/ (600) / Portainer env с бэкапом и проверкой; Desktop-копию удалить; не печатать.
+4. NPM Advanced для новых хостов / Access List не делать; при изменении NPM — только после логина владельца.
+5. В конце: отчёт, обнови docs/portal/chronos/journal, коммит+push; в ответе «Простыми словами» и «Без ИИ».

@@ -1,6 +1,6 @@
 # GitHub: ключи и «обживание» репозитория vdovets/ioainet_server
 
-Статус на 19.12.2026: **deploy key добавлен**, SSH-проверка прошла, remote SSH, push выполнен; **PAT получен** (файл 600), `scripts/github-repo-setup.mjs` применён: описание, топики, 10 labels, защита `main`. Осталось: social preview вручную и отозвать PAT после настройки. Ключи/токены не коммитить в git.
+Статус на 19.12.2026: **deploy key добавлен**, SSH-проверка прошла, remote SSH, push выполнен; **PAT получен** (файл 600), `scripts/github-repo-setup.mjs` применён: описание, топики, 10 labels, защита `main`. **20.12.2026 ~22:05 MSK:** fine-grained PAT отозван через GitHub Credential Revocation API (`POST /credentials/revoke` → 202, затем `GET /user` с этим токеном → 401; файл `/root/.config/ioainet/github_pat` удалён). **Social preview НЕ загружен:** GitHub REST/GraphQL не поддерживает social preview (только Settings → Social preview в UI), а в Chrome-профилях нет активной GitHub-сессии. Нужно: владелец входит в GitHub в Chrome (тогда агент загрузит через CDP) или загружает `assets/stratum/branding/github-social-preview-1280x640.png` вручную в Settings → Social preview. Ключи/токены не коммитить в git.
 
 ## 1. Что уже подготовлено
 
