@@ -18,7 +18,7 @@
       <li>Вход: Nginx Proxy Manager (80/443), админки — только loopback/тоннель.</li>
       <li>План: <a href="plan.html">план развёртывания инфраструктуры</a> (источник <code>docs/ioainet-plan-tree.md</code>, статусы <code>[x]/[ ]/[~]</code>).</li>
     </ul>
-    <h2>Статус (20.12.2026)</h2>
+    <h2>Статус (21.12.2026)</h2>
     <ul>
       <li>Portainer 2.45.6 — healthy, только <code>127.0.0.1:9443</code> (доступ через тоннель).</li>
       <li>Nginx Proxy Manager 2.17.1 — 80/443 публично, 81 — loopback; хост <code>core.ioainet.io</code> за ACL «Tunnel only», TLS Let's Encrypt.</li>
@@ -27,8 +27,10 @@
       <li>socket-proxy: стек id=5 healthy; Portainer ходит через UNIX-прокси (<code>/var/lib/ioainet/socket-proxy</code> → <code>/var/run:ro</code>), прямого <code>docker.sock</code> у Portainer нет; внутренний TCP-прокси 2375 — только в сети <code>ioainet_proxy_net</code>.</li>
       <li>Бэкапы: restic ежедневно 03:30 (локальный репозиторий + Яндекс Диск, offsite), retention 7д/4н/6м; restore-drill из offsite выполнен (25с, integrity ok); алерт внешнего канала — на этапе наблюдения.</li>
       <li>DSH Web — стек <code>dsh</code> id=6 healthy (ioainet/dsh:0.3.0-rc.4, 172.19.0.50, портов нет); NPM-хост и LE-сертификат id=5, Authelia two_factor применён; Advanced-конфиг применён (verify-dsh OK: снаружи 403, тоннель 302→auth); обслуживание: <code>ioainet-dsh-maintenance.sh backup/restart/update</code> (с автооткатом; проверено); владелец вошёл 05:11 MSK, ключ DeepSeek введён (2 модели).</li>
-      <li>Дальше по плану: 1MCP, code-server, наблюдение.</li>
-      <li>Долг (владелец + агент): дополнительно закрыть <code>core</code> NPM Access List (логин/пароль) позже — см. <a href="plan.html">план</a>.</li>
+      <li>1MCP + HITL + egress: mcp-proxy без прямого интернета; egress-proxy — только 443 (allowlist доменов), egress-dns — только 53, perplexity-relay — только туннель 172.21.0.1:8410; host backstop DOCKER-USER/INPUT (цепочки IOAINET-EGRESS/IOAINET-EGRESS-IN) + статические IP egress-сети; healthcheck egress-proxy по разрешённому CONNECT; 8 MCP-серверов (Yandex 360, context7, sequential-thinking, perplexity, hitl) OK.</li>
+      <li>code-server/Kuma/Dozzle/Beszel — healthy за Authelia; Kuma 9 мониторов (включая code и mcp-gateway push), Beszel 1 система; бэкапы restic + restore-drill, SQLite online-бэкап, HSTS; ротация токенов 1MCP (Mon,Thu 04:10 MSK).</li>
+      <li>Hostkey SMTP: A mail.stratum.is + PTR + ответ владельца сделаны; порты 25/465/587/2525 на 21.12 01:44–01:50 всё ещё закрыты (ждём Hostkey); уведомление по API-ключу на info@ioainet.io не пришло (IMAP все папки 0).</li>
+      <li>Решение владельца: NPM Access List для <code>core</code> не делать (ACL «Tunnel only» + Authelia 2FA достаточно).</li>
     </ul>
     <h2>Этапы</h2>
     <ol>

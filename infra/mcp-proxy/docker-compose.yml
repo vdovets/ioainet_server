@@ -103,12 +103,16 @@ services:
       - /tmp:size=16m,mode=1777
     volumes:
       - /opt/stacks/mcp-proxy/egress/egress-proxy.mjs:/app/egress-proxy.mjs:ro
+    # DNS через egress-dns (172.22.0.10), чтобы egress-proxy не ходил напрямую на 53 (backstop: только 443).
+    dns: ["172.22.0.10"]
     networks:
       ioainet_mcp_egress_ctl_net:
         ipv4_address: 172.22.0.11
       ioainet_mcp_egress_net:
+        ipv4_address: 172.21.0.11
     healthcheck:
-      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3128/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      # Backstop/проброс: healthcheck проверяет разрешённый CONNECT (mcp.context7.com:443) через прокси, а не только /health.
+      test: ["CMD-SHELL", "node -e \"const h=require('node:http');const r=h.request({host:'127.0.0.1',port:3128,method:'CONNECT',path:'mcp.context7.com:443'});const t=setTimeout(()=>{r.destroy();process.exit(1)},8000);r.on('connect',(res,s)=>{clearTimeout(t);s.destroy();process.exit(res.statusCode===200?0:1)});r.on('response',res=>{clearTimeout(t);res.resume();process.exit(1)});r.on('error',()=>{clearTimeout(t);process.exit(1)});r.end()\""]
       interval: 30s
       timeout: 5s
       retries: 5
@@ -155,6 +159,7 @@ services:
       ioainet_mcp_egress_ctl_net:
         ipv4_address: 172.22.0.10
       ioainet_mcp_egress_net:
+        ipv4_address: 172.21.0.10
     healthcheck:
       test: ["CMD-SHELL", "node -e \"const s=require('node:dgram').createSocket('udp4');const q=Buffer.from('123401000001000000000000036d637008636f6e746578743703636f6d0000010001','hex');const t=setTimeout(()=>process.exit(1),4000);s.on('message',()=>{clearTimeout(t);process.exit(0)});s.on('error',()=>process.exit(1));s.send(q,53,'127.0.0.1')\""]
       interval: 30s
@@ -309,8 +314,9 @@ services:
     volumes:
       - /opt/stacks/mcp-proxy/relay/perplexity-relay.mjs:/app/perplexity-relay.mjs:ro
     networks:
-      - ioainet_proxy_net
-      - ioainet_mcp_egress_net
+      ioainet_proxy_net:
+      ioainet_mcp_egress_net:
+        ipv4_address: 172.21.0.12
     healthcheck:
       test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:8410/',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'initialize',params:{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'hc',version:'1'}}})}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
       interval: 30s

@@ -195,32 +195,12 @@ sudo ufw status verbose
 sudo systemctl enable --now fail2ban 2>/dev/null || true"
 
 echo "[6/7] DOCKER-USER guard (oneshot после docker.service; IPv4/IPv6) + уведомление SSH-входов"
-ssh_new "sudo tee /usr/local/sbin/ioainet-docker-user.sh >/dev/null <<'EOS'
-#!/usr/bin/env bash
-# Ограничение опубликованных Docker-портов: снаружи — только 80/443 (и установленный docker
-# bridge-трафик), остальное в FORWARD/DOCKER-USER дропается. Запускается после docker.service.
-set -u
-apply() {
-  local ipt=\"\$1\" cmd=\"\$2\"
-  command -v \"\$cmd\" >/dev/null 2>&1 || return 0
-  \"\$ipt\" -w -S DOCKER-USER >/dev/null 2>&1 || \"\$ipt\" -w -N DOCKER-USER >/dev/null 2>&1 || return 0
-  \"\$ipt\" -w -F DOCKER-USER
-  \"\$ipt\" -w -A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
-  \"\$ipt\" -w -A DOCKER-USER -i lo -j ACCEPT
-  \"\$ipt\" -w -A DOCKER-USER -i br+ -j ACCEPT
-  \"\$ipt\" -w -A DOCKER-USER -i veth+ -j ACCEPT
-  \"\$ipt\" -w -A DOCKER-USER -p tcp -m multiport --dports 80,443 -j ACCEPT
-  \"\$ipt\" -w -A DOCKER-USER -j DROP
-}
-apply /usr/sbin/iptables iptables
-apply /usr/sbin/ip6tables ip6tables
-exit 0
-EOS
+ssh_new "sudo tee /usr/local/sbin/ioainet-docker-user.sh >/dev/null" < "$ROOT/infra/firewall/ioainet-docker-user.sh"
 sudo chmod 755 /usr/local/sbin/ioainet-docker-user.sh
 sudo tee /etc/systemd/system/ioainet-docker-user.service >/dev/null <<'EOS'
 [Unit]
-Description=ioainet DOCKER-USER guard (allow only 80/443 inbound from outside)
-After=docker.service
+Description=ioainet DOCKER-USER guard (80/443 + egress backstop DOCKER-USER/INPUT)
+After=docker.service ufw.service
 Wants=docker.service
 [Service]
 Type=oneshot
