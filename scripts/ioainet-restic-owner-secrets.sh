@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
 # Владелец задаёт свои секреты для restic и Яндекс Диска (ввод скрыт; агент значения не видит):
-#   /root/.restic-pass  (пароль restic)      — 600 на сервере; дубликат — офлайн в менеджере паролей;
-#   /root/yandex-token  (OAuth-токен Диска) — 600 на сервере; проверяется через API Яндекс Диска,
-#   папка ioainet-backups создаётся, если её нет.
-# Токен передаётся curl через stdin (-H @-), в argv/лог/чат не попадает.
-# Запуск: bash scripts/ioainet-restic-owner-secrets.sh
+#   /root/.restic-pass  (пароль restic) — 600 на сервере; дубликат — офлайн в менеджере паролей;
+#   oauth:  /root/yandex-token (OAuth-токен REST API Диска) — 600, проверка через cloud-api.yandex.net;
+#   webdav: /root/.restic-webdav-login + /root/.restic-webdav-pass (логин + пароль приложения «Файлы WebDAV»)
+#           — 600, проверка PROPFIND на https://webdav.yandex.ru и создание папки ioainet-backups (MKCOL).
+# Учётные данные передаются curl через stdin (-H @- / -K -), в argv/лог/чат не попадают.
+# Режимы: oauth (по умолчанию) — OAuth-токен REST API; webdav — логин Яндекса + пароль приложения «Файлы WebDAV».
+# Запуск: bash scripts/ioainet-restic-owner-secrets.sh [oauth|webdav]
 set -euo pipefail
+MODE="${1:-oauth}"
+case "$MODE" in oauth|webdav) ;; *) echo "usage: bash scripts/ioainet-restic-owner-secrets.sh [oauth|webdav]" >&2; exit 2;; esac
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SSH_HOST=${SSH_HOST:-212.108.82.12}
@@ -22,6 +26,49 @@ printf 'Повторите пароль restic: ' >&2; IFS= read -rs RP2; printf
 [ "$RP1" = "$RP2" ] || { echo "Пароли не совпадают" >&2; exit 1; }
 unset RP2
 [ "${#RP1}" -ge 20 ] || { echo "Пароль restic короче 20 символов — не принимаю" >&2; exit 1; }
+
+if [ "$MODE" = "webdav" ]; then
+  printf 'Логин Яндекса (email аккаунта, на чьём Диске папка ioainet-backups): ' >&2; IFS= read -r YD_LOGIN; printf '\n' >&2
+  YD_LOGIN="$(printf '%s' "$YD_LOGIN" | tr -d '\r' | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')"
+  [ -n "$YD_LOGIN" ] || { echo "пустой логин" >&2; exit 1; }
+  if printf '%s' "$YD_LOGIN" | grep -q '[\\"[:space:]]'; then echo "логин содержит недопустимые символы или пробелы" >&2; exit 1; fi
+  printf 'Пароль приложения для WebDAV (скрыт; создаётся в Яндекс ID → Пароли приложений → «Файлы WebDAV»): ' >&2; IFS= read -rs YD_APP_PASS; printf '\n' >&2
+  YD_APP_PASS="$(printf '%s' "$YD_APP_PASS" | tr -d '\r' | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')"
+  [ -n "$YD_APP_PASS" ] || { echo "пустой пароль приложения" >&2; exit 1; }
+  if printf '%s' "$YD_APP_PASS" | grep -q '[\\"[:space:]]'; then echo "пароль содержит недопустимые символы или пробелы" >&2; exit 1; fi
+  WEBDAV_CFG="$(printf 'user = "%s:%s"' "$YD_LOGIN" "$YD_APP_PASS")"
+  echo "Проверка WebDAV https://webdav.yandex.ru/ ..."
+  out="$(printf '%s\n' "$WEBDAV_CFG" | ssh_run "$SUDO curl -sS -m 30 -K - -X PROPFIND -H 'Depth: 0' -o /dev/null -w '%{http_code}' 'https://webdav.yandex.ru/'")" || {
+    echo "WebDAV Яндекса недоступен с сервера" >&2; exit 1;
+  }
+  code="$(printf '%s' "$out" | tail -n1)"
+  case "$code" in
+    200|207) echo "WebDAV: вход принят (HTTP $code)" ;;
+    401) echo "WebDAV: 401 — неверный логин или пароль приложения. Нужен пароль приложения типа «Файлы»/«Файлы WebDAV» (не основной пароль Яндекса). Новый пароль приложения иногда начинает работать не сразу (до 2–3 часов)." >&2; exit 1 ;;
+    403) echo "WebDAV: 403 — доступ запрещён (проверьте тариф Яндекс 360 и права пароля приложения)." >&2; exit 1 ;;
+    *) echo "WebDAV: неожиданный ответ HTTP ${code:-нет}" >&2; exit 1 ;;
+  esac
+  out="$(printf '%s\n' "$WEBDAV_CFG" | ssh_run "$SUDO curl -sS -m 30 -K - -X PROPFIND -H 'Depth: 0' -o /dev/null -w '%{http_code}' 'https://webdav.yandex.ru/ioainet-backups'")" || true
+  code="$(printf '%s' "$out" | tail -n1)"
+  if [ "$code" = "207" ] || [ "$code" = "200" ]; then
+    echo "Папка ioainet-backups: уже есть"
+  else
+    out="$(printf '%s\n' "$WEBDAV_CFG" | ssh_run "$SUDO curl -sS -m 30 -K - -X MKCOL -o /dev/null -w '%{http_code}' 'https://webdav.yandex.ru/ioainet-backups'")" || true
+    code="$(printf '%s' "$out" | tail -n1)"
+    case "$code" in
+      201) echo "Папка ioainet-backups: создана" ;;
+      405) echo "Папка ioainet-backups: уже есть" ;;
+      *) echo "не удалось создать папку ioainet-backups (HTTP ${code:-нет}) — создайте её вручную в веб-интерфейсе Диска и повторите." >&2; exit 1 ;;
+    esac
+  fi
+  printf '%s\n' "$RP1" | ssh_run "$SUDO sh -c 'umask 077; cat > /root/.restic-pass'" || { echo "не удалось записать /root/.restic-pass" >&2; exit 1; }
+  printf '%s\n' "$YD_LOGIN" | ssh_run "$SUDO sh -c 'umask 077; cat > /root/.restic-webdav-login'" || { echo "не удалось записать /root/.restic-webdav-login" >&2; exit 1; }
+  printf '%s\n' "$YD_APP_PASS" | ssh_run "$SUDO sh -c 'umask 077; cat > /root/.restic-webdav-pass'" || { echo "не удалось записать /root/.restic-webdav-pass" >&2; exit 1; }
+  ssh_run "$SUDO sh -c 'chmod 600 /root/.restic-pass /root/.restic-webdav-login /root/.restic-webdav-pass && chown root:root /root/.restic-pass /root/.restic-webdav-login /root/.restic-webdav-pass'"
+  unset RP1 YD_APP_PASS WEBDAV_CFG out
+  echo "Готово (WebDAV): /root/.restic-pass, /root/.restic-webdav-login, /root/.restic-webdav-pass на сервере (600). Пароль restic храните офлайн (менеджер паролей)."
+  exit 0
+fi
 
 printf 'OAuth-токен Яндекс Диска (скрыт): ' >&2; IFS= read -rs YD_TOKEN; printf '\n' >&2
 [ -n "$YD_TOKEN" ] || { echo "пустой токен" >&2; exit 1; }
