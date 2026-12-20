@@ -38,6 +38,8 @@ access_control:
       policy: 'bypass'
     - domain: 'core.ioainet.io'
       policy: 'two_factor'
+    - domain: 'infra.ioainet.io'
+      policy: 'two_factor'
 
 session:
   name: 'authelia_session'
