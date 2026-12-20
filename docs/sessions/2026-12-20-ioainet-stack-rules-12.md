@@ -1,0 +1,26 @@
+# Сессия 2026-12-20-ioainet-stack-rules-12 — 4.1 DSH закрыт (вход владельца и ключ DeepSeek подтверждены); далее 4.2 1MCP, 4.3 code-server/наблюдение
+
+**Строка открытия:** «Прочитай `docs/sessions/2026-12-20-ioainet-stack-rules-12.md`, `docs/ioainet-operations-rules.md`, `docs/ioainet-security-access.md`, `docs/ioainet-plan-tree.md`, `docs/ioainet-dsh.md`, `docs/ioainet-backup-restic.md` и продолжай».
+
+## Состояние на входе (20.12.2026 ~05:15 MSK)
+- Сервер 212.108.82.12 (SSH 2222, `ioainet`, ключ `/root/ioainet_server_key`); Portainer 2.45.6 (endpoint 3, токен `secrets/portainer_api_token`); стеки: `nginx` id=1, `portal` id=2, `auth` id=4, `socket-proxy` id=5, `dsh` id=6. Portainer — bootstrap-compose, mount `/var/lib/ioainet/socket-proxy -> /var/run:ro`; Dozzle/Kuma/autoheal ещё не развёрнуты.
+- **4.1 DSH — закрыто:** `ioainet/dsh:0.3.0-rc.4` (node:24.22.3-bookworm-slim pinned + официальный npm `@deepseek-ai/dsh@0.3.0-rc.4`); стек id=6 healthy, IP 172.19.0.50 в `ioainet_net`, `--host 172.19.0.50 --port 3080 --no-open --public-url https://dsh.ioainet.io/ --trusted-host dsh.ioainet.io`, портов наружу нет; тома `/opt/stacks/dsh/home`, `/srv/ioainet/volume` (1000:1000, 700). NPM host `dsh.ioainet.io` id=5 → http://dsh:3080, LE id=5 (до 2027-03-20), ACL «Tunnel only» id=1, WS=true; Authelia `dsh.ioainet.io: two_factor`; Advanced `infra/nginx/advanced/dsh.conf` + `infra/nginx/snippets/proxy-dsh.conf` (3600с) применён `scripts/ioainet-npm-apply-dsh-advanced-tempadmin.sh` (временная роль admin, бэкап `/opt/backups/npm-tempadmin-20261220T020532Z`, роль возвращена [], GET /users 403). Не смешивать `/snippets/proxy.conf` и свои `proxy_http_version`/`proxy_read_timeout`/`proxy_send_timeout` (дубли валят nginx); сниппеты синхронизировать `bash scripts/ioainet-auth-prepare.sh`.
+- **Проверки DSH:** `scripts/ioainet-verify-dsh.sh` OK (снаружи 403, тоннель 302→auth, auth 200, TLS, healthy, без портов); verify-core/verify-infra OK; launch token → 303 + Set-Cookie → UI 200. Владелец подтвердил вход 20.12.2026 05:11 MSK: `.credentials.yaml` 600 (983Б), лог `[llm-deepseek-api-key] model listing ... loaded 2 model(s)`; launch URL — `/root/dsh-launch-url.txt` (сервер, 600) и `var/dsh-launch-url.txt` (локально, 600, gitignored; не печатать в чат/логи).
+- **4.1.3:** `scripts/ioainet-dsh-maintenance.sh backup|restart|update <version> [--force]` (проверены backup/restart/update --force с автооткатом); профиль в restic; `docs/ioainet-dsh.md`; chronos-события — `var/chronos/events.jsonl` (локальный MVP-1, стек chronos позже).
+- **3.3 restic:** `/usr/local/sbin/ioainet-backup-restic.sh` + restore-drill; репозитории `/opt/backups/restic` и offsite `rclone:yd:ioainet-backups/restic`; таймеры 03:30 и 1-е 04:30; RPO ≤24ч, RTO ~25с; статусы `/var/lib/ioainet/*.json`; внешний алерт бэкапов не подключён. Секреты 600 (не в чат/логи): `/root/.restic-pass`, `/root/yandex-token`, `/root/yandex-client-id`, `/root/yandex-client-secret`, `/root/dsh-launch-url.txt`; rclone `/etc/ioainet/rclone.conf` (своё OAuth-приложение «backups» прописано, токен пока MCP-приложения с `refresh_token: unused`).
+- Прочее: NPM-агент-сессия `secrets/npm_session_token` (срок 2026-12-20T23:06:25Z; истекла — `bash scripts/ioainet-npm-agent-login.sh`); коммиты: `288c375`, `2f57299`, `c21a4c9`, `e2a8fb5`.
+
+## Главное правило
+Полный контроль владельца: агент НЕ создаёт пользователей SSO/админов, НЕ выбирает пароли/почту/ключи моделей, НЕ трогает 2FA владельца. Секреты — файлы 600, не в чат/не в git/не в логи. T3 (сеть/порты/секреты/данные/архитектура) — по плану/подтверждение владельца, бэкап → проверка → откат. Стеки — Portainer API; NPM Advanced — владелец или скрипт временной роли с бэкапом и возвратом роли. Docker build на сервере — `--network host` (иначе нет DNS); контейнеры — в user-defined сетях.
+
+## Следующие шаги
+1. **4.2 1MCP:** изучить официальный образ/документацию; агент внутри `ioainet_proxy_net`/`proxy_net`, наружу не публиковать; конфиг без секретов; профили/пресеты; проверить MCP-инструменты/права/egress; без docker.sock у агента; HITL на изменяющее; скрипты деплоя/отката; портал/план/журнал/коммит.
+2. **4.3:** code-server (тоннель+SSO, non-root/cap_drop/лимиты); Dozzle/Kuma/Beszel (тоннель+SSO; клиенты `socket-proxy-clients` на `ioainet_proxy_net` с метками `socket-proxy.allow.*`; autoheal — `autoheal=true`); привязать внешний алерт бэкапов (Kuma/Telegram/почта).
+3. После шагов: verify-core/verify-infra/verify-dsh, `scripts/ioainet-sync-portal-html.sh`, журнал `var/ops-journal.log`, коммит+push deploy-ключом `/root/ioainet_deploy_key`.
+
+## Долги (владелец + агент; §9 плана)
+- [ ] `core.ioainet.io` — доп. NPM Access List (Basic Auth) позже; сейчас ACL + Authelia 2FA.
+- [ ] Почтовый нотификатор Authelia (SMTP) — на будущее; пока файл + выдача кодов агентом.
+- [ ] untracked `docs/snapshots/ioainet-inventory-2026-12-19.md` — решить: закоммитить или удалить.
+- [ ] **restic: полный переход на своё OAuth-приложение «backups»** — ClientID/secret сохранены (600) и прописаны в rclone; нужен токен с refresh-токеном через OAuth-поток; владелец: «можно позже»; текущий токен проверяется перед каждым бэкапом.
+- [ ] **Яндекс Диск: перенос restic-репозитория `ioainet-backups/restic` в `stratum-restic/ioainet_io`** — подпапка создана и пуста; ждёт решения владельца.
