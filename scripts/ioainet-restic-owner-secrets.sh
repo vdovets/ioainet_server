@@ -80,7 +80,7 @@ shopt -u nocasematch
 if printf '%s' "$YD_TOKEN" | grep -q '[[:space:]]'; then echo "токен содержит пробелы/переносы — скопируйте только значение токена" >&2; exit 1; fi
 
 echo "Проверка токена Яндекс Диска..."
-out="$(printf 'Authorization: OAuth %s\n' "$YD_TOKEN" | ssh_run "$SUDO curl -sS -m 30 -H @- -H 'Accept: application/json' -w '\n%{http_code}' 'https://cloud-api.yandex.net/v1/disk?fields=user.login,used_space,total_space'")" || {
+out="$(printf 'Authorization: OAuth %s\n' "$YD_TOKEN" | ssh_run "$SUDO curl -sS -m 30 -H @- -H 'Accept: application/json' -w '\n%{http_code}' 'https://cloud-api.yandex.net/v1/disk/resources?path=disk%3A%2F&fields=name'")" || {
   echo "API Яндекс Диска недоступен с сервера" >&2; exit 1;
 }
 code="$(printf '%s' "$out" | tail -n1)"
@@ -91,21 +91,25 @@ if [ "$code" != "200" ]; then
   if [ -n "$desc" ]; then echo "ответ API: $desc" >&2; fi
   if [ "$code" = "401" ]; then
     echo "401 = токен недействителен/просрочен/не того типа. Проверьте:" >&2
-    echo "  1) токен получен на oauth.yandex.ru для приложения с доступами cloud_api:disk.info, cloud_api:disk.read, cloud_api:disk.write;" >&2
-    echo "  2) это OAuth access_token приложения Диска, а не ClientID/секрет/пароль приложения/токен другого сервиса;" >&2
-    echo "  3) токен ещё действует (отладочный/старый можно отозвать) и у аккаунта есть доступ к Диску;" >&2
-    echo "  4) вставляйте только значение: префикс 'OAuth ' скрипт снимает сам." >&2
+    echo "  1) токен получен по ссылке «получить OAuth-токен» на https://yandex.ru/dev/yandex-360/mcp/ru/disk (client_id da1cbaa895264f08a7f883ba39427032) или в своём OAuth-приложении с cloud_api:disk.read/write;" >&2
+    echo "  2) это access_token со страницы, а не ClientID/секрет/пароль приложения/WebDAV-пароль;" >&2
+    echo "  3) токен скопирован полностью и ещё действует; при выдаче отмечены все доступы;" >&2
+    echo "  4) префикс 'OAuth ' скрипт снимает сам; вставляйте только значение." >&2
+  fi
+  if [ "$code" = "403" ]; then
+    echo "403 = у токена нет прав на Диск. При получении токена на странице MCP Диска отметьте все доступы или выдайте права cloud_api:disk.read, cloud_api:disk.write." >&2
   fi
   exit 1
 fi
-login="$(printf '%s' "$body" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{try{const d=JSON.parse(s);process.stdout.write(String((d.user&&d.user.login)||"?"))}catch(e){process.stdout.write("?")}})')"
-echo "Яндекс Диск: токен принят (аккаунт: ${login:-?})"
+dname="$(printf '%s' "$body" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{try{const d=JSON.parse(s);process.stdout.write(String(d.name||"ok"))}catch(e){process.stdout.write("ok")}})')"
+echo "Яндекс Диск: токен принят (доступ к корню Диска: ${dname:-ok})"
 
 out="$(printf 'Authorization: OAuth %s\n' "$YD_TOKEN" | ssh_run "$SUDO curl -sS -m 30 -H @- -H 'Accept: application/json' -X PUT -w '\n%{http_code}' 'https://cloud-api.yandex.net/v1/disk/resources?path=ioainet-backups'")" || true
 code="$(printf '%s' "$out" | tail -n1)"
 case "$code" in
   201) echo "Папка ioainet-backups: создана" ;;
   409) echo "Папка ioainet-backups: уже есть" ;;
+  403) echo "нет прав на запись в Диск (нужен cloud_api:disk.write у токена)" >&2; exit 1 ;;
   *) echo "WARN: создать папку ioainet-backups: HTTP ${code:-нет} (продолжаю)" >&2 ;;
 esac
 
