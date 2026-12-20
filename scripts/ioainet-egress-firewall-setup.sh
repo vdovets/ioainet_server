@@ -52,6 +52,7 @@ health_of() { ssh_run "$SUDO docker inspect -f '{{if .State.Health}}{{.State.Hea
 wait_healthy() { local c="$1" tries="${2:-90}" st="none" i; for i in $(seq 1 "$tries"); do st="$(health_of "$c")"; [ "$st" = "healthy" ] && { echo "$c: healthy"; return 0; }; sleep 2; done; echo "FAIL: $c не healthy ($st)" >&2; return 1; }
 ip_in_net() { ssh_run "$SUDO docker inspect -f '{{(index .NetworkSettings.Networks \"ioainet_mcp_egress_net\").IPAddress}}' '$1' 2>/dev/null" || true; }
 wait_ip() { local c="$1" want="$2" tries="${3:-90}" i ip=""; for i in $(seq 1 "$tries"); do ip="$(ip_in_net "$c")"; [ "$ip" = "$want" ] && { echo "$c: IP $ip"; return 0; }; sleep 2; done; echo "FAIL: $c IP $ip (ожидали $want)" >&2; return 1; }
+wait_healthcheck_local() { local i hc=""; for i in $(seq 1 90); do hc="$(ssh_run "$SUDO docker inspect -f '{{json .Config.Healthcheck.Test}}' egress-proxy 2>/dev/null" || true)"; case "$hc" in *'/health'*) echo "egress-proxy: healthcheck local"; return 0;; esac; sleep 2; done; echo "FAIL: egress-proxy healthcheck не обновился: $hc" >&2; return 1; }
 
 remove_our_rules() {
   ssh_run "$SUDO sh -c '
@@ -154,6 +155,7 @@ echo "PUT stack HTTP $API_CODE"
 # Portainer для standalone-стека обновляет контейнеры асинхронно: ждём новые IP/ID, потом health.
 wait_ip egress-dns 172.21.0.10
 wait_ip egress-proxy 172.21.0.11
+wait_healthcheck_local
 wait_ip perplexity-relay 172.21.0.12
 wait_healthy egress-dns 120
 wait_healthy egress-proxy 120

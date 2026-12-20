@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
-# 4.5: HITL CLI (root на VPS; вне MCP-канала): список заявок, одобрение/отказ изменяющих MCP-действий.
+# 4.5+: HITL CLI (вне MCP-канала): список заявок, одобрение/отказ изменяющих MCP-действий.
+# Одобряет человек: root или отдельный пользователь hitl-approver (без sudo/агентских прав; SSH forced-command wrapper).
 # Заявки создаёт агент через MCP-инструмент hitl_request (hitl-gate); здесь человек видит ПОЛНЫЕ аргументы
-# и явно одобряет/отклоняет. Решение пишется в decisions/<id>.json (каталог root-owned, шлюз читает его read-only).
+# и явно одобряет/отклоняет. Решение пишется в decisions/<id>.json (каталог root:hitl-approvers 775, шлюз читает read-only).
 # Использование:
 #   sudo /usr/local/sbin/ioainet-hitl.py list
 #   sudo /usr/local/sbin/ioainet-hitl.py show <id>
 #   sudo /usr/local/sbin/ioainet-hitl.py approve <id>
 #   sudo /usr/local/sbin/ioainet-hitl.py deny <id> "причина"
+# (пользователь hitl-approver — через SSH forced-command: ssh ... hitl-approver@host list|show|approve|deny)
 # Каталог по умолчанию /opt/stacks/mcp-proxy/hitl (переопределяется IOAINET_HITL_DIR).
 import datetime
 import hashlib
 import json
 import os
+import pwd
+import sys
+import time
 import sys
 import time
 
@@ -70,6 +75,7 @@ def cmd_list():
         print("=" * 70)
         print("id: %s  status=%s  created=%s  expires=%s" % (rec["id"], rec["status"], rec.get("created"), rec.get("expiresAt")))
         print("server: %s  tool: %s" % (rec.get("server"), rec.get("tool")))
+        print("requester: %s remote=%s forwarded=%s ua=%s" % (rec.get("requester"), rec.get("requesterRemote"), rec.get("requesterForwarded"), str(rec.get("requesterUa", ""))[:120]))
         print("argsHash: %s  policyHash: %s" % (rec.get("argsHash"), rec.get("policyHash")))
         print("решение: %s" % (json.dumps(dec, ensure_ascii=False) if dec else "нет (ждёт человека)"))
         print("args (полностью; контрол-символы экранированы):")
@@ -100,8 +106,12 @@ def cmd_show(rid):
 
 
 def cmd_decide(cmd, rid, reason=""):
-    if os.geteuid() != 0:
-        print("нужен root: sudo /usr/local/sbin/ioainet-hitl.py %s %s" % (cmd, rid), file=sys.stderr)
+    try:
+        approver_name = pwd.getpwuid(os.geteuid()).pw_name
+    except KeyError:
+        approver_name = ""
+    if os.geteuid() != 0 and approver_name != "hitl-approver":
+        print("нужен hitl-approver (без sudo) или root", file=sys.stderr)
         return 1
     if not rid or any(c not in ALLOWED_ID for c in rid):
         print("некорректный id", file=sys.stderr)
@@ -143,7 +153,12 @@ def cmd_decide(cmd, rid, reason=""):
     if cmd == "deny":
         obj["reason"] = reason
     os.makedirs(D, exist_ok=True)
-    with open(dd, "w", encoding="utf-8") as f:
+    try:
+        fd = os.open(dd, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+    except FileExistsError:
+        print("решение по заявке уже принято", file=sys.stderr)
+        return 1
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
         json.dump(obj, f, ensure_ascii=False, indent=2)
     os.chmod(dd, 0o644)
     print(("ОДОБРЕНО: " if cmd == "approve" else "ОТКЛОНЕНО: ") + rid + ("" if cmd == "deny" else " — шлюз исполнит в течение ~2с (статус: show)"))

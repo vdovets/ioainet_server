@@ -31,6 +31,7 @@ const policyRaw = fs.readFileSync(POLICY_FILE, 'utf8')
 const policy = JSON.parse(policyRaw)
 for (const d of [QUEUE, RES, AUDIT]) fs.mkdirSync(d, { recursive: true })
 const TTL = Number(policy.ttlSeconds || 900)
+const MAX_PENDING = Number(policy.maxPending || 20)
 const ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 function canonical(v) {
@@ -52,8 +53,20 @@ function redact(s) {
   for (const t of tokens) if (t && t.length > 8) out = out.split(t).join('***')
   return out
 }
+let auditSeq = 0
+let auditPrev = 'GENESIS'
+try {
+  for (const l of fs.readFileSync(path.join(AUDIT, 'audit.log'), 'utf8').split('\n').filter(Boolean)) {
+    const r = JSON.parse(l)
+    if (r && r.hash) { auditSeq = Number(r.seq || auditSeq + 1); auditPrev = r.hash }
+  }
+} catch {}
 function audit(rec) {
-  const line = JSON.stringify({ ts: new Date().toISOString(), ...rec })
+  const body = { seq: auditSeq + 1, ts: new Date().toISOString(), prev: auditPrev, ...rec }
+  body.hash = sha256(canonical(body))
+  auditSeq = body.seq
+  auditPrev = body.hash
+  const line = JSON.stringify(body)
   try {
     fs.appendFileSync(path.join(AUDIT, 'audit.log'), line + '\n')
   } catch (e) {
@@ -110,7 +123,7 @@ const TOOLS = [
   },
 ]
 
-function handleRequest(a) {
+function handleRequest(a, ctx = {}) {
   const srv = a?.server
   const tool = a?.tool
   if (typeof srv !== 'string' || typeof tool !== 'string') return textOut('ОШИБКА: нужны server и tool (строки)', true)
@@ -119,11 +132,23 @@ function handleRequest(a) {
   if (!up || !Array.isArray(mut) || !mut.includes(tool)) {
     return textOut('ОТКАЗ: инструмент не входит в статический mutating-allowlist (только чтение — через 1MCP; изменяющие — из hitl-policy.json)', true)
   }
+  const pins = policy.pinnedSchemas?.[srv]
+  if (!pins || typeof pins[tool] !== 'string') {
+    return textOut('ОТКАЗ: схема инструмента не закреплена (pinnedSchemas) — обновите hitl-policy.json', true)
+  }
   const toolArgs = a?.args === undefined ? {} : a.args
   if (toolArgs === null || typeof toolArgs !== 'object' || Array.isArray(toolArgs)) {
     return textOut('ОШИБКА: args должен быть JSON-объектом', true)
   }
   if (JSON.stringify(toolArgs).length > 100000) return textOut('ОШИБКА: args слишком большие', true)
+  let pendingCount = 0
+  try {
+    for (const f of fs.readdirSync(QUEUE).filter((x) => x.endsWith('.json'))) {
+      const r = readJson(path.join(QUEUE, f))
+      if (r && r.status === 'pending') pendingCount++
+    }
+  } catch {}
+  if (pendingCount >= MAX_PENDING) return textOut('ОТКАЗ: лимит pending-заявок исчерпан (' + MAX_PENDING + ') — дождитесь решения по старым', true)
   const argsHash = sha256(canonical({ server: srv, tool, args: toolArgs, policyHash }))
   const now = Math.floor(Date.now() / 1000)
   const rec = {
@@ -137,9 +162,13 @@ function handleRequest(a) {
     argsHash,
     policyHash,
     requester: 'via-1MCP',
+    requesterRemote: String(ctx.remote || ''),
+    requesterForwarded: String(ctx.forwarded || ''),
+    requesterUa: String(ctx.ua || '').slice(0, 200),
+    requesterSession: String(ctx.session || '').slice(0, 120),
   }
   writeJsonAtomic(path.join(QUEUE, rec.id + '.json'), rec)
-  audit({ event: 'request', id: rec.id, server: srv, tool, argsHash, policyHash })
+  audit({ event: 'request', id: rec.id, server: srv, tool, argsHash, policyHash, remote: rec.requesterRemote, forwarded: rec.requesterForwarded, ua: rec.requesterUa })
   return textOut(
     `Заявка создана: id=${rec.id}; status=pending; server=${srv}; tool=${tool}; argsHash=${argsHash}. ` +
       'Действие НЕ выполнено. Одобрение/отказ — только человек: на VPS `sudo /usr/local/sbin/ioainet-hitl.py list` и `approve <id>` / `deny <id>`.'
@@ -238,6 +267,43 @@ async function callUpstream(serverName, toolName, toolArgs) {
   return { result }
 }
 
+function schemaPinOf(tool) {
+  return sha256(canonical({ name: tool.name, description: tool.description || '', inputSchema: tool.inputSchema || {} }))
+}
+async function verifyUpstreamSchema(serverName, toolName) {
+  const expected = policy.pinnedSchemas?.[serverName]?.[toolName]
+  if (typeof expected !== 'string') return { ok: false, error: 'schema pin missing' }
+  const up = policy.upstreams[serverName]
+  const token = process.env[up.tokenEnv]
+  if (!token) return { ok: false, error: 'token env missing' }
+  const H = { 'content-type': 'application/json', accept: 'application/json, text/event-stream', authorization: 'OAuth ' + token }
+  let sid = null
+  const rpc = async (body) => {
+    const c = new AbortController()
+    const t = setTimeout(() => c.abort(), 30000)
+    try {
+      const h = { ...H }
+      if (sid) h['mcp-session-id'] = sid
+      const r = await fetch(up.url, { method: 'POST', headers: h, body: JSON.stringify(body), signal: c.signal })
+      const s = r.headers.get('mcp-session-id')
+      if (s) sid = s
+      return parsePayload(await r.text())
+    } finally { clearTimeout(t) }
+  }
+  try {
+    await rpc({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: PROTOCOL, capabilities: {}, clientInfo: { name: 'hitl-schema-check', version: '0.1.0' } } })
+    await rpc({ jsonrpc: '2.0', method: 'notifications/initialized' })
+    const res = await rpc({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} })
+    const tool = (res?.result?.tools || []).find((t) => t.name === toolName)
+    if (!tool) return { ok: false, error: 'tool not found upstream' }
+    const actual = schemaPinOf(tool)
+    if (actual !== expected) return { ok: false, error: 'upstream schema changed', expected, actual }
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, error: 'schema check failed: ' + (e.message || String(e)) }
+  }
+}
+
 let busy = false
 async function tick() {
   if (busy) return
@@ -287,6 +353,15 @@ async function tick() {
         rec.error = 'policy changed since request'
         writeJsonAtomic(p, rec)
         audit({ event: 'policy_changed', id })
+        continue
+      }
+      const pinCheck = await verifyUpstreamSchema(rec.server, rec.tool)
+      if (!pinCheck.ok) {
+        rec.status = 'failed'
+        rec.finished = new Date().toISOString()
+        rec.error = 'schema pin check: ' + pinCheck.error
+        writeJsonAtomic(p, rec)
+        audit({ event: 'schema_mismatch', id, server: rec.server, tool: rec.tool, error: pinCheck.error })
         continue
       }
       rec.status = 'executing'
@@ -371,7 +446,7 @@ const server = http.createServer((req, res) => {
         const name = msg.params?.name
         const a = msg.params?.arguments || {}
         let result
-        if (name === 'hitl_request') result = handleRequest(a)
+        if (name === 'hitl_request') result = handleRequest(a, { remote: req.socket?.remoteAddress || '', forwarded: req.headers['x-forwarded-for'] || '', ua: req.headers['user-agent'] || '', session: req.headers['mcp-session-id'] || '' })
         else if (name === 'hitl_status') result = handleStatus(a)
         else if (name === 'hitl_cancel') result = handleCancel(a)
         else if (name === 'hitl_list') result = handleList()

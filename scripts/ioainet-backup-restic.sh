@@ -104,7 +104,7 @@ PY
 }
 
 STEP="preflight"
-for f in "$RESTIC_PASS_FILE" "$TOKEN_FILE" "$RCLONE_CONF"; do
+for f in "$RESTIC_PASS_FILE" "$RCLONE_CONF"; do
   [ -s "$f" ] || { log "нет секрета $f — стоп"; exit 10; }
 done
 for c in restic rclone docker python3 tar curl; do
@@ -112,9 +112,9 @@ for c in restic rclone docker python3 tar curl; do
 done
 
 STEP="token-check"
-TOKEN_CODE="$(tr -d '\r\n' < "$TOKEN_FILE" | sed 's/^/Authorization: OAuth /' | curl -sS -m 30 -H @- -H 'Accept: application/json' -o /dev/null -w '%{http_code}' 'https://cloud-api.yandex.net/v1/disk/resources?path=disk%3A%2F&fields=name' 2>/dev/null || echo ERR)"
-if [ "$TOKEN_CODE" != "200" ]; then
-  log "токен Яндекс Диска не принят: HTTP ${TOKEN_CODE} — бэкап остановлен; перевыпустите токен (scripts/ioainet-restic-owner-secrets.sh)"
+# rclone сам обновляет access_token по refresh_token (своё OAuth-приложение, /etc/ioainet/rclone.conf).
+if ! RCLONE_CONFIG="$RCLONE_CONF" rclone lsd yd:ioainet-backups --max-depth 1 >/dev/null 2>&1; then
+  log "rclone/токен Яндекс Диска (refresh) не принят — бэкап остановлен; проверьте /etc/ioainet/rclone.conf"
   exit 20
 fi
 

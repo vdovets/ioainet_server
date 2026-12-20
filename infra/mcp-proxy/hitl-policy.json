@@ -1,38 +1,123 @@
 {
-  "version": 1,
+  "version": 2,
   "approvedAt": "2026-12-20T23:15:00+03:00",
   "ttlSeconds": 900,
   "upstreams": {
-    "yandex_admin": { "url": "https://mcp.360.yandex.net/v1/admin/mcp", "tokenEnv": "YANDEX_ADMIN_TOKEN" },
-    "yandex_calendar": { "url": "https://mcp.360.yandex.net/v1/calendar/mcp", "tokenEnv": "YANDEX_CALENDAR_TOKEN" },
-    "yandex_disk": { "url": "https://mcp.360.yandex.net/v1/disk/mcp", "tokenEnv": "YANDEX_DISK_TOKEN" },
-    "yandex_mail": { "url": "https://mcp.360.yandex.net/v1/mail/mcp", "tokenEnv": "YANDEX_MAIL_TOKEN" },
-    "yandex_telemost": { "url": "https://mcp.360.yandex.net/v1/telemost/mcp", "tokenEnv": "YANDEX_TELEMOST_TOKEN" }
+    "yandex_admin": {
+      "url": "https://mcp.360.yandex.net/v1/admin/mcp",
+      "tokenEnv": "YANDEX_ADMIN_TOKEN"
+    },
+    "yandex_calendar": {
+      "url": "https://mcp.360.yandex.net/v1/calendar/mcp",
+      "tokenEnv": "YANDEX_CALENDAR_TOKEN"
+    },
+    "yandex_disk": {
+      "url": "https://mcp.360.yandex.net/v1/disk/mcp",
+      "tokenEnv": "YANDEX_DISK_TOKEN"
+    },
+    "yandex_mail": {
+      "url": "https://mcp.360.yandex.net/v1/mail/mcp",
+      "tokenEnv": "YANDEX_MAIL_TOKEN"
+    },
+    "yandex_telemost": {
+      "url": "https://mcp.360.yandex.net/v1/telemost/mcp",
+      "tokenEnv": "YANDEX_TELEMOST_TOKEN"
+    }
   },
   "mutating": {
     "yandex_admin": [
-      "admin.create_group", "admin.update_group", "admin.delete_group",
-      "admin.add_group_members", "admin.remove_group_members",
-      "admin.create_department", "admin.update_department", "admin.delete_department",
-      "admin.create_user", "admin.update_user"
+      "admin.create_group",
+      "admin.update_group",
+      "admin.delete_group",
+      "admin.add_group_members",
+      "admin.remove_group_members",
+      "admin.create_department",
+      "admin.update_department",
+      "admin.delete_department",
+      "admin.create_user",
+      "admin.update_user"
     ],
     "yandex_calendar": [
-      "calendar.create_event", "calendar.update_event", "calendar.delete_event",
-      "calendar.move_event", "calendar.add_event_participants",
-      "calendar.remove_event_participants", "calendar.respond_to_event"
+      "calendar.create_event",
+      "calendar.update_event",
+      "calendar.delete_event",
+      "calendar.move_event",
+      "calendar.add_event_participants",
+      "calendar.remove_event_participants",
+      "calendar.respond_to_event"
     ],
     "yandex_disk": [
-      "disk.create_folder", "disk.create_file", "disk.copy_item", "disk.move_item",
-      "disk.update_public_item_permissions", "disk.delete_item", "disk.create_public_link"
+      "disk.create_folder",
+      "disk.create_file",
+      "disk.copy_item",
+      "disk.move_item",
+      "disk.update_public_item_permissions",
+      "disk.delete_item",
+      "disk.create_public_link"
     ],
     "yandex_mail": [
-      "mail.create_draft", "mail.update_draft", "mail.delete_message",
-      "mail.add_message_labels", "mail.remove_message_labels", "mail.move_messages"
+      "mail.create_draft",
+      "mail.update_draft",
+      "mail.delete_message",
+      "mail.add_message_labels",
+      "mail.remove_message_labels",
+      "mail.move_messages"
     ],
     "yandex_telemost": [
-      "telemost.create_meeting", "telemost.update_meeting",
-      "telemost.update_meeting_cohosts", "telemost.add_meeting_cohosts",
+      "telemost.create_meeting",
+      "telemost.update_meeting",
+      "telemost.update_meeting_cohosts",
+      "telemost.add_meeting_cohosts",
       "telemost.remove_meeting_cohosts"
     ]
+  },
+  "updatedAt": "2026-12-21T02:15:00+03:00",
+  "maxPending": 20,
+  "pinnedSchemas": {
+    "yandex_admin": {
+      "admin.create_group": "546a812b07a73ef16d1129d7989ce0b2fa4bc16a7c3dea1d77d0ce4cd698206f",
+      "admin.update_group": "870a92daeed01f013b4888458e41b2227c2dbc2832ad59eb173e2d83128160f9",
+      "admin.delete_group": "a6be70fb44c803bf38d42292cbacebeaa38aad8be68b23e248b6efc20548eff0",
+      "admin.add_group_members": "af6022f85beaecb8fccdefaa1c09152444c7a4fa240c5e06dd90be0f3938c702",
+      "admin.remove_group_members": "adea53389f88b4252dfc8698795ae3a7d1e07621f360991c690c2b5ea209755d",
+      "admin.create_department": "ef2bf7ae090462f1520c6c812505d5e4991fa23cb78ab84d83fc569a1ec68023",
+      "admin.update_department": "2a82bab3dea85dc63fc65d23dfd1502679326010e35b1f57065c9c5926e94106",
+      "admin.delete_department": "b0fd718bc41d1d6870eacfa4c35ae0a2a733256bdb9a2bc8836ed1f025835203",
+      "admin.create_user": "70256e31fd8005f19d1a2d092a929e2e0aaa2b3471852ee0ec11d91fb3bbc9f9",
+      "admin.update_user": "58a7427c2abaa275028bf3c1effec176807c62f48ec1dc75e8f1ebb627fae14c"
+    },
+    "yandex_calendar": {
+      "calendar.create_event": "302b15c742aaead6a2b71d962a61e6add134f7d8077c520cbb3f0832f15b9dc1",
+      "calendar.update_event": "66137624b2062dc9c494bc4aadf22fcf60f0cf0a47e235e6b99037080dfb4214",
+      "calendar.delete_event": "6d820a48913f5188e1b2a9b3db58c02da4dd5fef85b2f22f12f2d8abd1b9eade",
+      "calendar.move_event": "13f3b66f38878884f5cdfa53a1f3985bb95f6f2cfe94d3605598fc0ddaa02e9d",
+      "calendar.add_event_participants": "7857d7c04a56b6ffad5af34525786c3c3d20d4679fd7bede94fea4193dd8e30f",
+      "calendar.remove_event_participants": "3e589e9d867b1a0114573c118031790a80a917e76cf1c365f8610d95090922cb",
+      "calendar.respond_to_event": "cb27758e2d5828a4c5f82efc5350abadbefddc1ee547fcd5651c5b4f14c9edde"
+    },
+    "yandex_disk": {
+      "disk.create_folder": "0ac6b14ee21183eb4a33ab3ae2f3d8c98b33e6271043b1eba7e92a559093130b",
+      "disk.create_file": "803203492bd7e3b0e07e98e0423a7dd3d0b701b0033596eb49015f02e2361d4e",
+      "disk.copy_item": "9dafec95a188625323905ae45cbf01dabb8490ca7800f1331e750b77ac588422",
+      "disk.move_item": "14746988b31c9279fb8586d86708f0d5217c87aff043fe41d1acdb4d6cb1f7fb",
+      "disk.update_public_item_permissions": "6e49123b5caabe63eaacfa8285fdfcbdd3ae323e0b303ee72c0c9a436a466080",
+      "disk.delete_item": "9090969248b7f819db1cc4a125ebaaae49afd7fb21236b8c3f58c4cb29736055",
+      "disk.create_public_link": "c99c8d32ca2d92aacfb85a7c8a6f2813a342da1fbcbec7233ad2af928a018fd5"
+    },
+    "yandex_mail": {
+      "mail.create_draft": "6945e0518c60d7d4cbddc20aae148bc7d6fb83e5cca8e70be79775a79cbad68f",
+      "mail.update_draft": "28d6fc465a545779df2317bb33af54ba36583a963483e4709779e3df55d98d03",
+      "mail.delete_message": "0cfc4a09742bdf30b751ff24d033b512f3a251d86acc11906ef52a8dc396d961",
+      "mail.add_message_labels": "3dd4c655cd191b9251aa559ad439cc346cea8e91ea80c16331adbc7d49405611",
+      "mail.remove_message_labels": "6bcb1654ac9db87a6303d0263583299c6666baec0da6ad91201793e263d4e3f8",
+      "mail.move_messages": "7a62af54e9088f00753753e42c515629ff5db45f9ba6d69198c3cc7b718c4a78"
+    },
+    "yandex_telemost": {
+      "telemost.create_meeting": "01a0a028b61bc989c373b5610d8e51b186a4beeca1a296f94267a73ab01a09cd",
+      "telemost.update_meeting": "013c0fac7a9a4580b04a495e78402cbba41db43008f965b76266d655b3fc2b8e",
+      "telemost.update_meeting_cohosts": "c4db013710aa7ab3a4219f0ad5910b587ff81da2c0b34ce1c74ad96ba4b90509",
+      "telemost.add_meeting_cohosts": "d8caaf21f25a8216ddf3f54104472e5de5469fbcb3dd24364dc58386d5d4170b",
+      "telemost.remove_meeting_cohosts": "936b7e38a42ff155e25c4cc4257e768b1f40fe43955f156bbfbaabf70d525157"
+    }
   }
 }

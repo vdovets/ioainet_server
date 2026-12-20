@@ -232,3 +232,15 @@
 - **Hostkey:** ящик уведомлений изменён на `info@ioainet.io`; письмо в Hostkey отправлено. Агент повторил тест login (01:44–01:51, OK); письмо-уведомление в info@ не пришло (все папки 0), порты ещё закрыты — проверить «История использования»/метод уведомления в Hostkey.
 - **Глобальный план:** продолжать по плану в каждом шаге; в ответе/реестре вести все долги и спорные решения. Egress backstop реализован по ранее одобренному второму мнению (новое T3 не требовалось — дизайн уже согласован).
 - **Спорные места на подправку:** см. отчёт 50 — approver без sudo, WORM-аудит, pinning схем upstream, Perplexity-зависимость от ноутбука, SMTP-риск Hostkey, restic OAuth/перенос репо, Hostkey API IP ACL, боты в конце очереди.
+
+## 16. Решения владельца 21.12.2026 ~02:40 MSK (после отчёта 50)
+
+- **Hostkey:** «История использования» ключа есть/пишется ок; с почтой-уведомлениями разберёмся потом (низкий приоритет, в долгах). Письмо Hostkey отправлено; порты всё ещё закрыты — ждём.
+- **restic OAuth:** «возьми из проекта offlinenet.io» — приложения «backups» там не оказалось (в OAuth-консоли только 11 ioainet_io_*, в старом проекте — access_token без client_id/secret). Взято своё приложение `ioainet_io_disk+docs` (client_id/secret уже на VPS): получен refresh-токен через OAuth code-flow, rclone auto-refresh, полный бэкап OK. Долг закрыт; если нужен отдельный app «backups» — владелец даст client_id/secret.
+- **restic-репозиторий:** остаётся `ioainet-backups/restic` (перенос в `stratum-restic/ioainet_io` не делаем).
+- **SMTP Hostkey:** риск блокировки при жалобе; SMTP не единственный канал — будут ещё Telegram и Телемост; продолжаем по глобальному плану.
+- **HITL approver:** делаем — сделано (`ioainet-hitl-hardening-setup.sh`): пользователь `hitl-approver` без sudo/docker, forced-command, hash-chain + chattr +a аудит, requester-контекст, maxPending=20, pinnedSchemas v2, e2e OK.
+- **Egress healthcheck:** «у нас 2 сервера — пусть каждый мониторит друг друга» — healthcheck egress-proxy локальный `/health`, перекрёстные Kuma push-мониторы `old-host (peer)` / `ioainet-vps (peer)` + таймеры 60с (heartbeat UP).
+- **VS Code staged:** «ок, упрёмся в работе — подумаем» → пока не делаем.
+- **Боты/уведомления:** оставляем как есть пока; идём по глобальному плану.
+- **Долги §B:** делаем; закрыты restic OAuth, HITL hardening, перекрёстный мониторинг, Perplexity восстановился; остальные (host-watchdog soak/heartbeat, HITL residual, Playwright/Serena, agents-diet/links-check, план 1.3.x/5.x/6.x/7.x/8.x, SSH-уведомления, Kuma email) — дальше по плану.

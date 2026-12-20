@@ -111,8 +111,8 @@ services:
       ioainet_mcp_egress_net:
         ipv4_address: 172.21.0.11
     healthcheck:
-      # Backstop/проброс: healthcheck проверяет разрешённый CONNECT (mcp.context7.com:443) через прокси, а не только /health.
-      test: ["CMD-SHELL", "node -e \"const h=require('node:http');const r=h.request({host:'127.0.0.1',port:3128,method:'CONNECT',path:'mcp.context7.com:443'});const t=setTimeout(()=>{r.destroy();process.exit(1)},8000);r.on('connect',(res,s)=>{clearTimeout(t);s.destroy();process.exit(res.statusCode===200?0:1)});r.on('response',res=>{clearTimeout(t);res.resume();process.exit(1)});r.on('error',()=>{clearTimeout(t);process.exit(1)});r.end()\""]
+      # Локальный healthcheck (процесс/прокси живы) — без зависимости от внешнего сервиса (решение владельца 21.12: серверы мониторят друг друга).
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3128/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
       interval: 30s
       timeout: 5s
       retries: 5
