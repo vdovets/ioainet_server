@@ -1,0 +1,61 @@
+# ioainet — 4.3: code-server и наблюдение (20.12.2026)
+
+Состояние на 20.12.2026 ~06:10 MSK. Шаг 4.3 выполнен в **агентской части**: развёрнуты code-server, мониторинг и autoheal; всё за тоннелем + Authelia 2FA, портов наружу нет. Действия владельца (первые входы в Kuma/Beszel, расширения VS Code, алерты, Beszel-agent) — в конце.
+
+## Стеки (Portainer, endpoint local id=3)
+
+| Стек | id | Контейнеры | Образы (pinned digest) |
+|---|---|---|---|
+| `code` | 24 | `code` | `codercom/code-server:4.146.0` (`sha256:fc708b18…`) |
+| `monitor` | 25 | `kuma`, `dozzle`, `autoheal` | `louislam/uptime-kuma:2.5.12` (`8e4b6bef…`), `amir20/dozzle:v8.14.12` (`0df89c90…`), `willfarrell/autoheal@sha256:32c8af3a…` (pinned `latest`; тег 1.2.0 не умеет `DOCKER_SOCK=tcp://` — проверял файл) |
+| `beszel` | 26 | `beszel` (Hub) | `henrygd/beszel:0.21.2` (`b0be90bd…`) |
+
+Compose — `infra/code/docker-compose.yml`, `infra/monitor/docker-compose.yml`, `infra/beszel/docker-compose.yml`. Деплой — `scripts/ioainet-43-deploy.sh` (бэкап списков Portainer → создание → healthy → проверки → откат удалением созданных стеков). Последний успешный бэкап: `/opt/backups/43-deploy-20261220T030417Z`.
+
+## Сети и доступ
+
+- `code`: `portainer_default` (NPM + Portainer — только NPM может достучаться до `code:8080`; egress для расширений/LLM) + `ioainet_proxy_net` (будущий MCP-клиент к `mcp-gateway`). В `ioainet_net` НЕ входит — изоляция от portal/auth/dsh.
+- `kuma`: `ioainet_net` (NPM, опрос portal/auth/dsh/npm/dozzle/beszel).
+- `dozzle`: `ioainet_net` + `ioainet_proxy_net` (NPM + socket-proxy).
+- `autoheal`: только `ioainet_proxy_net`.
+- `beszel`: `ioainet_net`.
+
+Порты наружу не публикуются (`PortBindings` пуст). Единственный вход — NPM: `code.ioainet.io` → `code:8080`, `status.ioainet.io` → `kuma:3001`, `logs.ioainet.io` → `dozzle:8080`, `beszel.ioainet.io` → `beszel:8090` (хосты NPM id=11/12/13/14, LE-сертификаты id=6/10/11/12, ACL «Tunnel only» id=1, `allow_websocket_upgrade=true`, advanced_config — `infra/nginx/advanced/web-sso.conf`: `authelia-location` + `tunnel-only` + `proxy.conf` + `authelia-authrequest`, заголовки WebSocket, `proxy_buffering off`; таймауты и `proxy_http_version` берутся из `proxy.conf` — дублировать в location нельзя, nginx ругается «duplicate directive»).
+Authelia `infra/auth/configuration.yml`: добавлены правила `code/status/logs/beszel.ioainet.io: two_factor`, применено `scripts/ioainet-authelia-apply-config.sh`.
+Создание хостов — `scripts/ioainet-43-web-setup.sh` (бэкап NPM → временная роль admin агентской учётки id=2 → POST сертификатов/хостов → возврат `roles=[]` → проверки; бэкап `/opt/backups/43-web-20261220T030859Z`). Удаление хостов 4.3 без сертификатов — `scripts/ioainet-43-web-cleanup.sh` (сертификаты переиспользуются, LE rate limit).
+
+Проверено: снаружи все 4 домена → **403** (ACL); через SSH-тоннель → **302 → auth.ioainet.io**; `verify-core/infra/dsh` — OK; NPM из контейнера: `code:8080/healthz` 200, `kuma:3001` 302, `dozzle:8080` 200, `beszel:8090` 200; Beszel `/api/health` 200.
+
+## Безопасность контейнеров
+
+- Все: non-root (`code`/`kuma`/`autoheal`/`beszel` 1000:1000, `dozzle` 65532:65532), `cap_drop: ALL`, `no-new-privileges`, лимиты CPU/RAM/pids, логи json-file 10m×3, без `docker.sock`.
+- `code`, `dozzle`, `autoheal`, `beszel` — `read_only: true` + tmpfs `/tmp`; `code` дополнительно `init: true`.
+- code-server: `--auth none` — единственный вход NPM+Authelia; `--disable-telemetry --disable-update-check`; home `/opt/stacks/code/home` (1000:1000, 700), workspace `/srv/ioainet/volume` → `/home/coder/workspace`.
+- Dozzle: Docker API только через `tcp://socket-proxy-clients:2375`; `DOZZLE_ENABLE_ACTIONS=false`, `DOZZLE_ENABLE_SHELL=false`, `DOZZLE_NO_ANALYTICS=true`, `DOZZLE_AUTH_PROVIDER=none` (за Authelia); per-container allowlist `socket-proxy.allow.get/head` — только `/_ping`, `/version`, `/info`, `/containers/*`, `/events*` (без POST).
+- autoheal: `DOCKER_SOCK=tcp://socket-proxy-clients:2375`; per-container allowlist GET `/containers/json`, POST `/containers/*/restart`; лечит только контейнеры с меткой `autoheal=true`; интервал 10с, старт 30с, только running.
+- Kuma/Beszel: не root; Kuma-данные `/opt/stacks/monitor/kuma-data`, Beszel `/opt/stacks/beszel/data` (1000:1000, 700).
+
+## Проверки
+
+- Все 5 контейнеров `healthy`; `docker inspect` подтвердил: нет опубликованных портов, нет `docker.sock`, `cap_drop=["ALL"]`, non-root; сети по назначению; `read_only=true` у code/dozzle/autoheal/beszel.
+- Логи `dsh`, `mcp-proxy`, `mcp-gateway`, `authelia`, `npm`, `portal`, `portainer`, `socket-proxy*`, `code`, `kuma`, `dozzle`, `autoheal`, `beszel`: скан по шаблонам секретов (`sk-…`, `Bearer …`, `api_key=…`, `MCP_PROXY_TOKEN=…`, `password=…`) — **0 совпадений**.
+- socket-proxy-clients: per-container allowlist'ы для dozzle/autoheal зарегистрированы; запросов с 403/denied нет. Dozzle: «Connected to Docker», healthcheck OK.
+- `verify-core`, `verify-infra`, `verify-dsh` — OK (внешний скан портов 2222/80/443).
+
+## Что осталось владельцу
+
+1. **Kuma**: открыть `https://status.ioainet.io` через тоннель (`ssh -N -L 127.0.0.1:8443:127.0.0.1:443 ioainet@212.108.82.12` → `https://status.ioainet.io:8443/`), войти через Authelia 2FA, создать админа Kuma, добавить мониторы (`portal:80`, `auth:9091/health`, `dsh:3080`, `kuma:3001`, `dozzle:8080`, `beszel:8090/api/health`, `npm:80`, push-мониторы для code/mcp-gateway) и уведомления: Telegram `@ioainet_tg_bot`, почта `ioainet_alert@stratum.is` (токены/пароли вводит владелец в UI). Агент админов/пароли не создаёт.
+2. **Beszel**: открыть `https://beszel.ioainet.io` через тоннель, создать админа Hub, Add System → получить `KEY`/`TOKEN`/`HUB_URL` для `beszel-agent`; после этого агент развернёт `henrygd/beszel-agent:0.21.2` (`sha256:343254226…`) отдельным сервисом (без `docker.sock`; следить, чтобы `LISTEN` не оказался опубликован наружу: только loopback/внутренняя сеть; healthcheck-скан портов обязателен). Пока развёрнут только Hub.
+3. **code-server**: открыть `https://code.ioainet.io` через тоннель+2FA; проверить UI/терминал/workspace; установка Kilo Code/Continue — только из реестра `docs/registries/vscode-plugins.md` после аудита (сейчас расширения не устанавливались); MCP в VS Code — только с узким tag-scoped токеном 1MCP (preset `vscode-ro`), all-scope CLI-токен DSH в VS Code не давать (долг).
+4. **Dozzle**: открыть `https://logs.ioainet.io` через тоннель+2FA; просмотр логов read-only, без actions/shell.
+5. **autoheal**: метки `autoheal=true` сейчас только у code/kuma/dozzle/beszel; добавить существующим стекам (dsh, mcp-proxy, mcp-gateway, authelia, npm, portal, portainer) отдельным обновлением compose (риск: autoheal имеет POST restart на любой контейнер в рамках socket-proxy allowlist — остаточный риск, см. ниже).
+
+## Остаточные риски и долги
+
+- code-server `auth=none`: защищён только NPM+Authelia; контейнер видит Portainer API (порт 9443) в `portainer_default` (учётных данных/токенов у него нет). Не добавлять code-server в `ioainet_net` и не публиковать порт.
+- autoheal: per-container allowlist разрешает POST `/containers/*/restart` для любого контейнера (id заранее неизвестен); компрометация autoheal = DoS-перезапуск. Остаточный риск принят; следующие шаги — отдельный socket-proxy/более узкий фильтр или отказ от autoheal в пользу внешнего health-watchdog.
+- HSTS у новых хостов выключен (как у dsh); включить после проверки всех поддоменов (без `includeSubDomains/preload`).
+- SQLite Kuma/Beszel попадает в restic tar'ом на работающих контейнерах (согласованность не онлайн); добавить online backup/короткий stop-start или вынести данные в staging-бэкап.
+- NPM-сессия агента действует до 2026-12-20T23:06Z; для следующих изменений NPM — `bash scripts/ioainet-npm-agent-login.sh` (нужен 2FA владельца).
+- `scripts/ioainet-43-web-setup.sh` рассчитан на чистые 4 хоста (при существующих хостах прерывается); повторный запуск — через `ioainet-43-web-cleanup.sh` (удаляет хосты, сертификаты оставляет).
+- Алерты Kuma (Telegram/почта) появятся после первого входа владельца; до этого внешнего канала алертов нет (autoheal/healthcheck — локальные).

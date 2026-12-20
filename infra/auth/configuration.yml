@@ -42,6 +42,14 @@ access_control:
       policy: 'two_factor'
     - domain: 'dsh.ioainet.io'
       policy: 'two_factor'
+    - domain: 'code.ioainet.io'
+      policy: 'two_factor'
+    - domain: 'status.ioainet.io'
+      policy: 'two_factor'
+    - domain: 'logs.ioainet.io'
+      policy: 'two_factor'
+    - domain: 'beszel.ioainet.io'
+      policy: 'two_factor'
 
 session:
   name: 'authelia_session'

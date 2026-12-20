@@ -1,0 +1,72 @@
+# Стек code (шаг 4.3): VS Code Server (официальный образ codercom/code-server 4.146.0 pinned digest).
+# Доступ: только через NPM code.ioainet.io (ACL «Tunnel only» + Authelia 2FA). Внутри code-server auth=none:
+# единственный вход — NPM в сети portainer_default (там же только NPM+Portainer); портов наружу нет.
+# Сеть: portainer_default (NPM+egress для расширений/LLM) + ioainet_proxy_net (будущий MCP-клиент к mcp-gateway).
+# Безопасность: user 1000:1000, cap_drop ALL, no-new-privileges, read_only (tmpfs /tmp), лимиты, без docker.sock.
+services:
+  code:
+    image: codercom/code-server:4.146.0@sha256:fc708b18f6c613b5a9d00f1d1801e58376d3df9c5b5de77f5c02d67b711f99c9
+    container_name: code
+    restart: unless-stopped
+    user: "1000:1000"
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    command:
+      - "--bind-addr"
+      - "0.0.0.0:8080"
+      - "--auth"
+      - "none"
+      - "--disable-telemetry"
+      - "--disable-update-check"
+    environment:
+      TZ: "Europe/Moscow"
+      HOME: "/home/coder"
+    volumes:
+      # Настройки/расширения code-server (1000:1000, 700 на хосте).
+      - /opt/stacks/code/home:/home/coder
+      # Общий workspace (как у DSH); worktree по задачам — правила владельца/агента.
+      - /srv/ioainet/volume:/home/coder/workspace
+    networks:
+      portainer_default:
+      ioainet_proxy_net:
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:8080/healthz || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+          pids: 512
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    labels:
+      autoheal: "true"
+      ioainet.stack: "code"
+      ioainet.role: "vscode-server"
+      ioainet.stage: "4"
+      ioainet.owner: "owner"
+      ioainet.managed_by: "portainer"
+      ioainet.repo: "github.com/vdovets/ioainet_server.git"
+
+networks:
+  # Сеть стека portainer: NPM + Portainer; NPM резолвит code и проксирует сюда.
+  portainer_default:
+    external: true
+    name: portainer_default
+  # Внутренняя сеть MCP-клиентов (mcp-gateway:3050, socket-proxy-clients:2375).
+  ioainet_proxy_net:
+    external: true
+    name: ioainet_proxy_net
