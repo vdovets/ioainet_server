@@ -192,3 +192,7 @@
 ## 4.5 (20.12.2026 23:40 MSK) — заметка для журнала
 
 - 22:45–23:40: NPM Advanced (проверка идемпотентно, дубли-защита), autoheal→host-watchdog, 1MCP egress-allowlist (+DNS-форвардер), HITL gate+CLI, VS Code шаг 1 (Portainer API отрезан). Проверки verify-core/infra/dsh OK; бэкапы `/opt/backups/45-*`. Долги — `docs/sessions/2026-12-20-ioainet-45.md`, `docs/ioainet-plan-tree.md` §9.
+
+## 4.6 (21.12.2026 ~00:10 MSK) — заметка для журнала
+
+- 00:00–00:10: Яндекс 360 — +6 прав (admin: passport:business, ya360_data:read_reports; security: 4 cloud_api.data.organization_settings.*), получены OAuth-токены всех 11 ioainet_io_* (secrets/yandex_ioainet_app_tokens.json), собраны доступы offlinenet (SMTP/WebDAV/5 вторых MCP-токенов/rclone), обновлён файл владельца на рабочем столе + письмо Hostkey_SMTP_тикет.txt, Диск 1 ТБ уже действует. Вопросы: Трекер (лимит приложений), ioainet_smtp, бот Телемоста.
