@@ -1,0 +1,10 @@
+[Unit]
+Description=ioainet restic backup daily 03:30 Europe/Moscow
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+Persistent=true
+Unit=ioainet-restic-backup.service
+
+[Install]
+WantedBy=timers.target

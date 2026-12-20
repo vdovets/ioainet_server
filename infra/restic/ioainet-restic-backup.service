@@ -1,0 +1,11 @@
+[Unit]
+Description=ioainet restic backup: NPM/Portainer/portal/Authelia -> local + Yandex Disk
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ioainet-backup-restic.sh
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=2h

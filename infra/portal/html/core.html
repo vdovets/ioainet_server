@@ -25,7 +25,8 @@
       <li>Portal — этот статический сайт; стек <code>portal</code> развёрнут через Portainer API, порт наружу не публикуется.</li>
       <li>Authelia 4.39.28 — SSO+2FA для <code>core.ioainet.io</code> и <code>infra.ioainet.io</code>; 2FA-вход владельцем пройден; бэкап + restore-drill Authelia: integrity ok, storage key SUCCESS, health OK.</li>
       <li>socket-proxy: стек id=5 healthy; Portainer ходит через UNIX-прокси (<code>/var/lib/ioainet/socket-proxy</code> → <code>/var/run:ro</code>), прямого <code>docker.sock</code> у Portainer нет; внутренний TCP-прокси 2375 — только в сети <code>ioainet_proxy_net</code>.</li>
-      <li>Дальше по плану: restic-бэкапы, DSH.</li>
+      <li>Бэкапы: restic ежедневно 03:30 (локальный репозиторий + Яндекс Диск, offsite), retention 7д/4н/6м; restore-drill из offsite выполнен (25с, integrity ok); алерт внешнего канала — на этапе наблюдения.</li>
+      <li>Дальше по плану: DSH, 1MCP, code-server, наблюдение.</li>
       <li>Долг (владелец + агент): дополнительно закрыть <code>core</code> NPM Access List (логин/пароль) позже — см. <a href="plan.html">план</a>.</li>
     </ul>
     <h2>Этапы</h2>

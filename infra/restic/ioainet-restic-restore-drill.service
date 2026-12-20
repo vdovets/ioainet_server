@@ -1,0 +1,11 @@
+[Unit]
+Description=ioainet restic restore-drill from Yandex Disk (offsite) into isolated dir
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ioainet-restic-restore-drill.sh
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=2h

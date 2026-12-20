@@ -1,0 +1,10 @@
+[Unit]
+Description=ioainet restic restore-drill monthly (1st day 04:30 Europe/Moscow)
+
+[Timer]
+OnCalendar=*-*-01 04:30:00
+Persistent=true
+Unit=ioainet-restic-restore-drill.service
+
+[Install]
+WantedBy=timers.target
