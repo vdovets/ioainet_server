@@ -1,25 +1,26 @@
-# Промт новой сессии ioainet (21.12.2026 ~00:10 MSK)
+# Промт новой сессии ioainet (21.12.2026 ~00:55 MSK)
 
 Продолжи ioainet. Сначала прочитай:
-- `docs/sessions/2026-12-21-ioainet-46.md` (итог 20.12/21.12: Яндекс 360 доступы/токены/offlinenet/Hostkey/Диск)
-- `docs/sessions/2026-12-20-ioainet-45.md` (итог 4.5 и все долги), `docs/sessions/2026-12-20-next-session-prompt.md`
-- `docs/ioainet-plan-tree.md` §9–11, `docs/yandex-360-apps-map.md`
-- `docs/ioainet-mcp.md` §11, `docs/ioainet-monitoring.md` §4.5
+- `docs/sessions/2026-12-21-ioainet-47.md` (итог: Hostkey, ioainet_smtp, бот Телемоста, NPM cleanup, ssh.socket, GitHub-инструкция)
+- `docs/sessions/2026-12-21-ioainet-46.md`, `docs/sessions/2026-12-20-ioainet-45.md`
+- `docs/ioainet-plan-tree.md` §9–12, `docs/yandex-360-apps-map.md`, `docs/ioainet-telemost-bot-scenarios.md`
+- `docs/ioainet-hostkey-smtp-ticket.md`, `docs/ioainet-mcp.md` §11, `docs/ioainet-monitoring.md` §4.5
 
-Состояние: репо `/root/ioainet_io`, main (последний коммит 4.6 — см. git log); VPS `212.108.82.12:2222` (`ioainet`, ключ `/root/ioainet_server_key`), push — deploy key `/root/ioainet_deploy_key`; старый хост offlinenet — `agent@172.20.0.1:2222` через `/run/secrets/ssh/id_ed25519_stratum` (только чтение). Секреты не печатать/не коммитить; админ-операции — скриптами (бэкап→проверка→откат); T3 — второе мнение Perplexity (`mcp__gateway__mcp_call`, server `laptop`, tool `sensor_ask`, sanitized), ответ в `docs/sessions`.
+Состояние: репо `/root/ioainet_io`, main (посл. коммит 4.7 — git log); VPS `212.108.82.12:2222` (`ioainet`, ключ `/root/ioainet_server_key`), push — deploy key `/root/ioainet_deploy_key`; старый хост offlinenet — `agent@172.20.0.1:2222` через `/run/secrets/ssh/id_ed25519_stratum`; ноутбук владельца — SSH-тоннель 8411 (`var/laptop-ps.sh`, `var/laptop-pull.sh`). Секреты не печатать/не коммитить; админ-операции — скриптами (бэкап→проверка→откат); T3 — второе мнение Perplexity (`mcp__gateway__mcp_call`, server `laptop`, tool `sensor_ask`, sanitized), ответ в `docs/sessions`.
 
-Сделано 20.12 23:45–21.12 00:10 (не переделывать):
-- Яндекс 360: +6 прав (admin: passport:business, ya360_data:read_reports → 23; security: cloud_api.data.organization_settings.{secure_domains,inactivity_timeout}.{read,write} → 17), сохранено и проверено. Получены OAuth-токены всех 11 приложений `ioainet_io_*` (включая новые права): `secrets/yandex_ioainet_app_tokens.json`, проверено `login.yandex.ru/info` 200 stratum@stratum.is. Старые MCP-токены (`secrets/yandex360_tokens.txt`) не менялись.
-- Offlinenet: SMTP/WebDAV (`secrets/yandex_offlinenet_smtp.env`, `secrets/yandex_offlinenet_webdav.env`), 5 вторых MCP-токенов (`secrets/yandex_offlinenet_tokens.txt`), rclone (`secrets/yandex_offlinenet_rclone.conf`); дубликаты (/root/yandex-token, spiral-gateway, rclone access) не добавлялись.
-- Файл владельца на рабочем столе обновлён: `Yandex доступы_внешних приложений.txt` (+бэкап `.bak-20261221.txt`), письмо `Hostkey_SMTP_тикет.txt` (готово к отправке владельцем). Карта `docs/yandex-360-apps-map.md` обновлена.
-- Диск: 1 ТБ расширил сам владелец (не агент); проверено API: total 1 104 880 336 896 (~1.1 ТБ), занято 44.8 ГБ, свободно 1.06 ТБ — действий не требуется.
-- Трекер: отдельное приложение создать нельзя — лимит приложений достигнут (в списке 11 ioainet_io_*, счётчик 18); права tracker:read/write доступны.
-- autoheal→host-watchdog, 1MCP egress-allowlist (+DNS), HITL gate/CLI, VS Code шаг 1 (Portainer API отрезан), NPM Advanced проверка/дубли-защита — сделано в 4.5, см. `docs/sessions/2026-12-20-ioainet-45.md`.
+Сделано 21.12 00:20–00:55 (не переделывать):
+- Hostkey ответ разобран: нужны A-запись (вариант `mail.stratum.is`→212.108.82.12 в icedns, или `mailer.ioainet.io`→212.108.82.12 в reg.ru), PTR в панели Hostkey и ответ с причиной/доменом. Шаги и текст — `docs/ioainet-hostkey-smtp-ticket.md`, `Hostkey_SMTP_тикет.txt` на рабочем столе; A/PTR — блокер доступа (у агента нет icedns/reg.ru/Hostkey-панели).
+- ioainet_smtp создан (Почта•IMAP/POP3/SMTP): `secrets/yandex_ioainet_smtp.env`, метаданные `secrets/yandex_app_passwords.json`, файл владельца; AUTH проверить после открытия портов.
+- Бот `ioainet_io_bot` создан: bot_id `7640ce06-82fd-98d7-4a79-0ed98745f7a6`, login `yndx-mssngr-EZNdN4luDU-bot`, org 8682704; токен `secrets/telemost_bot.json`; `self/get` 200, webhook нет, внешние чаты off. Сценарии и «один/два бота» — `docs/ioainet-telemost-bot-scenarios.md` (рекомендация: один бот + allowlist в relay; второй — по необходимости).
+- Трекер — не нужен (решение владельца).
+- NPM DB cleanup выполнен: удалены 6 soft-deleted строк (id 2,6,7,8,9,10) + `.conf.err`; бэкап `/opt/backups/npm-db-cleanup-20261220T212718Z`; 8 активных хостов, nginx -t ok, снаружи 403; скрипт `scripts/ioainet-npm-db-cleanup-setup.sh`.
+- ssh.socket drop-in fix: `ListenStream=2222`, бэкап `/opt/backups/ssh-socket-fix-20261220T212736Z`, verify чисто; скрипт `scripts/ioainet-ssh-socket-fix-setup.sh`.
+- GitHub-инструкция владельцу (social preview через вход в Chrome `chrome-core`/вручную; fine-grained PAT в `C:\Users\vdove\ioainet\github_token.txt`) — в `docs/sessions/2026-12-21-ioainet-47.md`.
 
 Следующие шаги (по порядку):
-1. Проверить плановую ротацию 1MCP после 21.12 04:10 MSK: `/var/lib/ioainet/mcp-token-status.json`, сессии, `/opt/stacks/mcp-proxy/secrets/vscode-ro-token`, 1MCP (9 серверов+hitl), egress/hitl; при необходимости тестовый rotate.
-2. Решения владельца (спросить/получить): Трекер — (а) добавить tracker:read/write в ioainet_io_admin, (б) удалить старое приложение и создать ioainet_io_tracker, (в) не нужно; пароль приложения `ioainet_smtp` (создать в браузере сейчас/позже); бот Телемоста в admin.yandex.ru/bot-platform (по «да»); ответ Hostkey по SMTP-тикету (файл на рабочем столе).
-3. Продолжить глобальный план: VS Code staged (короткоживущий токен 1MCP + аудит gateway; Tier R — один из Kilo Code/Continue после аудита из `docs/registries/vscode-plugins.md`; Perplexity с лимитами; Tier W → HITL-очередь; карантинная память; red-team; auth внутри code-server; all-scope/all-tools не давать).
-4. Закрыть долги: NPM мусорные строки БД (id 2, 6–10 `.err`) с бэкапом; HITL approver без sudo, WORM-аудит, requester-id, pinning схем upstream, лимит pending, red-team; egress DOCKER-USER для egress-proxy/egress-dns/relay (443/DNS; relay→172.21.0.1:8410); host-watchdog Kuma heartbeat/soak 24ч; ssh.socket warning.
-5. Дождаться владельца: SMTP Hostkey (тикет отправлен?), GitHub social preview (вход в GitHub в Chrome/вручную), restic своё OAuth-приложение «backups» и решение о переносе restic-репо на Диск.
-6. В конце: отчёт, обновить `docs/ioainet-plan-tree.md` §9–11 и docs/sessions, коммит+push; «Простыми словами» и «Без ИИ».
+1. Узнать у владельца: добавлены ли A+PTR и отправлен ли ответ Hostkey (или выдать доступ к icedns/reg.ru и панели Hostkey). После — проверить порты 465/587 с нового VPS, AUTH с `ioainet_smtp`, тест Kuma; при отказе — T3-релей/внешний SMTP.
+2. Проверить плановую ротацию 1MCP после 21.12 04:10 MSK (`/var/lib/ioainet/mcp-token-status.json`, сессии, vscode-ro, 9 серверов+hitl, egress/hitl).
+3. Бот: T3-второе мнение; `telemost-bot-relay` (read_only, cap_drop, секрет вебхука/подпись, allowlist, rate-limit) + NPM-хост `hooks.ioainet.io` + push-монитор Kuma; webhook `self/update`; тест sendText владельцу; затем DSH API/HITL-кнопки и часть алертов Kuma.
+4. GitHub: если владелец зашёл в GitHub в Chrome — загрузить `assets/stratum/branding/github-social-preview-1280x640.png`; если дан PAT — забрать из `C:\Users\vdove\ioainet\github_token.txt` в секреты и применить.
+5. Закрывать остальные долги §9: VS Code staged (токен/аудит/Tier R/Tier W+HITL/red-team), HITL approver без sudo/WORM/pinning/лимит pending, egress DOCKER-USER для egress-proxy/egress-dns/relay, host-watchdog Kuma heartbeat/soak, restic OAuth «backups»/перенос на Диск, Playwright/Serena, план 1.3.x/5.x/6.x/7.x/8.x, Telegram, SSH-уведомления, Kuma-монитор code.ioainet.io, бот-алерты, agents-diet/links-check.
+6. В конце: отчёт, обновить `docs/ioainet-plan-tree.md` §9–12 и docs/sessions, коммит+push; «Простыми словами» и «Без ИИ».

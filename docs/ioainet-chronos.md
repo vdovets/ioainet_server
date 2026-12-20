@@ -196,3 +196,7 @@
 ## 4.6 (21.12.2026 ~00:10 MSK) — заметка для журнала
 
 - 00:00–00:10: Яндекс 360 — +6 прав (admin: passport:business, ya360_data:read_reports; security: 4 cloud_api.data.organization_settings.*), получены OAuth-токены всех 11 ioainet_io_* (secrets/yandex_ioainet_app_tokens.json), собраны доступы offlinenet (SMTP/WebDAV/5 вторых MCP-токенов/rclone), обновлён файл владельца на рабочем столе + письмо Hostkey_SMTP_тикет.txt, Диск 1 ТБ расширил сам владелец (не агент; подтверждено API). Вопросы: Трекер (лимит приложений), ioainet_smtp, бот Телемоста.
+
+## 4.7 (21.12.2026 ~00:50 MSK) — заметка для журнала
+
+- 00:20–00:50: Hostkey ответ разобран (нужны A+PTR+ответ; шаги/текст в Hostkey_SMTP_тикет.txt и hostkey-doc); ioainet_smtp создан (secrets/yandex_ioainet_smtp.env); бот ioainet_io_bot создан (secrets/telemost_bot.json, self/get 200, сценарии docs/ioainet-telemost-bot-scenarios.md); Трекер — не нужен; закрыты NPM DB cleanup (6 строк + .conf.err, nginx -t ok) и ssh.socket quote fix; GitHub-инструкция — в docs/sessions/2026-12-21-ioainet-47.md.
