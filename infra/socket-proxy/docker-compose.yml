@@ -1,0 +1,123 @@
+# Стек socket-proxy (шаг 3.2): ограниченный Docker API вместо сырого /var/run/docker.sock.
+# 1) socket-proxy — UNIX-сокет /socket/docker.sock (каталог /var/lib/ioainet/socket-proxy),
+#    его монтирует Portainer как /var/run:ro и продолжает ходить на /var/run/docker.sock,
+#    поэтому локальный endpoint и все стеки Portainer сохраняются.
+#    Allowlist для Portainer: контейнеры/образы/сети/тома/события/инфо/версия/exec/build;
+#    swarm/plugins/secrets/configs/nodes/services — запрещены (405/403).
+# 2) socket-proxy-clients — TCP 2375 только во внутренней сети ioainet_proxy_net;
+#    наружу не публикуется; права клиентов (Dozzle/Kuma/autoheal) задаются метками
+#    socket-proxy.allow.* на контейнерах-клиентах (per-container allowlists).
+services:
+  socket-proxy:
+    # Wollomatic socket-proxy 1.14.0 (multi-arch digest), from-scratch образ; MIT/Apache-2.0.
+    image: wollomatic/socket-proxy:1.14.0@sha256:fead157c4de4092461267092be49c993c2e6dd296a54c89ed04b8c870016b045
+    container_name: socket-proxy
+    # uid 65534 = nobody образа; gid 987 = группа docker хоста (доступ к /var/run/docker.sock :ro).
+    user: "65534:987"
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      ioainet.stack: "socket-proxy"
+      ioainet.role: "docker-api-filter-portainer"
+      ioainet.stage: "3"
+      ioainet.owner: "owner"
+      ioainet.managed_by: "portainer"
+      ioainet.repo: "github.com/vdovets/ioainet_server.git"
+    command:
+      - '-loglevel=info'
+      - '-proxysocketendpoint=/socket/docker.sock'
+      - '-proxysocketendpointfilemode=0600'
+      - '-allowhealthcheck'
+      - '-watchdoginterval=3600'
+      - '-stoponwatchdog'
+      - '-shutdowngracetime=5'
+      - '-allowGET=(/v[0-9.]+)?/(_ping|version|info|events.*|containers.*|images.*|networks.*|volumes.*|distribution.*|system/df|exec.*)'
+      - '-allowHEAD=(/v[0-9.]+)?/(_ping|version)'
+      - '-allowPOST=(/v[0-9.]+)?/(containers/.*|exec/.*|images/.*|build|build/.*|networks/.*|volumes/.*)'
+      - '-allowPUT=(/v[0-9.]+)?/(containers/.*|images/.*|networks/.*|volumes/.*)'
+      - '-allowDELETE=(/v[0-9.]+)?/(containers/.*|images/.*|networks/.*|volumes/.*)'
+    volumes:
+      # Сырой сокет Docker — только :ro внутрь прокси.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # Каталог с фильтрованным UNIX-сокетом; общий с Portainer (монтируется в него как /var/run:ro).
+      - /var/lib/ioainet/socket-proxy:/socket
+    networks:
+      - ioainet_proxy_net
+    healthcheck:
+      test: ["CMD", "./healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 64M
+          pids: 32
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  socket-proxy-clients:
+    image: wollomatic/socket-proxy:1.14.0@sha256:fead157c4de4092461267092be49c993c2e6dd296a54c89ed04b8c870016b045
+    container_name: socket-proxy-clients
+    user: "65534:987"
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      ioainet.stack: "socket-proxy"
+      ioainet.role: "docker-api-filter-clients"
+      ioainet.stage: "3"
+      ioainet.owner: "owner"
+      ioainet.managed_by: "portainer"
+      ioainet.repo: "github.com/vdovets/ioainet_server.git"
+    command:
+      - '-loglevel=info'
+      - '-listenip=0.0.0.0'
+      - '-proxyport=2375'
+      - '-proxycontainername=socket-proxy-clients'
+      - '-allowhealthcheck'
+      - '-watchdoginterval=3600'
+      - '-stoponwatchdog'
+      - '-shutdowngracetime=5'
+    expose:
+      - "2375"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - ioainet_proxy_net
+    healthcheck:
+      test: ["CMD", "./healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 64M
+          pids: 32
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  # Внутренняя сеть без выхода наружу: только прокси и будущие клиенты (Dozzle/Kuma/autoheal).
+  ioainet_proxy_net:
+    name: ioainet_proxy_net
+    driver: bridge
+    internal: true

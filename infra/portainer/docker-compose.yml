@@ -15,8 +15,10 @@ services:
     volumes:
       # Данные Portainer (БД, пользователи, 2FA, стеки) — входит в бэкап.
       - portainer_data:/data
-      # Docker API для управления стеками; на этапе 3.2 (socket-proxy) заменить на прокси.
-      - /var/run/docker.sock:/var/run/docker.sock
+      # Docker API — только через ограниченный socket-proxy (шаг 3.2): каталог с UNIX-сокетом
+      # /var/lib/ioainet/socket-proxy/docker.sock монтируется как /var/run:ro; Portainer по-прежнему
+      # ходит на /var/run/docker.sock, поэтому локальный endpoint и все стеки сохраняются.
+      - /var/lib/ioainet/socket-proxy:/var/run:ro
     # Проверка живости: в образе Portainer CE 2.45.6 нет shell/wget/curl (только бинарник),
     # поэтому проверяем сам бинарник; HTTP-статус :9443 проверяется снаружи (setup-pm/health-smoke).
     healthcheck:

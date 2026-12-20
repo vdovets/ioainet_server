@@ -19,6 +19,7 @@
       <li><strong>nginx</strong> — Nginx Proxy Manager 2.17.1 (pinned digest); 80/443 публично, 81 — loopback.</li>
       <li><strong>portal</strong> — nginx 1.27-alpine (pinned digest); внутренняя сеть <code>ioainet_net</code>, наружу не публикуется.</li>
       <li><strong>auth</strong> — Authelia 4.39.28 (pinned digest); SSO+2FA для core/infra; порт не публикуется.</li>
+      <li><strong>socket-proxy</strong> — wollomatic/socket-proxy 1.14.0 (pinned digest); UNIX-прокси для Portainer (<code>/var/lib/ioainet/socket-proxy/docker.sock</code>) + внутренний TCP 2375 в сети <code>ioainet_proxy_net</code>; наружу не публикуется.</li>
     </ul>
     <p>Полная карта — <code>docs/ioainet-stacks.md</code>.</p>
   </main>
