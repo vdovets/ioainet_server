@@ -195,4 +195,4 @@
 
 ## 4.6 (21.12.2026 ~00:10 MSK) — заметка для журнала
 
-- 00:00–00:10: Яндекс 360 — +6 прав (admin: passport:business, ya360_data:read_reports; security: 4 cloud_api.data.organization_settings.*), получены OAuth-токены всех 11 ioainet_io_* (secrets/yandex_ioainet_app_tokens.json), собраны доступы offlinenet (SMTP/WebDAV/5 вторых MCP-токенов/rclone), обновлён файл владельца на рабочем столе + письмо Hostkey_SMTP_тикет.txt, Диск 1 ТБ уже действует. Вопросы: Трекер (лимит приложений), ioainet_smtp, бот Телемоста.
+- 00:00–00:10: Яндекс 360 — +6 прав (admin: passport:business, ya360_data:read_reports; security: 4 cloud_api.data.organization_settings.*), получены OAuth-токены всех 11 ioainet_io_* (secrets/yandex_ioainet_app_tokens.json), собраны доступы offlinenet (SMTP/WebDAV/5 вторых MCP-токенов/rclone), обновлён файл владельца на рабочем столе + письмо Hostkey_SMTP_тикет.txt, Диск 1 ТБ расширил сам владелец (не агент; подтверждено API). Вопросы: Трекер (лимит приложений), ioainet_smtp, бот Телемоста.

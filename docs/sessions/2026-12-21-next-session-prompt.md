@@ -12,7 +12,7 @@
 - Яндекс 360: +6 прав (admin: passport:business, ya360_data:read_reports → 23; security: cloud_api.data.organization_settings.{secure_domains,inactivity_timeout}.{read,write} → 17), сохранено и проверено. Получены OAuth-токены всех 11 приложений `ioainet_io_*` (включая новые права): `secrets/yandex_ioainet_app_tokens.json`, проверено `login.yandex.ru/info` 200 stratum@stratum.is. Старые MCP-токены (`secrets/yandex360_tokens.txt`) не менялись.
 - Offlinenet: SMTP/WebDAV (`secrets/yandex_offlinenet_smtp.env`, `secrets/yandex_offlinenet_webdav.env`), 5 вторых MCP-токенов (`secrets/yandex_offlinenet_tokens.txt`), rclone (`secrets/yandex_offlinenet_rclone.conf`); дубликаты (/root/yandex-token, spiral-gateway, rclone access) не добавлялись.
 - Файл владельца на рабочем столе обновлён: `Yandex доступы_внешних приложений.txt` (+бэкап `.bak-20261221.txt`), письмо `Hostkey_SMTP_тикет.txt` (готово к отправке владельцем). Карта `docs/yandex-360-apps-map.md` обновлена.
-- Диск: уже 1.1 ТБ (total 1 104 880 336 896; занято 44.8 ГБ; свободно 1.06 ТБ) — действий не требуется.
+- Диск: 1 ТБ расширил сам владелец (не агент); проверено API: total 1 104 880 336 896 (~1.1 ТБ), занято 44.8 ГБ, свободно 1.06 ТБ — действий не требуется.
 - Трекер: отдельное приложение создать нельзя — лимит приложений достигнут (в списке 11 ioainet_io_*, счётчик 18); права tracker:read/write доступны.
 - autoheal→host-watchdog, 1MCP egress-allowlist (+DNS), HITL gate/CLI, VS Code шаг 1 (Portainer API отрезан), NPM Advanced проверка/дубли-защита — сделано в 4.5, см. `docs/sessions/2026-12-20-ioainet-45.md`.
 
