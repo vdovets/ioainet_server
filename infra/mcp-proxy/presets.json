@@ -3,23 +3,71 @@
   "presets": {
     "vscode-ro": {
       "name": "vscode-ro",
-      "description": "Read-only preset for code-server/Kilo Code: docs (Context7) + sequential thinking.",
+      "description": "Read-only preset for code-server/Kilo Code: docs (Context7) + sequential thinking. No Yandex 360 or Perplexity.",
       "strategy": "or",
       "tagQuery": {
         "$or": [{ "tag": "docs" }, { "tag": "thinking" }]
       },
       "created": "2026-12-20T02:30:00.000Z",
-      "lastModified": "2026-12-20T02:30:00.000Z"
+      "lastModified": "2026-12-20T16:00:00.000Z"
     },
     "dsh": {
       "name": "dsh",
-      "description": "Preset for DSH (primary agent): all MCP servers tagged dsh (current: docs + thinking).",
+      "description": "Preset for DSH (primary agent): all MCP servers tagged dsh (docs, thinking, Yandex 360, Perplexity).",
       "strategy": "or",
       "tagQuery": {
         "$or": [{ "tag": "dsh" }]
       },
       "created": "2026-12-20T02:30:00.000Z",
-      "lastModified": "2026-12-20T02:30:00.000Z"
+      "lastModified": "2026-12-20T16:00:00.000Z"
+    },
+    "yandex-disk": {
+      "name": "yandex-disk",
+      "description": "Yandex 360 Disk MCP only (DSH scope).",
+      "strategy": "or",
+      "tagQuery": { "$or": [{ "tag": "yandex-disk" }] },
+      "created": "2026-12-20T16:00:00.000Z",
+      "lastModified": "2026-12-20T16:00:00.000Z"
+    },
+    "yandex-calendar": {
+      "name": "yandex-calendar",
+      "description": "Yandex 360 Calendar MCP only (DSH scope).",
+      "strategy": "or",
+      "tagQuery": { "$or": [{ "tag": "yandex-calendar" }] },
+      "created": "2026-12-20T16:00:00.000Z",
+      "lastModified": "2026-12-20T16:00:00.000Z"
+    },
+    "yandex-mail": {
+      "name": "yandex-mail",
+      "description": "Yandex 360 Mail MCP only (DSH scope).",
+      "strategy": "or",
+      "tagQuery": { "$or": [{ "tag": "yandex-mail" }] },
+      "created": "2026-12-20T16:00:00.000Z",
+      "lastModified": "2026-12-20T16:00:00.000Z"
+    },
+    "yandex-telemost": {
+      "name": "yandex-telemost",
+      "description": "Yandex 360 Telemost MCP only (DSH scope).",
+      "strategy": "or",
+      "tagQuery": { "$or": [{ "tag": "yandex-telemost" }] },
+      "created": "2026-12-20T16:00:00.000Z",
+      "lastModified": "2026-12-20T16:00:00.000Z"
+    },
+    "yandex-admin": {
+      "name": "yandex-admin",
+      "description": "Yandex 360 Admin MCP only (DSH scope).",
+      "strategy": "or",
+      "tagQuery": { "$or": [{ "tag": "yandex-admin" }] },
+      "created": "2026-12-20T16:00:00.000Z",
+      "lastModified": "2026-12-20T16:00:00.000Z"
+    },
+    "perplexity": {
+      "name": "perplexity",
+      "description": "Perplexity sensor via laptop relay only (DSH scope).",
+      "strategy": "or",
+      "tagQuery": { "$or": [{ "tag": "perplexity" }] },
+      "created": "2026-12-20T16:00:00.000Z",
+      "lastModified": "2026-12-20T16:00:00.000Z"
     }
   }
 }

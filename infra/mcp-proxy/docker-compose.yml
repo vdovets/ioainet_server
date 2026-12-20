@@ -36,6 +36,12 @@ services:
       # Телеметрия выключена.
       DO_NOT_TRACK: "1"
       ONE_MCP_LOG_LEVEL: "info"
+      # OAuth-токены Yandex 360 приходят из env стека Portainer (в git только ${VAR}-ссылки).
+      YANDEX_DISK_TOKEN: "${YANDEX_DISK_TOKEN}"
+      YANDEX_CALENDAR_TOKEN: "${YANDEX_CALENDAR_TOKEN}"
+      YANDEX_MAIL_TOKEN: "${YANDEX_MAIL_TOKEN}"
+      YANDEX_TELEMOST_TOKEN: "${YANDEX_TELEMOST_TOKEN}"
+      YANDEX_ADMIN_TOKEN: "${YANDEX_ADMIN_TOKEN}"
     volumes:
       # mcp.json, config.toml, presets.json (без секретов; 600 на хосте) — каталог writable для hot-reload/бэкапов.
       - /opt/stacks/mcp-proxy/config:/config
@@ -121,6 +127,53 @@ services:
       ioainet.owner: "owner"
       ioainet.managed_by: "portainer"
       ioainet.repo: "github.com/vdovets/ioainet_server.git"
+  perplexity-relay:
+    # 4.4: локальный relay для Perplexity (ноутбук → reverse SSH → 172.21.0.1:8410).
+    # Прокси отдаёт 4 стабильных мета-инструмента и отвечает даже при выключенном ноутбуке
+    # (initialize/tools/list — локально; tools/call — с таймаутом и понятной ошибкой).
+    # Использует тот же pinned-образ (node внутри), код — отдельный read-only файл.
+    image: ioainet/mcp-proxy:0.41.0
+    container_name: perplexity-relay
+    restart: unless-stopped
+    user: "1000:1000"
+    entrypoint: ["node", "/app/perplexity-relay.mjs"]
+    command: ["--host", "0.0.0.0", "--port", "8410", "--upstream", "http://172.21.0.1:8410/mcp"]
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    volumes:
+      - /opt/stacks/mcp-proxy/relay/perplexity-relay.mjs:/app/perplexity-relay.mjs:ro
+    networks:
+      - ioainet_proxy_net
+      - ioainet_mcp_egress_net
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:8410/',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'initialize',params:{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'hc',version:'1'}}})}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.1"
+          memory: 64M
+          pids: 64
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    labels:
+      autoheal: "true"
+      ioainet.stack: "mcp-proxy"
+      ioainet.role: "perplexity-relay"
+      ioainet.stage: "4"
+      ioainet.owner: "owner"
+      ioainet.managed_by: "portainer"
 
 networks:
   # Внутренняя сеть без выхода в интернет (создана ранее socket-proxy стеком).

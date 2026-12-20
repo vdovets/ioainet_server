@@ -15,6 +15,41 @@
       "args": [],
       "tags": ["ro", "thinking", "vscode-ro", "dsh"],
       "inheritParentEnv": false
+    },
+    "yandex_disk": {
+      "type": "http",
+      "url": "https://mcp.360.yandex.net/v1/disk/mcp",
+      "headers": { "Authorization": "OAuth ${YANDEX_DISK_TOKEN}" },
+      "tags": ["ro", "yandex", "yandex-disk", "dsh"]
+    },
+    "yandex_calendar": {
+      "type": "http",
+      "url": "https://mcp.360.yandex.net/v1/calendar/mcp",
+      "headers": { "Authorization": "OAuth ${YANDEX_CALENDAR_TOKEN}" },
+      "tags": ["ro", "yandex", "yandex-calendar", "dsh"]
+    },
+    "yandex_mail": {
+      "type": "http",
+      "url": "https://mcp.360.yandex.net/v1/mail/mcp",
+      "headers": { "Authorization": "OAuth ${YANDEX_MAIL_TOKEN}" },
+      "tags": ["ro", "yandex", "yandex-mail", "dsh"]
+    },
+    "yandex_telemost": {
+      "type": "http",
+      "url": "https://mcp.360.yandex.net/v1/telemost/mcp",
+      "headers": { "Authorization": "OAuth ${YANDEX_TELEMOST_TOKEN}" },
+      "tags": ["ro", "yandex", "yandex-telemost", "dsh"]
+    },
+    "yandex_admin": {
+      "type": "http",
+      "url": "https://mcp.360.yandex.net/v1/admin/mcp",
+      "headers": { "Authorization": "OAuth ${YANDEX_ADMIN_TOKEN}" },
+      "tags": ["ro", "yandex", "yandex-admin", "dsh"]
+    },
+    "perplexity": {
+      "type": "http",
+      "url": "http://perplexity-relay:8410/mcp",
+      "tags": ["ro", "perplexity", "dsh"]
     }
   }
 }

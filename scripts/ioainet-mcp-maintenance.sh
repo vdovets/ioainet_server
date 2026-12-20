@@ -111,9 +111,11 @@ case "$MODE" in
     api_raw GET "/stacks/$STACK_ID/file"; [ "$API_CODE" = "200" ] || { echo "GET stack file HTTP ${API_CODE:-нет}" >&2; exit 1; }
     OLD_CONTENT="$(printf '%s' "$API_BODY" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{process.stdout.write(JSON.parse(s).StackFileContent||"")})')"
     [ -n "$OLD_CONTENT" ] || { echo "пустой stack-файл" >&2; exit 1; }
-    OLD_PAYLOAD="$(STACK_FILE="$OLD_CONTENT" node -e 'process.stdout.write(JSON.stringify({stackFileContent:process.env.STACK_FILE,env:[],prune:false}))')"
+    api_raw GET "/stacks/$STACK_ID"; [ "$API_CODE" = "200" ] || { echo "GET stack HTTP ${API_CODE:-нет}" >&2; exit 1; }
+    printf '%s' "$API_BODY" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{const j=JSON.parse(s);process.stdout.write(JSON.stringify(j.Env||[]))})' > "$TMPD/env.json"
+    OLD_PAYLOAD="$(STACK_FILE="$OLD_CONTENT" ENV_FILE="$TMPD/env.json" node -e 'const fs=require("fs");process.stdout.write(JSON.stringify({stackFileContent:process.env.STACK_FILE,env:JSON.parse(fs.readFileSync(process.env.ENV_FILE,"utf8")),prune:false}))')"
     NEW_CONTENT="$(cat "$COMPOSE_FILE")"
-    NEW_PAYLOAD="$(STACK_FILE="$NEW_CONTENT" node -e 'process.stdout.write(JSON.stringify({stackFileContent:process.env.STACK_FILE,env:[],prune:false}))')"
+    NEW_PAYLOAD="$(STACK_FILE="$NEW_CONTENT" ENV_FILE="$TMPD/env.json" node -e 'const fs=require("fs");process.stdout.write(JSON.stringify({stackFileContent:process.env.STACK_FILE,env:JSON.parse(fs.readFileSync(process.env.ENV_FILE,"utf8")),prune:false}))')"
     echo "[2/4] PUT stack $STACK_NAME (id=$STACK_ID)"
     api_raw PUT "/stacks/$STACK_ID?endpointId=$EP_ID" "$NEW_PAYLOAD"
     case "$API_CODE" in 200|201) ;; *) echo "PUT stack HTTP ${API_CODE:-нет} $(printf '%s' "$API_BODY" | head -c 300)" >&2; exit 1 ;; esac
