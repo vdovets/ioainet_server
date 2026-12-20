@@ -16,6 +16,7 @@ SSH_OPTS=(-p "$SSH_PORT" -i "$SSH_KEY" -o UserKnownHostsFile="${KNOWN_HOSTS:-$RO
 export DOMAIN=${DOMAIN:-core.ioainet.io}
 export AUTH_DOMAIN=${AUTH_DOMAIN:-auth.ioainet.io}
 export INFRA_DOMAIN=${INFRA_DOMAIN:-infra.ioainet.io}
+export DSH_DOMAIN=${DSH_DOMAIN:-dsh.ioainet.io}
 
 ssh_run() { ssh "${SSH_OPTS[@]}" "$SSH_USER@$SSH_HOST" "$@"; }
 journal() { mkdir -p "$ROOT/var"; printf '%s npm-owner-advanced: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" >> "$ROOT/var/ops-journal.log" || true; }
@@ -23,7 +24,8 @@ umask 077
 CORE_ADV="$(cat "$ROOT/infra/nginx/advanced/core.conf")"
 AUTH_ADV="$(cat "$ROOT/infra/nginx/advanced/auth.conf")"
 INFRA_ADV="$(cat "$ROOT/infra/nginx/advanced/infra.conf")"
-export CORE_ADV AUTH_ADV INFRA_ADV
+DSH_ADV="$(cat "$ROOT/infra/nginx/advanced/dsh.conf")"
+export CORE_ADV AUTH_ADV INFRA_ADV DSH_ADV
 
 # --- вход администратора NPM (скрытый ввод; ничего не печатается)
 read -r -p "Email администратора NPM [vdovets@gmail.com]: " EMAIL
@@ -50,7 +52,7 @@ echo "Вход администратора NPM выполнен (токен н�
 RDIR="$(ssh_run 'mktemp -d /tmp/ioainet-npm.XXXXXX')"
 printf 'Authorization: Bearer %s\n' "$TOKEN" | ssh_run "umask 077; cat > '$RDIR/hdr'"
 unset TOKEN
-AUTH_APPLIED=0; CORE_APPLIED=0; INFRA_APPLIED=0; AUTH_OLD_PAYLOAD=""; CORE_OLD_PAYLOAD=""; INFRA_OLD_PAYLOAD=""; AUTH_ID=0; CORE_ID=0; INFRA_ID=0
+AUTH_APPLIED=0; CORE_APPLIED=0; INFRA_APPLIED=0; DSH_APPLIED=0; AUTH_OLD_PAYLOAD=""; CORE_OLD_PAYLOAD=""; INFRA_OLD_PAYLOAD=""; DSH_OLD_PAYLOAD=""; AUTH_ID=0; CORE_ID=0; INFRA_ID=0; DSH_ID=0
 
 cleanup() {
   local rc=$?
@@ -59,6 +61,7 @@ cleanup() {
     if [ "$AUTH_APPLIED" = "1" ] && [ -n "$AUTH_OLD_PAYLOAD" ]; then api PUT "/nginx/proxy-hosts/$AUTH_ID" "$AUTH_OLD_PAYLOAD" >/dev/null 2>&1 || echo "restore auth: HTTP ${API_CODE:-нет}" >&2; fi
     if [ "$CORE_APPLIED" = "1" ] && [ -n "$CORE_OLD_PAYLOAD" ]; then api PUT "/nginx/proxy-hosts/$CORE_ID" "$CORE_OLD_PAYLOAD" >/dev/null 2>&1 || echo "restore core: HTTP ${API_CODE:-нет}" >&2; fi
     if [ "$INFRA_APPLIED" = "1" ] && [ -n "$INFRA_OLD_PAYLOAD" ]; then api PUT "/nginx/proxy-hosts/$INFRA_ID" "$INFRA_OLD_PAYLOAD" >/dev/null 2>&1 || echo "restore infra: HTTP ${API_CODE:-нет}" >&2; fi
+    if [ "$DSH_APPLIED" = "1" ] && [ -n "$DSH_OLD_PAYLOAD" ]; then api PUT "/nginx/proxy-hosts/$DSH_ID" "$DSH_OLD_PAYLOAD" >/dev/null 2>&1 || echo "restore dsh: HTTP ${API_CODE:-нет}" >&2; fi
   fi
   ssh_run "rm -rf '$RDIR'" >/dev/null 2>&1 || true
 }
@@ -92,7 +95,8 @@ AUTH_ID="$(printf '%s' "$API_BODY" | node -e 'let s="";process.stdin.on("data",c
 CORE_ID="$(printf '%s' "$API_BODY" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{const l=JSON.parse(s);const h=l.find(x=>(x.domain_names||[]).includes(process.env.DOMAIN));process.stdout.write(h?String(h.id):"0")})')"
 [ "$AUTH_ID" != "0" ] && [ "$CORE_ID" != "0" ] || { echo "не найден хост auth или core (auth=$AUTH_ID core=$CORE_ID)" >&2; exit 1; }
 INFRA_ID="$(printf '%s' "$API_BODY" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{const l=JSON.parse(s);const h=l.find(x=>(x.domain_names||[]).includes(process.env.INFRA_DOMAIN));process.stdout.write(h?String(h.id):"0")})')"
-echo "auth host id=$AUTH_ID; core host id=$CORE_ID; infra host id=$INFRA_ID"
+DSH_ID="$(printf '%s' "$API_BODY" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{const l=JSON.parse(s);const h=l.find(x=>(x.domain_names||[]).includes(process.env.DSH_DOMAIN));process.stdout.write(h?String(h.id):"0")})')"
+echo "auth host id=$AUTH_ID; core host id=$CORE_ID; infra host id=$INFRA_ID; dsh host id=$DSH_ID"
 
 echo "[2/4] Advanced-конфиг auth.ioainet.io"
 api GET "/nginx/proxy-hosts/$AUTH_ID"
@@ -138,6 +142,22 @@ else
 fi
 fi
 
+if [ "$DSH_ID" != "0" ]; then
+echo "[3c/4] Advanced-конфиг dsh.ioainet.io (DSH Web UI + Authelia, WebSocket)"
+api GET "/nginx/proxy-hosts/$DSH_ID"
+[ "$API_CODE" = "200" ] || { echo "GET dsh host: HTTP ${API_CODE:-нет}" >&2; exit 1; }
+DSH_HOST_JSON="$API_BODY"
+DSH_OLD_PAYLOAD="$(payload_from_host "$DSH_HOST_JSON" "$(printf '%s' "$DSH_HOST_JSON" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{const h=JSON.parse(s);process.stdout.write(h.advanced_config||"")})')")"
+if [ "$(printf '%s' "$DSH_HOST_JSON" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{const h=JSON.parse(s);process.stdout.write((h.advanced_config||"").trim()===process.env.DSH_ADV.trim()?"same":"diff")})')" = "same" ]; then
+  echo "dsh: уже совпадает — пропускаю"
+else
+  DSH_NEW_PAYLOAD="$(payload_from_host "$DSH_HOST_JSON" "$DSH_ADV")"
+  api PUT "/nginx/proxy-hosts/$DSH_ID" "$DSH_NEW_PAYLOAD"
+  case "$API_CODE" in 200|201) DSH_APPLIED=1;; *) echo "PUT dsh: HTTP ${API_CODE:-нет} $(printf '%s' "$API_BODY" | head -c 300)" >&2; exit 1;; esac
+  echo "dsh: Advanced-конфиг применён"
+fi
+fi
+
 echo "[4/4] Проверки (verify-core, verify-infra)"
 api GET "/nginx/proxy-hosts/$CORE_ID"
 [ "$API_CODE" = "200" ] || { echo "GET core после обновления: HTTP ${API_CODE:-нет}" >&2; exit 1; }
@@ -145,5 +165,6 @@ printf '%s' "$API_BODY" | CORE_ADV="$CORE_ADV" node -e 'let s="";process.stdin.o
 
 bash "$ROOT/scripts/ioainet-verify-core.sh"
 if [ "$INFRA_ID" != "0" ]; then bash "$ROOT/scripts/ioainet-verify-infra.sh"; fi
-journal "owner applied advanced config via API: auth=$AUTH_ID core=$CORE_ID infra=$INFRA_ID; verify passed"
+if [ "$DSH_ID" != "0" ] && [ -x "$ROOT/scripts/ioainet-verify-dsh.sh" ]; then bash "$ROOT/scripts/ioainet-verify-dsh.sh"; fi
+journal "owner applied advanced config via API: auth=$AUTH_ID core=$CORE_ID infra=$INFRA_ID dsh=$DSH_ID; verify passed"
 echo "Готово: forward-auth включён (core, infra); откройте через тоннель (SOCKS 127.0.0.1:1080) https://core.ioainet.io или https://infra.ioainet.io → редирект на https://auth.ioainet.io; войдите и зарегистрируйте TOTP."

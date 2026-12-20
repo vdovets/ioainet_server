@@ -29,3 +29,5 @@
 - [ ] `core.ioainet.io` — доп. NPM Access List (Basic Auth) позже; сейчас ACL + Authelia 2FA.
 - [ ] Почтовый нотификатор Authelia (SMTP) — на будущее; пока файл + выдача кодов агентом.
 - [ ] untracked `docs/snapshots/ioainet-inventory-2026-12-19.md` — решить: закоммитить или удалить.
+- [ ] **restic: полный переход на своё OAuth-приложение «backups»** — ClientID/secret уже сохранены (600) и прописаны в rclone; нужен токен с refresh-токеном через OAuth-поток (rclone authorize/браузер); владелец: «это можно сделать позже» (20.12.2026); текущий токен от MCP-приложения проверяется перед каждым бэкапом.
+- [ ] **Яндекс Диск: перенос рабочего restic-репозитория `ioainet-backups/restic` в `stratum-restic/ioainet_io`** — подпапка создана и пуста; ждёт решения владельца.

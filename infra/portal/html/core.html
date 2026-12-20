@@ -26,7 +26,8 @@
       <li>Authelia 4.39.28 — SSO+2FA для <code>core.ioainet.io</code> и <code>infra.ioainet.io</code>; 2FA-вход владельцем пройден; бэкап + restore-drill Authelia: integrity ok, storage key SUCCESS, health OK.</li>
       <li>socket-proxy: стек id=5 healthy; Portainer ходит через UNIX-прокси (<code>/var/lib/ioainet/socket-proxy</code> → <code>/var/run:ro</code>), прямого <code>docker.sock</code> у Portainer нет; внутренний TCP-прокси 2375 — только в сети <code>ioainet_proxy_net</code>.</li>
       <li>Бэкапы: restic ежедневно 03:30 (локальный репозиторий + Яндекс Диск, offsite), retention 7д/4н/6м; restore-drill из offsite выполнен (25с, integrity ok); алерт внешнего канала — на этапе наблюдения.</li>
-      <li>Дальше по плану: DSH, 1MCP, code-server, наблюдение.</li>
+      <li>DSH Web — стек <code>dsh</code> id=6 healthy (ioainet/dsh:0.3.0-rc.4, 172.19.0.50, портов нет); NPM-хост и LE-сертификат id=5 созданы, Authelia two_factor для <code>dsh.ioainet.io</code> применён; ждёт Advanced-конфиг NPM от владельца.</li>
+      <li>Дальше по плану: 1MCP, code-server, наблюдение.</li>
       <li>Долг (владелец + агент): дополнительно закрыть <code>core</code> NPM Access List (логин/пароль) позже — см. <a href="plan.html">план</a>.</li>
     </ul>
     <h2>Этапы</h2>

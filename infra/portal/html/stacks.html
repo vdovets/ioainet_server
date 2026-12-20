@@ -21,6 +21,7 @@
       <li><strong>auth</strong> — Authelia 4.39.28 (pinned digest); SSO+2FA для core/infra; порт не публикуется.</li>
       <li><strong>socket-proxy</strong> — wollomatic/socket-proxy 1.14.0 (pinned digest); UNIX-прокси для Portainer (<code>/var/lib/ioainet/socket-proxy/docker.sock</code>) + внутренний TCP 2375 в сети <code>ioainet_proxy_net</code>; наружу не публикуется.</li>
       <li><strong>backup</strong> — хост-таймеры restic: ежедневный бэкап 03:30 (локально + Яндекс Диск <code>ioainet-backups/restic</code>), restore-drill 1-го числа 04:30; статусы в <code>/var/lib/ioainet/</code>.</li>
+      <li><strong>dsh</strong> — DeepSeek Harness Web (ioainet/dsh:0.3.0-rc.4, локальная сборка из официального npm); 172.19.0.50:3080 внутри <code>ioainet_net</code>, портов наружу нет; доступ через NPM <code>dsh.ioainet.io</code> + Authelia 2FA.</li>
     </ul>
     <p>Полная карта — <code>docs/ioainet-stacks.md</code>.</p>
   </main>

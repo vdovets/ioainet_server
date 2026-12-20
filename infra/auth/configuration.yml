@@ -40,6 +40,8 @@ access_control:
       policy: 'two_factor'
     - domain: 'infra.ioainet.io'
       policy: 'two_factor'
+    - domain: 'dsh.ioainet.io'
+      policy: 'two_factor'
 
 session:
   name: 'authelia_session'

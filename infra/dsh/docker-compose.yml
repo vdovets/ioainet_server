@@ -1,0 +1,65 @@
+# Стек dsh: DeepSeek Harness Web UI (официальный @deepseek-ai/dsh@0.3.0-rc.4),
+# доступ только через NPM dsh.ioainet.io (ACL «Tunnel only» + Authelia 2FA + Advanced WebSocket).
+# Образ собирается локально скриптом scripts/ioainet-dsh-deploy.sh: ioainet/dsh:0.3.0-rc.4.
+services:
+  dsh:
+    image: ioainet/dsh:0.3.0-rc.4
+    container_name: dsh
+    restart: unless-stopped
+    user: "1000:1000"
+    init: true
+    environment:
+      TZ: "Europe/Moscow"
+      DSH_HOME: "/home/node/.dsh"
+    # DSH требует конкретный локальный IP (0.0.0.0 запрещён) — статический адрес 172.19.0.50 в ioainet_net.
+    # --trusted-host dsh.ioainet.io нужен для Host-fence за обратным прокси; --public-url — только реклама URL.
+    command:
+      - "--host"
+      - "172.19.0.50"
+      - "--port"
+      - "3080"
+      - "--no-open"
+      - "--public-url"
+      - "https://dsh.ioainet.io/"
+      - "--trusted-host"
+      - "dsh.ioainet.io"
+    volumes:
+      # Профиль/сессии/настройки/ключи моделей DSH (600 у владельца внутри; каталог 700 на хосте).
+      - /opt/stacks/dsh/home:/home/node/.dsh
+      # Рабочая папка агента; /srv/ioainet/volume попадает в restic-бэкап при наличии.
+      - /srv/ioainet/volume:/workspace
+    networks:
+      ioainet_net:
+        ipv4_address: 172.19.0.50
+    healthcheck:
+      # Проверка HTTP от конкретного IP bind (Host-fence принимает сам bind-адрес).
+      test: ["CMD-SHELL", "node -e \"fetch('http://172.19.0.50:3080/').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+          pids: 512
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    labels:
+      ioainet.stack: "dsh"
+      ioainet.role: "ai-harness-web"
+      ioainet.stage: "4"
+      ioainet.owner: "owner"
+      ioainet.managed_by: "portainer"
+      ioainet.repo: "github.com/vdovets/ioainet_server.git"
+
+networks:
+  ioainet_net:
+    external: true
+    name: ioainet_net

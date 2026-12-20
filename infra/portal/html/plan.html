@@ -18,7 +18,7 @@
       <li><strong>Доступ и периметр</strong> — SSH 2222 только ключ, UFW/DOCKER-USER, снаружи только 2222/80/443. <em>[x]</em></li>
       <li><strong>Portainer + NPM + portal</strong> — Portainer 2.45.6 (loopback 9443), NPM 2.17.1 (стек <code>nginx</code>, 80/443, 81 loopback), <code>core.ioainet.io</code> за ACL «Tunnel only», LE, стек <code>portal</code> (healthy, порт наружу не публикуется). <em>[x]</em></li>
       <li><strong>Каркас админки и данных</strong> — Authelia 4.39.28 (SSO+2FA, SQLite), socket-proxy, restic/бэкап + restore-drill. <em>[x]</em> — стек <code>auth</code> healthy; <code>core.ioainet.io</code> и <code>infra.ioainet.io</code> (Portainer) за Authelia; 2FA-вход владельцем выполнен (TOTP зарегистрирован 20.12.2026 03:35 MSK); 3.1.3 бэкап + restore-drill Authelia выполнен; стек <code>socket-proxy</code> (unix для Portainer + внутренний TCP) healthy, Portainer без прямого <code>docker.sock</code>; restic-бэкапы (локально + Яндекс Диск) и restore-drill работают; далее DSH.</li>
-      <li><strong>Агенты и код</strong> — DSH <code>dsh.ioainet.io</code>, 1MCP (внутри proxy_net), code-server, Dozzle/Kuma/Beszel. <em>[ ]</em></li>
+      <li><strong>Агенты и код</strong> — DSH <code>dsh.ioainet.io</code>, 1MCP (внутри proxy_net), code-server, Dozzle/Kuma/Beszel. <em>[~] в работе</em> — DSH-стек id=6 healthy (образ ioainet/dsh:0.3.0-rc.4, 172.19.0.50, портов наружу нет), NPM-хост/LE-сертификат id=5 созданы, правило Authelia two_factor применено; осталось: владелец вставляет Advanced-конфиг <code>infra/nginx/advanced/dsh.conf</code> в NPM UI (или скрипт owner-apply), затем вход по launch URL; 1MCP/code-server/наблюдение — далее.</li>
       <li><strong>Desktop</strong> — XRDP+XFCE только loopback 3389 через тоннель <code>-L 13389</code>; Guacamole позже. <em>[ ]</em></li>
       <li><strong>Витрины, школа, журнал</strong> — school (Access List), spiral.stratum.is, counter, ioainet.tech в самом конце. <em>[ ]</em></li>
       <li><strong>VPN (долг)</strong> — Amnezia Premium основной; WireGuard/Xray — в конец работ по стекам, имена без <code>vpn</code>, 443 не трогать. <em>[ ]</em></li>
@@ -29,7 +29,7 @@
       <li>3.1 Authelia — готово: <code>core</code>, <code>auth</code>, Portainer <code>infra.ioainet.io</code> за SSO+2FA; 2FA-вход владельцем пройден; 3.1.3 бэкап + restore-drill Authelia выполнен (integrity ok, storage key SUCCESS, health OK).</li>
       <li>3.2 socket-proxy — готово: стек id=5 healthy; Portainer через UNIX-прокси без прямого <code>docker.sock</code>; внутренний TCP 2375 для Dozzle/Kuma/autoheal — наружу не публикуется.</li>
       <li>3.3 Бэкапы — готово: restic 03:30 → локальный репозиторий + Яндекс Диск (offsite); <code>restic check</code> и restore-drill из offsite OK (RPO ≤ 24ч, RTO ~25с на текущем объёме).</li>
-      <li>4.1 DSH <code>dsh.ioainet.io</code> — следующий шаг.</li>
+      <li>4.1 DSH <code>dsh.ioainet.io</code> — стек id=6 healthy; осталось Advanced-конфиг NPM (владелец) → verify-dsh → вход по launch URL; далее 1MCP и code-server.</li>
     </ul>
     <h2>Долги (владелец + агент, 20.12.2026)</h2>
     <ul>
