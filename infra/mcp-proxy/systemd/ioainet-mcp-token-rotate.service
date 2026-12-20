@@ -1,0 +1,11 @@
+[Unit]
+Description=ioainet: rotate 1MCP tokens (DSH all-scope + VS Code vscode-ro) and update DSH stack env
+Wants=network-online.target docker.service
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ioainet-mcp-token-rotate.sh
+TimeoutStartSec=600
+Nice=10
+IOSchedulingClass=idle

@@ -1,0 +1,11 @@
+[Unit]
+Description=ioainet: 1MCP token rotation twice weekly (Mon,Thu 04:10 Europe/Moscow)
+
+[Timer]
+OnCalendar=Mon,Thu *-*-* 04:10:00 Europe/Moscow
+Persistent=true
+AccuracySec=1min
+Unit=ioainet-mcp-token-rotate.service
+
+[Install]
+WantedBy=timers.target

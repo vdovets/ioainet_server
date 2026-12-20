@@ -75,3 +75,6 @@
   `verify-core`, `verify-infra`, `verify-dsh` — OK.
 - Важно: при смене токена/профиля DSH пересоздаётся (стек PUT через Portainer API); launch URL обновляется
   в `/root/dsh-launch-url.txt` (600). Новые MCP-инструменты могут требовать новой сессии DSH для сброса кэша схем.
+
+## Автообновление токена 1MCP (20.12.2026)
+- На VPS включён systemd-таймер `ioainet-mcp-token-rotate.timer` (Mon,Thu 04:10 Europe/Moscow): обновляет env `MCP_PROXY_TOKEN` стека dsh, пересоздаёт DSH и проверяет MCP initialize; статус `/var/lib/ioainet/mcp-token-status.json`, лог `/var/log/ioainet-mcp-token-rotate.log`; установка — `scripts/ioainet-43-host-setup.sh`. Подробно — `docs/ioainet-mcp.md` §9. Ручной `scripts/ioainet-mcp-token-refresh.sh` остаётся для внеплановой ротации.

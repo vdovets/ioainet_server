@@ -36,6 +36,9 @@ services:
     # Без повышения привилегий внутри контейнера.
     security_opt:
       - no-new-privileges:true
+    # autoheal: перезапуск при unhealthy (healthcheck проверяет бинарь Portainer)
+    labels:
+      autoheal: "true"
 
 volumes:
   # Именованный том данных Portainer.

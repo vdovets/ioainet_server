@@ -8,6 +8,7 @@ services:
     restart: unless-stopped
     # Метаданные для визуальной карты Portainer/портала (ioainet-operations-rules.md §3.1).
     labels:
+      autoheal: "true"
       ioainet.stack: "nginx"
       ioainet.role: "reverse-proxy-acl-tls"
       ioainet.stage: "1"

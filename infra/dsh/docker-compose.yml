@@ -59,6 +59,7 @@ services:
         max-size: "10m"
         max-file: "3"
     labels:
+      autoheal: "true"
       ioainet.stack: "dsh"
       ioainet.role: "ai-harness-web"
       ioainet.stage: "4"

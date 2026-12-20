@@ -68,9 +68,34 @@ for name in ("auth-db.sqlite3", "npm-database.sqlite3"):
         raise SystemExit("нет/пуст " + name)
     c = sqlite3.connect("file:" + p + "?mode=ro", uri=True)
     r = c.execute("pragma integrity_check").fetchone()[0]
+    try:
+        fk = c.execute("pragma foreign_key_check").fetchall()
+    except Exception:
+        fk = []
     c.close()
     if r != "ok":
         raise SystemExit("integrity_check " + name + ": " + r)
+    if fk:
+        print("WARN " + name + " foreign_key_check rows=" + str(len(fk)))
+    print(name + ": integrity=ok")
+for name in ("beszel-db.sqlite3", "beszel-auxiliary-db.sqlite3", "kuma-db.sqlite3"):
+    p = os.path.join(base, name)
+    if not os.path.isfile(p) or os.path.getsize(p) == 0:
+        if name == "beszel-db.sqlite3":
+            raise SystemExit("нет/пуст " + name + " (Beszel развёрнут — online-backup обязателен)")
+        print(name + ": отсутствует (пропуск)")
+        continue
+    c = sqlite3.connect("file:" + p + "?mode=ro", uri=True)
+    r = c.execute("pragma integrity_check").fetchone()[0]
+    try:
+        fk = c.execute("pragma foreign_key_check").fetchall()
+    except Exception:
+        fk = []
+    c.close()
+    if r != "ok":
+        raise SystemExit("integrity_check " + name + ": " + r)
+    if fk:
+        print("WARN " + name + " foreign_key_check rows=" + str(len(fk)))
     print(name + ": integrity=ok")
 need = ["opt-stacks.tar.gz", "portainer-data.tar.gz", "npm-letsencrypt.tar.gz", "npm-data-files.tar.gz", "MANIFEST.sha256"]
 for n in need:
@@ -83,6 +108,9 @@ with tarfile.open(os.path.join(base, "opt-stacks.tar.gz")) as t:
         raise SystemExit("в opt-stacks.tar.gz нет portal/html/index.html")
     if not any("auth/configuration.yml" in n for n in names):
         raise SystemExit("в opt-stacks.tar.gz нет auth/configuration.yml")
+    bad = [n for n in names if "monitor/kuma-data/kuma.db" in n or "beszel/data/data.db" in n or "beszel/data/auxiliary.db" in n]
+    if bad:
+        raise SystemExit("в opt-stacks.tar.gz попали SQLite-файлы Kuma/Beszel: " + str(bad[:3]))
 with tarfile.open(os.path.join(base, "portainer-data.tar.gz")) as t:
     if not any(n.endswith("portainer.db") for n in t.getnames()):
         raise SystemExit("в portainer-data.tar.gz нет portainer.db")

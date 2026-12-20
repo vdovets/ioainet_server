@@ -26,6 +26,7 @@
       <li><strong>code</strong> — VS Code Server (codercom/code-server:4.146.0 pinned digest; стек id=24); user 1000, cap_drop ALL, read_only, лимиты, без docker.sock; сети <code>portainer_default</code>+<code>ioainet_proxy_net</code>; workspace <code>/srv/ioainet/volume</code>→<code>/home/coder/workspace</code>; доступ только NPM <code>code.ioainet.io</code> + Authelia 2FA (внутри auth none); расширения/MCP-токен — после аудита/узкий токен.</li>
       <li><strong>monitor</strong> — Uptime Kuma 2.5.12 + Dozzle v8.14.12 + autoheal (pinned digest; тег 1.2.0 не умеет TCP DOCKER_SOCK) — стек id=25; <code>status.ioainet.io</code>/<code>logs.ioainet.io</code> только через NPM+Authelia; Dozzle/autoheal — через <code>socket-proxy-clients</code> в <code>ioainet_proxy_net</code> с per-container allowlist; портов наружу нет; Kuma admin/алерты — владелец.</li>
       <li><strong>beszel</strong> — Hub henrygd/beszel:0.21.2 (pinned digest; стек id=26); user 1000, read_only, без портов; <code>beszel.ioainet.io</code> через NPM+Authelia; beszel-agent — после Add System владельцем (KEY/TOKEN/HUB_URL).</li>
+      <li><strong>4.3+</strong> — метки autoheal=true на existing-стеках; HSTS на code/status/logs/beszel; SQLite online-бэкап Kuma/Beszel + restore-drill; systemd-таймер ротации токенов 1MCP (Mon,Thu 04:10 Europe/Moscow) + узкий vscode-ro токен; см. <code>docs/ioainet-mcp.md</code> §9 и <code>docs/ioainet-monitoring.md</code>.</li>
     </ul>
     <p>Полная карта — <code>docs/ioainet-stacks.md</code>.</p>
   </main>

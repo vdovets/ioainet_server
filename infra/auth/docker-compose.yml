@@ -8,6 +8,7 @@ services:
     restart: unless-stopped
     # Метаданные для визуальной карты Portainer/портала (ioainet-operations-rules.md §3.1).
     labels:
+      autoheal: "true"
       ioainet.stack: "auth"
       ioainet.role: "sso-2fa"
       ioainet.stage: "1"

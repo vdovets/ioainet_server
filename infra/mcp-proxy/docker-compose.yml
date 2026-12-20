@@ -69,6 +69,7 @@ services:
         max-size: "10m"
         max-file: "3"
     labels:
+      autoheal: "true"
       ioainet.stack: "mcp-proxy"
       ioainet.role: "mcp-aggregator-1mcp"
       ioainet.stage: "4"
@@ -113,6 +114,7 @@ services:
         max-size: "10m"
         max-file: "3"
     labels:
+      autoheal: "true"
       ioainet.stack: "mcp-proxy"
       ioainet.role: "mcp-host-rewrite-gateway"
       ioainet.stage: "4"

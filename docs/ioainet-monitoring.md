@@ -54,8 +54,16 @@ Authelia `infra/auth/configuration.yml`: добавлены правила `code
 
 - code-server `auth=none`: защищён только NPM+Authelia; контейнер видит Portainer API (порт 9443) в `portainer_default` (учётных данных/токенов у него нет). Не добавлять code-server в `ioainet_net` и не публиковать порт.
 - autoheal: per-container allowlist разрешает POST `/containers/*/restart` для любого контейнера (id заранее неизвестен); компрометация autoheal = DoS-перезапуск. Остаточный риск принят; следующие шаги — отдельный socket-proxy/более узкий фильтр или отказ от autoheal в пользу внешнего health-watchdog.
-- HSTS у новых хостов выключен (как у dsh); включить после проверки всех поддоменов (без `includeSubDomains/preload`).
-- SQLite Kuma/Beszel попадает в restic tar'ом на работающих контейнерах (согласованность не онлайн); добавить online backup/короткий stop-start или вынести данные в staging-бэкап.
+- HSTS включён 20.12.2026 для code/status/logs/beszel (`hsts_enabled=true`, `hsts_subdomains=false`); NPM 2.17 отдаёт `Strict-Transport-Security: max-age=63072000; preload` (preload-токен не активен без отправки в preload-list; includeSubDomains выключен) — проверено через тоннель.
+- SQLite Kuma/Beszel — онлайн-бэкап 20.12.2026 (`scripts/ioainet-backup-restic.sh`): backup API + integrity_check, из tar исключены `*.db/-wal/-shm`, restore-drill проверяет `beszel-db.sqlite3` и `kuma-db.sqlite3` (Kuma инициализирована, `kuma.db` появилась 20.12 ~06:25 MSK; последний backup snapshot 78db877e, restore-drill OK 9da0d785/26s).
 - NPM-сессия агента действует до 2026-12-20T23:06Z; для следующих изменений NPM — `bash scripts/ioainet-npm-agent-login.sh` (нужен 2FA владельца).
 - `scripts/ioainet-43-web-setup.sh` рассчитан на чистые 4 хоста (при существующих хостах прерывается); повторный запуск — через `ioainet-43-web-cleanup.sh` (удаляет хосты, сертификаты оставляет).
-- Алерты Kuma (Telegram/почта) появятся после первого входа владельца; до этого внешнего канала алертов нет (autoheal/healthcheck — локальные).
+- **Состояние владельца 20.12.2026 ~06:45 MSK:** Kuma admin создан (БД `kuma.db` есть, user=1), мониторов/алертов пока 0/0; Beszel admin создан (users=1, _superusers=1), но systems=0 → `beszel-agent` ещё не развёрнут (нужно Add System в Hub). Алерты Kuma (Telegram/почта) и Beszel-agent ждут действий владельца.
+
+## Обновление 4.3+ (20.12.2026)
+
+- **autoheal-метки:** `autoheal=true` добавлены существующим стекам (npm, authelia, portal, dsh, mcp-proxy, mcp-gateway) и portainer (host compose); все пересозданы+healthy; e2e-тест: временный unhealthy-контейнер с меткой перезапущен autoheal (лог: `found to be unhealthy - Restarting`), удалён. Скрипты: `scripts/ioainet-43-autoheal-apply.sh`, `scripts/ioainet-43-autoheal-test.sh`; бэкап `/opt/backups/43-autoheal-20261220T033518Z`.
+- **HSTS:** скрипт `scripts/ioainet-43-web-hsts.sh` (бэкап NPM `/opt/backups/43-hsts-20261220T033739Z`); роль агента NPM возвращена `[]`; снаружи 403, тоннель 302→auth, HSTS-заголовок проверен у всех 4 доменов.
+- **Токены 1MCP:** авто-ротация systemd-таймером Mon,Thu 04:10 Europe/Moscow (установлен; тестовый запуск OK; DSH и VS Code токены обновлены, узкий `vscode-ro` токен — `/opt/stacks/mcp-proxy/secrets/vscode-ro-token` 600; подробности — `docs/ioainet-mcp.md` §9).
+- **SQLite:** backup/restore-drill обновлены и прогнаны; последний backup OK (snapshot 78db877e, 64s), restore-drill из offsite OK (26s).
+- **Проверки:** `verify-core/infra/dsh` OK; DSH MCP initialize 200; метки autoheal=true на 11 контейнерах; external scan портов — только 2222/80/443.
