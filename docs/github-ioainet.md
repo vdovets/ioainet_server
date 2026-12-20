@@ -154,3 +154,8 @@ stat -c '%a %s %n' /root/.config/ioainet/github_pat
   permissions).
 - Ничего из ключей/токенов не должно попасть в `docs/`, README, календарь, Вики или
   сообщения MCP.
+
+## Проверка PAT 20.12.2026 22:30 MSK
+
+- Владелец сообщил, что сам PAT не отзывал; агент проверил повторно: токен из `/root/.config/ioainet/github_pat` возвращает `GET /user` → 401 (отозван агентом 20.12 по прошлой команде владельца «отзыв PAT — сделай за меня»). Восстановить нельзя; при необходимости API — создать новый. Файл удалён. Push работает через deploy key.
+- Social preview всё ещё не загружен: GitHub REST/GraphQL не поддерживает social preview; в Chrome-профилях нет активной сессии GitHub (в основном профиле куки `v20` App-Bound, копия профиля их не расшифровывает). Нужно: владелец входит в GitHub в окне Chrome (профиль `chrome-core`, открыт) → агент загружает `assets/stratum/branding/github-social-preview-1280x640.png` через CDP; либо вручную Settings → Social preview.

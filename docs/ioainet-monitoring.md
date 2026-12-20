@@ -88,3 +88,11 @@ Authelia `infra/auth/configuration.yml`: добавлены правила `code
 - **Долги:** email-доставка Kuma (решение по egress/релею, T3); Telegram `@ioainet_tg_bot`; мониторы code/mcp-gateway (push/внутренний маршрут); Kuma «Тест» при недоступном SMTP висит до таймаута соединения.
 - **SMTP-вывод 20.12.2026 ~21:20 MSK:** оба VPS — HOSTKEY B.V. (AS57043): старый 82.23.177.216 (Франкфурт) шлёт напрямую `smtp.yandex.ru:465` паролем приложения, без релея; новый 212.108.82.12 (Амстердам) не может (Hostkey по умолчанию блокирует исходящие SMTP-порты TCP 24/25/387/465/587/2525 на всех VPS; открываются запросом в поддержку с указанием домена). Нужен тикет Hostkey с доменом `stratum.is`; готовый текст/проверка — `docs/ioainet-hostkey-smtp-ticket.md`. Альтернатива — T3-релей через старый хост/ноутбук.
 - **Решение владельца 20.12.2026 22:00 MSK:** SMTP Hostkey снова в долгах; API/MCP Hostkey не решают; риск — 1 жалоба на спам → блокировка сервера без обсуждения; не полагаться на почту Hostkey. Telegram `@ioainet_tg_bot`, SSH-уведомления и мониторы code/mcp-gateway — отложены в конец (мониторы не плодить); Kuma email-доставка остаётся заблокированной до отдельного решения (T3-релей/внешний провайдер/тикет).
+
+## Push-монитор mcp-gateway (20.12.2026 ~22:30 MSK)
+
+- Добавлен push-монитор `mcp-gateway (push)` id=8 (type push, interval 60s, default notification id=1 — email «Alert ioainet (email)»).
+- Host script `/usr/local/sbin/ioainet-mcp-gateway-push.sh` + systemd timer `ioainet-mcp-gateway-push.timer` (каждые 30с): проверяет `docker inspect` health `mcp-gateway` и `mcp-proxy`, затем шлёт heartbeat через Kuma API (`docker exec -i kuma node`). Push URL с токеном — `/etc/ioainet/kuma-mcp-gateway-push-url` (600, root), не печатается.
+- Бэкап Kuma DB: `/opt/backups/44-kuma-push-20261220T193145Z`; скрипты репо: `scripts/ioainet-44-kuma-push-setup.sh`, `scripts/ioainet-44-mcp-gateway-push-host.sh`.
+- Проверено: Kuma healthy, 8 активных мониторов, heartbeat монитора 8 — status=1 OK (свежий), timer active; Kuma останавливалась ~1 мин для вставки монитора. При сбое таймера/сервиса push-монитор уходит в DOWN (нет heartbeat).
+- Email-доставка Kuma по-прежнему заблокирована SMTP Hostkey (риск блокировки по жалобе; владелец напишет письмо, спросить позже); push-монитор от почты не зависит. Монитор `code.ioainet.io` пока не добавляем (в конец).
