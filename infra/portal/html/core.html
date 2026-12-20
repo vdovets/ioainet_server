@@ -32,6 +32,7 @@
       <li>Hostkey SMTP: A mail.stratum.is + PTR + ответ владельца сделаны; порты 25/465/587/2525 на 21.12 01:44–01:50 всё ещё закрыты (ждём Hostkey); уведомление по API-ключу на info@ioainet.io не пришло (IMAP все папки 0).</li>
       <li>Решение владельца: NPM Access List для <code>core</code> не делать (ACL «Tunnel only» + Authelia 2FA достаточно).</li>
       <li>21.12 (5.1): HITL hardening — отдельный пользователь hitl-approver без sudo/docker, forced-command, hash-chain аудит + chattr +a, requester-контекст, maxPending=20, pinnedSchemas v2 (35 инструментов), e2e OK; restic OAuth refresh-токен; перекрёстный мониторинг 2 серверов; Perplexity через ноутбук восстановился.</li>
+      <li>21.12 (5.2): тоннель владельца — отдельный shell-less пользователь ioainet-tunnel (без sudo/docker), GatewayPorts no, только разрешённые local-forwarding (Portainer/NPM/core/auth/infra/будущий RDP 13389) и SOCKS к *.ioainet.io; pplx-bridge ограничен 172.21.0.1:8410; bat обновлён на ноутбуке.</li>
     </ul>
     <h2>Этапы</h2>
     <ol>

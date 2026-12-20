@@ -1,4 +1,4 @@
-# Реестр долгов ioainet (единый список; обновлено 21.12.2026 ~02:40 MSK)
+# Реестр долгов ioainet (единый список; обновлено 21.12.2026 ~02:50 MSK)
 
 Источники: `docs/ioainet-plan-tree.md` §9–13, `docs/sessions/2026-12-2*.md` (45, 46, 47, 48), `docs/ioainet-hostkey-smtp-ticket.md`, `docs/yandex-360-apps-map.md`, `docs/ioainet-telemost-bot-scenarios.md`, `docs/ioainet-monitoring.md`. Секреты — только в `secrets/` и файле владельца; значения не печатать/не коммитить.
 
@@ -29,6 +29,7 @@
 - [x] **Kuma-монитор `code.ioainet.io`** — добавлен 21.12 (id 9 `code (NPM)`, https://code.ioainet.io, accepted 200-399+403, heartbeat UP 200; бэкап `/opt/backups/46-kuma-code-20261220T221136Z`; скрипт `scripts/ioainet-kuma-code-monitor-setup.sh`).
 - [ ] **Kuma email-доставка** — заблокирована SMTP-портами Hostkey (ждать открытия) / альтернатива relay.
 - [ ] **SSH-логин-уведомления** (через бота/Telegram — позже).
+- [x] **Отдельный пользователь тоннеля (план 1.3.1, 21.12 ~02:46 MSK):** `scripts/ioainet-ssh-tunnel-setup.sh` — `ioainet-tunnel` (nologin, без sudo/docker, ключ устройства с permitopen), глобальный `GatewayPorts no`, `Match User ioainet-tunnel` (AllowTcpForwarding local; PermitOpen 127.0.0.1:9443/81/443/3389 + `*.ioainet.io` 80/443 + IP сервера 80/443), `Match User pplx-bridge` (clientspecified; PermitListen 172.21.0.1:8410); проверено: shell запрещён, forward 9443 HTTP 200, :80 отклонён, remote forward отклонён (rc=255), pplx 8410 слушает/relay OK; бэкап `/opt/backups/ssh-tunnel-20261220T234536Z`. 1.3.2: bat переведён на ioainet-tunnel + `-L 13389`, выложен на ноутбук; тест XRDP — после 5.1.
 - [ ] **agents-diet/links-check периодически** — не настроено расписание.
 
 ### VS Code (staged)

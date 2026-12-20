@@ -9,7 +9,7 @@ rem Пока открыто окно — тоннель работает; Ctrl+C
 
 set "HOST=212.108.82.12"
 set "SSH_PORT=2222"
-set "SSH_USER=ioainet"
+set "SSH_USER=ioainet-tunnel"
 set "KEY=%~dp0ioainet_tunnel_win_ed25519"
 rem Если браузер сохранил ключ как .txt — используем его.
 if not exist "%KEY%" if exist "%KEY%.txt" set "KEY=%KEY%.txt"
@@ -47,6 +47,7 @@ echo [ioainet] Тоннель к %SSH_USER%@%HOST%:%SSH_PORT% ...
 echo   Portainer:   https://127.0.0.1:9443
 echo   NPM админ:   http://127.0.0.1:8081
 echo   core.ioainet.io: через SOCKS5 127.0.0.1:1080
+echo   RDP (будущий XRDP): 127.0.0.1:13389
 echo   Окно не закрывайте; остановка - Ctrl+C.
 echo.
 
@@ -58,6 +59,7 @@ ssh -N -p %SSH_PORT% -i "%KEY%" ^
   -L 127.0.0.1:9443:127.0.0.1:9443 ^
   -L 127.0.0.1:8081:127.0.0.1:81 ^
   -L 127.0.0.1:8443:127.0.0.1:443 ^
+  -L 127.0.0.1:13389:127.0.0.1:3389 ^
   -D 127.0.0.1:1080 ^
   %SSH_USER%@%HOST%
 
