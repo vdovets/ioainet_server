@@ -1,0 +1,5 @@
+# Запрос 2 мнения 12 — Authelia authz и raw Authorization (PocketBase/Beszel)
+
+Sanitized; внутренние адреса/секреты не передавались. Отправлено через MCP `laptop/sensor_ask` (Perplexity Pro), mode=standard, 20.12.2026 ~20:05 MSK.
+
+> Review this T3 change for a self-hosted web app behind a reverse proxy with Authelia forward-auth (nginx auth_request subrequest). The app is PocketBase-based and sends its session token as a raw Authorization header without a Bearer scheme. When the proxy forwarded this header into Authelia's authz endpoint, Authelia failed with 'invalid scheme: the scheme is missing' and returned 401/302 on POST, breaking app writes. Proposed fix: add 'proxy_set_header Authorization "";' only inside the internal authz subrequest location, so Authelia relies on the session cookie, while keeping the client Authorization header intact for the upstream app. Is this safe and correct? Any auth bypass, CSRF, caching or API-client risks? What alternatives and verification checks do you recommend? Answer concise: verdict, risks, checks.
