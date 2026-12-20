@@ -1,0 +1,131 @@
+# Стек mcp-proxy (шаг 4.2): 1MCP Agent v0.41.0 (ioainet/mcp-proxy:0.41.0, сборка из официального
+# образа pinned digest + sequential-thinking@2.2.2). Клиентский вход — nginx-шлюз http://mcp-gateway:3050/mcp
+# (переписывает Host на localhost:3050 для host allowlist 1MCP), сам 1MCP — http://mcp-proxy:3050/mcp.
+# Доступ: только внутренняя сеть ioainet_proxy_net (клиенты DSH/code-server); наружу порт НЕ публикуется.
+# Egress: отдельная сеть ioainet_mcp_egress_net (только этот контейнер) — внешние MCP по HTTPS;
+# внутренние сервисы (portal/auth/npm) в неё не входят.
+# Безопасность: non-root 1000:1000, cap_drop ALL, no-new-privileges, лимиты, логи 10m×3;
+# read_only не используется: 1MCP пишет в служебный каталог приложения при старте (проверено: с --read-only не стартует);
+# auth OAuth 2.1 (tag-scopes) и lazy-loading (tool_list/tool_schema/tool_invoke) — в config.toml;
+# секретов/литералов в compose нет (внешние токены — только через ${VAR} в будущем .env 600 хоста).
+services:
+  mcp-proxy:
+    # Образ собирается локально из infra/mcp-proxy/Dockerfile (официальный 1MCP pinned digest).
+    image: ioainet/mcp-proxy:0.41.0
+    container_name: mcp-proxy
+    restart: unless-stopped
+    # uid/gid 1000 — node в образе; каталоги /config и /data на хосте принадлежат 1000:1000 (700).
+    user: "1000:1000"
+    init: true
+    tmpfs:
+      # /tmp нужен node/npm-обёрткам stdio-backend'ов; ограничен по размеру.
+      - /tmp:size=64m,mode=1777
+    environment:
+      TZ: "Europe/Moscow"
+      # HOME внутри контейнера — для runtime-targets/presets/сессий CLI (том /data).
+      HOME: "/data"
+      # HTTP-рантайм 1MCP: слушаем внутри контейнера, наружу не публикуем.
+      ONE_MCP_HOST: "0.0.0.0"
+      ONE_MCP_PORT: "3050"
+      # Внешний URL (OAuth issuer/resource + Host allowlist 1MCP): только loopback (MCP SDK требует
+      # HTTPS для не-localhost, а loopback разрешён по HTTP; CLI-токен выпускается локально и его
+      # resource совпадает). Клиенты идут через nginx-шлюз mcp-gateway, который шлёт Host: localhost:3050.
+      ONE_MCP_EXTERNAL_URL: "http://localhost:3050"
+      ONE_MCP_CONFIG: "/config/mcp.json"
+      ONE_MCP_CONFIG_DIR: "/config"
+      # Телеметрия выключена.
+      DO_NOT_TRACK: "1"
+      ONE_MCP_LOG_LEVEL: "info"
+    volumes:
+      # mcp.json, config.toml, presets.json (без секретов; 600 на хосте) — каталог writable для hot-reload/бэкапов.
+      - /opt/stacks/mcp-proxy/config:/config
+      # Сессии/токены CLI/состояние (600, 1000:1000, 700 на хосте).
+      - /opt/stacks/mcp-proxy/data:/data
+    networks:
+      # Внутренняя сеть: сюда подключаются клиенты (DSH, будущий code-server); выхода в интернет нет.
+      - ioainet_proxy_net
+      # Отдельная egress-сеть: только этот контейнер, нужна для HTTPS к внешним MCP (Context7 и др.).
+      - ioainet_mcp_egress_net
+    healthcheck:
+      # readiness = конфиг загружен, нет crash-loop backend'ов; /health/live — простая liveness.
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3050/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+          pids: 256
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    labels:
+      ioainet.stack: "mcp-proxy"
+      ioainet.role: "mcp-aggregator-1mcp"
+      ioainet.stage: "4"
+      ioainet.owner: "owner"
+      ioainet.managed_by: "portainer"
+      ioainet.repo: "github.com/vdovets/ioainet_server.git"
+  mcp-gateway:
+    # nginx:1.27-alpine pinned digest; только внутренняя сеть ioainet_proxy_net, без egress и без портов наружу.
+    # Переписывает Host на localhost:3050 (host allowlist 1MCP) и проксирует Streamable HTTP без буферизации.
+    image: nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+    container_name: mcp-gateway
+    restart: unless-stopped
+    user: "101:101"
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    entrypoint: ["nginx"]
+    command: ["-g", "daemon off;", "-c", "/etc/nginx/nginx.conf"]
+    volumes:
+      - /opt/stacks/mcp-proxy/gateway/nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - ioainet_proxy_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3050/healthz || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 64M
+          pids: 64
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    labels:
+      ioainet.stack: "mcp-proxy"
+      ioainet.role: "mcp-host-rewrite-gateway"
+      ioainet.stage: "4"
+      ioainet.owner: "owner"
+      ioainet.managed_by: "portainer"
+      ioainet.repo: "github.com/vdovets/ioainet_server.git"
+
+networks:
+  # Внутренняя сеть без выхода в интернет (создана ранее socket-proxy стеком).
+  ioainet_proxy_net:
+    external: true
+    name: ioainet_proxy_net
+  # Egress-сеть только для MCP-агрегатора (создаётся скриптом деплоя; в ней нет других контейнеров).
+  ioainet_mcp_egress_net:
+    external: true
+    name: ioainet_mcp_egress_net

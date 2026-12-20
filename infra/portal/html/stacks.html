@@ -22,6 +22,7 @@
       <li><strong>socket-proxy</strong> — wollomatic/socket-proxy 1.14.0 (pinned digest); UNIX-прокси для Portainer (<code>/var/lib/ioainet/socket-proxy/docker.sock</code>) + внутренний TCP 2375 в сети <code>ioainet_proxy_net</code>; наружу не публикуется.</li>
       <li><strong>backup</strong> — хост-таймеры restic: ежедневный бэкап 03:30 (локально + Яндекс Диск <code>ioainet-backups/restic</code>), restore-drill 1-го числа 04:30; статусы в <code>/var/lib/ioainet/</code>.</li>
       <li><strong>dsh</strong> — DeepSeek Harness Web (ioainet/dsh:0.3.0-rc.4, локальная сборка из официального npm); 172.19.0.50:3080 внутри <code>ioainet_net</code>, портов наружу нет; доступ через NPM <code>dsh.ioainet.io</code> + Authelia 2FA.</li>
+      <li><strong>mcp-proxy</strong> — 1MCP Agent v0.41.0 (ioainet/mcp-proxy:0.41.0, официальный pinned digest + sequential-thinking@2.2.2) + nginx-шлюз <code>mcp-gateway</code> (nginx 1.27-alpine pinned, Host→localhost); сети <code>ioainet_proxy_net</code> (internal) и <code>ioainet_mcp_egress_net</code> (egress только для 1MCP), портов наружу нет; auth OAuth 2.1 + tag-scopes, lazy-инструменты tool_list/tool_schema/tool_invoke; бэкенды: Context7 + sequential-thinking; DSH подключён через <code>http://mcp-gateway:3050/mcp</code>; токен 7 суток (ротация скриптом).</li>
     </ul>
     <p>Полная карта — <code>docs/ioainet-stacks.md</code>.</p>
   </main>

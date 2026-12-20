@@ -1,0 +1,19 @@
+# 4.2: 1MCP runtime settings (без секретов). backend-инвентарь — в mcp.json.
+[auth]
+enabled = true
+# CLI-токен для DSH живёт 7 суток (sessionTtl в минутах); ротация — scripts/ioainet-mcp-token-refresh.sh.
+sessionTtl = 10080
+# Проверка тегов-скоупов токена (tag:... scopes) — минимальные права для клиентов.
+enableScopeValidation = true
+
+[lazyLoading]
+# Прогрессивные мета-инструменты tool_list/tool_schema/tool_invoke (без лишних схем в контексте).
+enabled = true
+
+[configReload]
+# Конфиг меняется только через перезапуск стека (проще контроль/откат).
+enabled = false
+
+[admin]
+# Веб-консоль администратора не публикуется; токены выдаёт локальный CLI-эндпоинт.
+enabled = false

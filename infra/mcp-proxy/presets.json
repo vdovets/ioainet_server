@@ -1,0 +1,25 @@
+{
+  "version": "1.0.0",
+  "presets": {
+    "vscode-ro": {
+      "name": "vscode-ro",
+      "description": "Read-only preset for code-server/Kilo Code: docs (Context7) + sequential thinking.",
+      "strategy": "or",
+      "tagQuery": {
+        "$or": [{ "tag": "docs" }, { "tag": "thinking" }]
+      },
+      "created": "2026-12-20T02:30:00.000Z",
+      "lastModified": "2026-12-20T02:30:00.000Z"
+    },
+    "dsh": {
+      "name": "dsh",
+      "description": "Preset for DSH (primary agent): all MCP servers tagged dsh (current: docs + thinking).",
+      "strategy": "or",
+      "tagQuery": {
+        "$or": [{ "tag": "dsh" }]
+      },
+      "created": "2026-12-20T02:30:00.000Z",
+      "lastModified": "2026-12-20T02:30:00.000Z"
+    }
+  }
+}

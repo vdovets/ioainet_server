@@ -1,5 +1,7 @@
 # Стек dsh: DeepSeek Harness Web UI (официальный @deepseek-ai/dsh@0.3.0-rc.4),
 # доступ только через NPM dsh.ioainet.io (ACL «Tunnel only» + Authelia 2FA + Advanced WebSocket).
+# MCP-клиент: один шлюз 1MCP (http://mcp-proxy:3050/mcp) через внутреннюю сеть ioainet_proxy_net;
+# токен MCP_PROXY_TOKEN — из Portainer stack env (в compose только ${MCP_PROXY_TOKEN}, не в git).
 # Образ собирается локально скриптом scripts/ioainet-dsh-deploy.sh: ioainet/dsh:0.3.0-rc.4.
 services:
   dsh:
@@ -11,6 +13,9 @@ services:
     environment:
       TZ: "Europe/Moscow"
       DSH_HOME: "/home/node/.dsh"
+      # Секрет 1MCP CLI-токена — только через Portainer stack env (значение не в git/файле compose);
+      # env_file не используется: Portainer читает env_file со своей ФС, а не с хоста.
+      MCP_PROXY_TOKEN: "${MCP_PROXY_TOKEN}"
     # DSH требует конкретный локальный IP (0.0.0.0 запрещён) — статический адрес 172.19.0.50 в ioainet_net.
     # --trusted-host dsh.ioainet.io нужен для Host-fence за обратным прокси; --public-url — только реклама URL.
     command:
@@ -31,6 +36,8 @@ services:
     networks:
       ioainet_net:
         ipv4_address: 172.19.0.50
+      # Внутренняя сеть MCP: доступ к mcp-proxy:3050 (выхода в интернет нет; egress у DSH — через ioainet_net).
+      ioainet_proxy_net: {}
     healthcheck:
       # Проверка HTTP от конкретного IP bind (Host-fence принимает сам bind-адрес).
       test: ["CMD-SHELL", "node -e \"fetch('http://172.19.0.50:3080/').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))\""]
@@ -63,3 +70,7 @@ networks:
   ioainet_net:
     external: true
     name: ioainet_net
+  # Внутренняя сеть MCP-клиентов (mcp-proxy, socket-proxy-clients); создана стеком socket-proxy.
+  ioainet_proxy_net:
+    external: true
+    name: ioainet_proxy_net

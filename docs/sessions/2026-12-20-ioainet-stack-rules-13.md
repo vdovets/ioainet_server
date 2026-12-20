@@ -1,0 +1,29 @@
+# Сессия 2026-12-20-ioainet-stack-rules-13 — 4.2 1MCP закрыт (1MCP + nginx-шлюз + DSH); далее 4.3 code-server/наблюдение
+
+**Строка открытия:** «Прочитай `docs/sessions/2026-12-20-ioainet-stack-rules-13.md`, `docs/ioainet-operations-rules.md`, `docs/ioainet-security-access.md`, `docs/ioainet-plan-tree.md`, `docs/ioainet-dsh.md`, `docs/ioainet-mcp.md` и продолжай».
+
+## Состояние на входе (20.12.2026 ~06:00 MSK)
+- Сервер 212.108.82.12 (SSH 2222, `ioainet`, ключ `/root/ioainet_server_key`); Portainer 2.45.6 (endpoint 3, токен `secrets/portainer_api_token`); стеки: `nginx` id=1, `portal` id=2, `auth` id=4, `socket-proxy` id=5, `dsh` id=6, `mcp-proxy` id=14 (portainer-стек; в списке Portainer может иметь другой id — искать по имени). Порты наружу: только 2222/80/443.
+- **4.1 DSH — закрыто:** `ioainet/dsh:0.3.0-rc.4` (stack id=6), 172.19.0.50 в `ioainet_net` + `ioainet_proxy_net`; NPM `dsh.ioainet.io` + Authelia 2FA; владелец вошёл, ключ DeepSeek введён (2 модели). MCP-клиент: запись `mcp-1mcp` в `cordis.patch.yml` → `http://mcp-gateway:3050/mcp`, Bearer из Portainer stack env `MCP_PROXY_TOKEN`.
+- **4.2 1MCP — закрыто:** стек `mcp-proxy` (Portainer id=14) healthy: `mcp-proxy` (`ioainet/mcp-proxy:0.41.0` = официальный `ghcr.io/1mcp-app/agent:v0.41.0` pinned digest + `@modelcontextprotocol/server-sequential-thinking@2.2.2`; `ioainet_proxy_net` internal + `ioainet_mcp_egress_net` только для него; без портов; user 1000:1000, cap_drop ALL, no-new-privileges, лимиты; read_only выкл. — 1MCP пишет при старте; без docker.sock) и `mcp-gateway` (`nginx:1.27-alpine` pinned, только `ioainet_proxy_net`, read_only/non-root/cap_drop, Host→`localhost:3050`, Streaming HTTP без буферизации). Конфиг `/opt/stacks/mcp-proxy/config/{mcp.json,config.toml,presets.json}` без секретов: Context7 (анонимно) + sequential-thinking; теги ro/docs/thinking/vscode-ro/dsh; пресеты `dsh`/`vscode-ro`; auth OAuth 2.1 + tag-scope validation + lazy `tool_list/tool_schema/tool_invoke`; admin-консоль выкл.; externalUrl `http://localhost:3050` (MCP SDK требует HTTPS для не-localhost; шлюз переписывает Host). Verified: health ready 200, `/mcp` без токена 401, через шлюз 401, CLI-токен (7 сут), initialize 200, tools/list = 3 мета, tool_list = context7+sequential-thinking, tool_invoke OK; из контейнера DSH end-to-end OK; verify-core/verify-infra/verify-dsh OK.
+- **Скрипты 4.2:** `scripts/ioainet-mcp-deploy.sh`, `ioainet-mcp-maintenance.sh backup|restart|update-compose`, `ioainet-mcp-dsh-integrate.sh` (бэкап/откат профиля+стека DSH), `ioainet-mcp-token-refresh.sh` (ротация токена + пересоздание DSH + проверка; проверено). Токен DSH живёт 7 суток — перед истечением запускать refresh; автозапуска нет (локальная среда без systemd).
+- **Прочее:** коммиты этой сессии — см. `git log -3`; журнал `var/ops-journal.log`; chronos `var/chronos/events.jsonl`.
+
+## Главное правило
+Полный контроль владельца: агент НЕ создаёт пользователей SSO/админов, НЕ выбирает пароли/почту/ключи моделей, НЕ трогает 2FA владельца. Секреты — только файлы 600/Portainer Env; в git/чат/логи не попадают. T3 (сеть/порты/443/DNS/секреты/архитектура) — по `docs/expert-gate.md`: факты → Интернет → второе мнение → решение с рисками/откатом.
+
+## Следующие шаги
+1. **4.3.1 code-server:** отдельный стек через Portainer API: `code.ioainet.io` (DNS уже есть) — только тоннель + Authelia 2FA (NPM-хост ACL «Tunnel only», правило Authelia, LE-сертификат); non-root, cap_drop, лимиты, без docker.sock; доступ к `/srv/ioainet/volume` (или отдельный workspace — по правилам); Kilo Code/Continue — по реестру `docs/registry`/`ioainet-software-choices.md`; MCP для VS Code — через 1MCP `http://mcp-gateway:3050/mcp` с пресетом `vscode-ro` (отдельный OAuth/tag-scoped токен — НЕ давать all-scope CLI-токен; пока токен только CLI all-scope → нужен узкий токен/согласование или временно read-only бэкенды). Бэкап → проверка → откат.
+2. **4.3.2 наблюдение:** Dozzle (read-only Docker API через `socket-proxy-clients` :2375 в `ioainet_proxy_net`, метка `socket-proxy.allow.*`), Uptime Kuma (мониторинг health/HTTP), Beszel (лёгкий агент/хаб), autoheal (`autoheal=true` метка; клиент socket-proxy). Все — только тоннель+SSO (NPM-хосты `logs.ioainet.io`, `status.ioainet.io`), порты наружу не публиковать; проверить, что секреты не текут в логи; health/алерты (Telegram/почта — по согласованию); бэкап данных (Kuma/Beszel) в restic.
+3. После шагов: `bash scripts/ioainet-verify-core.sh`, `ioainet-verify-infra.sh`, `ioainet-verify-dsh.sh`, `bash scripts/ioainet-sync-portal-html.sh` (портал обновить: stacks/plan под 4.3), журнал, коммит+push.
+4. Обновить `docs/ioainet-plan-tree.md` (4.3), `docs/ioainet-stacks.md`, `docs/ioainet-mcp.md` (если менялся 1MCP), создать следующий промт сессии.
+
+## Долги (владелец + агент; §9 плана)
+- [ ] **1MCP-токен DSH (7 суток):** запускать `bash scripts/ioainet-mcp-token-refresh.sh` ≤7 дней; решить автозапуск на VPS (systemd timer) или TTL.
+- [ ] **1MCP-бэкенды:** Yandex 360/Playwright/Serena не подключены (нужны OAuth-токены владельца/отдельные контейнеры); HITL на изменяющее — до подключения только read-only; egress allowlist по доменам — позже.
+- [ ] **1MCP узкие токены:** admin-консоль выкл., CLI-токен DSH = все теги; для code-server нужен tag-scoped токен (OAuth consent или отдельный механизм) — решить в 4.3.
+- [ ] `core.ioainet.io` — доп. NPM Access List (Basic Auth) позже; сейчас ACL «Tunnel only» + Authelia 2FA.
+- [ ] Почтовый нотификатор Authelia (SMTP) — на будущее; пока файл + выдача кодов агентом.
+- [ ] untracked `docs/snapshots/ioainet-inventory-2026-12-19.md` — решить: закоммитить или удалить.
+- [ ] **restic:** полный переход на своё OAuth-приложение владельца «backups» (нужен refresh-токен через OAuth-поток) — владелец: «можно позже».
+- [ ] **Яндекс Диск:** решить перенос restic-репозитория `ioainet-backups/restic` → `stratum-restic/ioainet_io` (подпапка пуста) — ждёт решения владельца.

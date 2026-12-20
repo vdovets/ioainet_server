@@ -1,0 +1,20 @@
+{
+  "serverDefaults": {
+    "connectionTimeout": 10000,
+    "requestTimeout": 30000
+  },
+  "mcpServers": {
+    "context7": {
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp",
+      "tags": ["ro", "docs", "vscode-ro", "dsh"]
+    },
+    "sequential-thinking": {
+      "type": "stdio",
+      "command": "mcp-server-sequential-thinking",
+      "args": [],
+      "tags": ["ro", "thinking", "vscode-ro", "dsh"],
+      "inheritParentEnv": false
+    }
+  }
+}

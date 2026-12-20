@@ -134,3 +134,36 @@ MCP-серверы (`ioainet-mcp`, `search-mcp`) и сторонний Perplexit
 - **Аудит инструментов:** описания tools — недоверенный ввод; при установке/обновлении — diff описаний, allowlist, проверка скрытых инструкций; версии/дайджесты pin; SBOM/Trivy/Grype в бэклог; canary/red-team тесты; HITL на изменяющие/отправляющие вызовы; журнал вызовов с маскированием секретов (логи недоступны агенту); egress-контроль.
 - **Perplexity через ноутбук:** считать внешней зависимостью и каналом exfiltration; только `sensor_ask`/`sensor_call`, без передачи секретов/файлов; недоступен при выключенном ноутбуке; не давать его VS Code-агенту.
 - **Yandex Wiki:** уже в 1MCP; как вторичный глоссарий — чтение; синхронизация Git→Вики — отдельным скриптом/HITL, не агентом.
+
+## 8. Реализация 4.2 (20.12.2026)
+
+- **Стек `mcp-proxy`** (Portainer id=14): `mcp-proxy` — `ioainet/mcp-proxy:0.41.0` (официальный
+  `ghcr.io/1mcp-app/agent:v0.41.0` pinned digest + `@modelcontextprotocol/server-sequential-thinking@2.2.2`),
+  `mcp-gateway` — `nginx:1.27-alpine` pinned digest. Наружу порты не публикуются.
+- **Сети:** 1MCP — `ioainet_proxy_net` (internal, клиенты) + `ioainet_mcp_egress_net` (отдельная bridge-сеть
+  только для 1MCP, выход в интернет для Context7); `mcp-gateway` — только `ioainet_proxy_net`.
+  DSH подключён к `ioainet_proxy_net` и ходит в 1MCP через шлюз `http://mcp-gateway:3050/mcp`.
+- **Почему шлюз:** 1MCP v0.41.0 проверяет `Host` (allowlist: `externalUrl`) и отклоняет HTTP-issuer для
+  не-localhost (`Issuer URL must be HTTPS`), а CLI-токен выпускает локально под `externalUrl`.
+  `externalUrl=http://localhost:3050`, nginx-шлюз переписывает `Host` на `localhost:3050` и проксирует
+  Streamable HTTP без буферизации (таймауты 3600с). Трафик — только внутри изолированной сети, TLS не
+  терминируется. Конфиг шлюза: `infra/mcp-proxy/gateway-nginx.conf`.
+- **Auth:** `[auth] enabled=true`, `sessionTtl=10080` (7 суток), `enableScopeValidation=true`; CLI-токен
+  (все теги) выдаётся локальным эндпоинтом внутри контейнера; admin-консоль выключена; `/mcp` без токена — 401.
+  Токен для DSH хранится в Portainer stack env `MCP_PROXY_TOKEN` (в compose — `${MCP_PROXY_TOKEN}`, в git
+  и файлах compose значения нет); в `cordis.patch.yml` DSH — `Authorization: !!js '`Bearer ${process.env.MCP_PROXY_TOKEN}`'`.
+- **Бэкенды сейчас:** `context7` (https://mcp.context7.com/mcp, анонимно) и `sequential-thinking` (stdio);
+  теги `ro/docs/thinking/vscode-ro/dsh`; пресеты `dsh` и `vscode-ro` (файл `presets.json`); lazy-loading:
+  мета-инструменты `tool_list`/`tool_schema`/`tool_invoke`.
+- **Безопасность:** user 1000:1000, `cap_drop ALL`, `no-new-privileges`, лимиты 1 CPU/1G/256 pids;
+  `read_only` выключен (1MCP пишет служебный каталог при старте), `/tmp` — tmpfs; docker.sock не монтируется;
+  логи json-file 10m×3; egress-сеть не содержит других контейнеров (доменный allowlist — долг).
+- **DSH:** профиль `cordis.patch.yml`, запись `mcp-1mcp` (`@deepseek-ai/dsh-mcp-client`, `serverName: oneup`,
+  `transport: streamable-http`, `url: http://mcp-gateway:3050/mcp`). Проверено из контейнера DSH: initialize 200,
+  `tools/list` = 3 мета-инструмента, `tool_list` видит context7 + sequential-thinking, `tool_invoke` 200/result.
+- **Скрипты:** `ioainet-mcp-deploy.sh` (сборка образа, сеть, конфиги, стек, проверки, откат),
+  `ioainet-mcp-maintenance.sh backup|restart|update-compose`, `ioainet-mcp-dsh-integrate.sh` (DSH+1MCP с бэкапом/откатом),
+  `ioainet-mcp-token-refresh.sh` (ротация CLI-токена + пересоздание DSH + проверка MCP).
+- **Обслуживание/долги:** токен живёт 7 суток — перед истечением запускать `ioainet-mcp-token-refresh.sh`
+  (автозапуск на VPS не настроен); Yandex 360/Playwright/Serena ещё не подключены (нужны токены владельца/отдельные
+  контейнеры); изменяющие инструменты — только после политики HITL; allowlist egress по доменам — позже.

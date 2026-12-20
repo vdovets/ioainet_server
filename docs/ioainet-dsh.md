@@ -59,3 +59,19 @@
   имена (DOCKER-USER DROP для DNS); в user-defined сетях (`ioainet_net`) DNS работает, поэтому DSH в рантайме
   имеет egress.
 - Порты наружу — только 2222/80/443 (UFW); DSH наружу не публикуется.
+
+## MCP-клиент (шаг 4.2, 20.12.2026)
+
+- DSH подключён к единому шлюзу 1MCP: запись `mcp-1mcp` в `/opt/stacks/dsh/home/profiles/web/cordis.patch.yml`
+  (`@deepseek-ai/dsh-mcp-client`, `serverName: oneup`, `transport: streamable-http`,
+  `url: http://mcp-gateway:3050/mcp`, `toolCallTimeoutMs: 90000`, `reconnect.enabled: true`).
+- Заголовок: `Authorization: Bearer ${process.env.MCP_PROXY_TOKEN}`; значение — в Portainer stack env `MCP_PROXY_TOKEN`
+  (CLI-токен 1MCP, TTL 7 суток; в compose только `${MCP_PROXY_TOKEN}`, в git не попадает).
+- Сеть: DSH в `ioainet_net` (172.19.0.50) + `ioainet_proxy_net` (internal; доступ к `mcp-gateway:3050`).
+- Скрипты: `scripts/ioainet-mcp-dsh-integrate.sh` (подключение с бэкапом профиля/stack-файла и авто-откатом),
+  `scripts/ioainet-mcp-token-refresh.sh` (ротация токена + пересоздание DSH + проверка MCP).
+- Проверено: из контейнера DSH initialize → 200 + session, `tools/list` = `tool_list/tool_schema/tool_invoke`,
+  `tool_list` видит context7 и sequential-thinking, `tool_invoke` sequential-thinking → 200/result;
+  `verify-core`, `verify-infra`, `verify-dsh` — OK.
+- Важно: при смене токена/профиля DSH пересоздаётся (стек PUT через Portainer API); launch URL обновляется
+  в `/root/dsh-launch-url.txt` (600). Новые MCP-инструменты могут требовать новой сессии DSH для сброса кэша схем.
