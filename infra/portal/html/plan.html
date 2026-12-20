@@ -17,7 +17,7 @@
     <ol>
       <li><strong>Доступ и периметр</strong> — SSH 2222 только ключ, UFW/DOCKER-USER, снаружи только 2222/80/443. <em>[x]</em></li>
       <li><strong>Portainer + NPM + portal</strong> — Portainer 2.45.6 (loopback 9443), NPM 2.17.1 (стек <code>nginx</code>, 80/443, 81 loopback), <code>core.ioainet.io</code> за ACL «Tunnel only», LE, стек <code>portal</code> (healthy, порт наружу не публикуется). <em>[x]</em></li>
-      <li><strong>Каркас админки и данных</strong> — Authelia 4.39.28 (SSO+2FA, SQLite), socket-proxy, restic/бэкап + restore-drill. <em>[~] в работе</em> — стек <code>auth</code> healthy; <code>auth.ioainet.io</code> через тоннель 200 / снаружи 403; <code>core.ioainet.io</code> forward-auth через Authelia: через тоннель 302→auth, снаружи 403 (проверено); владелец входит через тоннель и регистрирует TOTP; далее socket-proxy и restic.</li>
+      <li><strong>Каркас админки и данных</strong> — Authelia 4.39.28 (SSO+2FA, SQLite), socket-proxy, restic/бэкап + restore-drill. <em>[~] в работе</em> — стек <code>auth</code> healthy; <code>core.ioainet.io</code> forward-auth через Authelia (тоннель 302→auth, снаружи 403); <code>infra.ioainet.io</code> → Portainer через NPM: снаружи 403, из npm 200 (LE id=4, host id=4), ждём Advanced-конфиг infra от владельца; владелец входит через тоннель и регистрирует TOTP; далее socket-proxy и restic.</li>
       <li><strong>Агенты и код</strong> — DSH <code>dsh.ioainet.io</code>, 1MCP (внутри proxy_net), code-server, Dozzle/Kuma/Beszel. <em>[ ]</em></li>
       <li><strong>Desktop</strong> — XRDP+XFCE только loopback 3389 через тоннель <code>-L 13389</code>; Guacamole позже. <em>[ ]</em></li>
       <li><strong>Витрины, школа, журнал</strong> — school (Access List), spiral.stratum.is, counter, ioainet.tech в самом конце. <em>[ ]</em></li>
@@ -26,14 +26,14 @@
     </ol>
     <h2>Ближайшие шаги</h2>
     <ul>
-      <li>3.1 Authelia — стек и forward-auth <code>core.ioainet.io</code> готовы и проверены; владельцу: вход через тоннель и регистрация TOTP; затем DSH/Portainer и админки.</li>
+      <li>3.1 Authelia — <code>core</code> и <code>auth</code> готовы; Portainer за NPM <code>infra.ioainet.io</code> (фаза агента готова, ждём Advanced-конфиг infra от владельца); владельцу: вход через тоннель и TOTP; затем DSH.</li>
       <li>3.2 socket-proxy (read-only для Dozzle/Kuma, узкий write для Portainer).</li>
       <li>3.3 Бэкапы: restic + восстановление NPM/Portainer/portal до DSH.</li>
     </ul>
     <h2>Долги (владелец + агент, 20.12.2026)</h2>
     <ul>
       <li><code>core.ioainet.io</code> — дополнительно закрыть NPM Access List (логин/пароль) позже; текущая защита — ACL «Tunnel only» + Authelia 2FA; см. <code>docs/ioainet-plan-tree.md</code> §9.</li>
-      <li>NPM Advanced config — только admin: для будущих хостов с forward-auth агент готовит блоки/скрипт, вставку делает владелец.</li>
+      <li>NPM Advanced config — только admin: агент готовит блоки (<code>infra/nginx/advanced/*.conf</code>) и скрипты, вставку в UI делает владелец.</li>
     </ul>
   </main>
 </body>

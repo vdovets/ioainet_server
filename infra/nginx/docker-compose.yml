@@ -26,10 +26,10 @@ services:
       - npm_letsencrypt:/etc/letsencrypt
       # Сниппеты Authelia (forward-auth) — только чтение; кладёт скрипт ioainet-auth-prepare.sh.
       - /opt/stacks/nginx/snippets:/snippets:ro
-    # Общая сеть с portal и будущими веб-стеками.
+    # Общая сеть с portal и будущими веб-стеками; portainer_default — чтобы проксировать infra.ioainet.io → portainer:9443.
     networks:
       - ioainet_net
-    # Проверка живости: админка отвечает на loopback:81.
+      - portainer_default
     healthcheck:
       test: ["CMD-SHELL", "node -e \"require('http').get('http://127.0.0.1:81/', r => process.exit(r.statusCode < 500 ? 0 : 1)).on('error', () => process.exit(1))\""]
       interval: 30s
@@ -49,6 +49,9 @@ networks:
   # Именованная сеть: её же используют portal и другие веб-стеки.
   ioainet_net:
     name: ioainet_net
+  # Сеть bootstrap-стека Portainer (создана его compose) — только чтение/подключение.
+  portainer_default:
+    external: true
 
 volumes:
   npm_data:

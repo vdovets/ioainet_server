@@ -68,7 +68,7 @@
 
 ### 3.1 Authelia
 - [x] 3.1.1 Compose с pinned digest; SQLite+storage key в бэкапе; конфиг ro из Git; секреты 600/Env. (20.12.2026 02:48 MSK: стек `auth` id=4 развёрнут через Portainer API, `authelia` healthy; секреты 600, `validate-config` OK, бэкап NPM `/opt/backups/npm-20261219T234809Z`.)
-- [~] 3.1.2 NPM forward-auth для `core`/`dsh`/админок; trusted proxies/authz endpoint; без Custom Locations; тест 2FA. (20.12.2026 03:05 MSK: `core` — включено и проверено: через тоннель 302 → `auth.ioainet.io`, `auth` 200 (Authelia), снаружи оба 403, TLS валиден, ACL-зеркало совпадает, порты 2222/80/443; Advanced-конфиг `core` вставлен владельцем в NPM UI. Осталось: владелец входит через тоннель и регистрирует TOTP; `dsh`/админки (Portainer — нужен поддомен) позже.)
+- [~] 3.1.2 NPM forward-auth для `core`/`dsh`/админок; trusted proxies/authz endpoint; без Custom Locations; тест 2FA. (20.12.2026 03:05 MSK: `core` — включено и проверено: через тоннель 302 → `auth.ioainet.io`, `auth` 200 (Authelia), снаружи оба 403, TLS валиден, ACL-зеркало совпадает, порты 2222/80/443; Advanced-конфиг `core` вставлен владельцем в NPM UI. 20.12.2026 03:05 MSK: Portainer за NPM `infra.ioainet.io` — фаза агента: стек `nginx` id=1 получил сеть `portainer_default` (npm → portainer:9443), LE-cert id=4, proxy host id=4 → https://portainer:9443 (WebSockets, ACL), снаружи 403, из npm Portainer 200; ждём Advanced-конфиг `infra` владельцем (NPM Advanced = только admin). Осталось: TOTP-вход владельцем; `dsh`/админки позже.)
 - [ ] 3.1.3 Backup/restore Authelia+SQLite; проверить вход после восстановления.
 
 ### 3.2 socket-proxy

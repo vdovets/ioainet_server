@@ -15,12 +15,15 @@ SSH_KEY=${SSH_KEY:-/root/ioainet_server_key}
 SSH_OPTS=(-p "$SSH_PORT" -i "$SSH_KEY" -o UserKnownHostsFile="${KNOWN_HOSTS:-$ROOT/var/known_hosts}" -o ConnectTimeout=10 -o BatchMode=yes)
 export DOMAIN=${DOMAIN:-core.ioainet.io}
 export AUTH_DOMAIN=${AUTH_DOMAIN:-auth.ioainet.io}
+export INFRA_DOMAIN=${INFRA_DOMAIN:-infra.ioainet.io}
 
 ssh_run() { ssh "${SSH_OPTS[@]}" "$SSH_USER@$SSH_HOST" "$@"; }
 journal() { mkdir -p "$ROOT/var"; printf '%s npm-owner-advanced: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" >> "$ROOT/var/ops-journal.log" || true; }
 umask 077
 CORE_ADV="$(cat "$ROOT/infra/nginx/advanced/core.conf")"
 AUTH_ADV="$(cat "$ROOT/infra/nginx/advanced/auth.conf")"
+INFRA_ADV="$(cat "$ROOT/infra/nginx/advanced/infra.conf")"
+export CORE_ADV AUTH_ADV INFRA_ADV
 
 # --- вход администратора NPM (скрытый ввод; ничего не печатается)
 read -r -p "Email администратора NPM [vdovets@gmail.com]: " EMAIL
@@ -47,7 +50,7 @@ echo "Вход администратора NPM выполнен (токен н�
 RDIR="$(ssh_run 'mktemp -d /tmp/ioainet-npm.XXXXXX')"
 printf 'Authorization: Bearer %s\n' "$TOKEN" | ssh_run "umask 077; cat > '$RDIR/hdr'"
 unset TOKEN
-AUTH_APPLIED=0; CORE_APPLIED=0; AUTH_OLD_PAYLOAD=""; CORE_OLD_PAYLOAD=""; AUTH_ID=0; CORE_ID=0
+AUTH_APPLIED=0; CORE_APPLIED=0; INFRA_APPLIED=0; AUTH_OLD_PAYLOAD=""; CORE_OLD_PAYLOAD=""; INFRA_OLD_PAYLOAD=""; AUTH_ID=0; CORE_ID=0; INFRA_ID=0
 
 cleanup() {
   local rc=$?
@@ -55,6 +58,7 @@ cleanup() {
     echo "Ошибка — возвращаю прежние Advanced-конфиги (если менял):" >&2
     if [ "$AUTH_APPLIED" = "1" ] && [ -n "$AUTH_OLD_PAYLOAD" ]; then api PUT "/nginx/proxy-hosts/$AUTH_ID" "$AUTH_OLD_PAYLOAD" >/dev/null 2>&1 || echo "restore auth: HTTP ${API_CODE:-нет}" >&2; fi
     if [ "$CORE_APPLIED" = "1" ] && [ -n "$CORE_OLD_PAYLOAD" ]; then api PUT "/nginx/proxy-hosts/$CORE_ID" "$CORE_OLD_PAYLOAD" >/dev/null 2>&1 || echo "restore core: HTTP ${API_CODE:-нет}" >&2; fi
+    if [ "$INFRA_APPLIED" = "1" ] && [ -n "$INFRA_OLD_PAYLOAD" ]; then api PUT "/nginx/proxy-hosts/$INFRA_ID" "$INFRA_OLD_PAYLOAD" >/dev/null 2>&1 || echo "restore infra: HTTP ${API_CODE:-нет}" >&2; fi
   fi
   ssh_run "rm -rf '$RDIR'" >/dev/null 2>&1 || true
 }
@@ -87,7 +91,8 @@ api GET /nginx/proxy-hosts
 AUTH_ID="$(printf '%s' "$API_BODY" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{const l=JSON.parse(s);const h=l.find(x=>(x.domain_names||[]).includes(process.env.AUTH_DOMAIN));process.stdout.write(h?String(h.id):"0")})')"
 CORE_ID="$(printf '%s' "$API_BODY" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{const l=JSON.parse(s);const h=l.find(x=>(x.domain_names||[]).includes(process.env.DOMAIN));process.stdout.write(h?String(h.id):"0")})')"
 [ "$AUTH_ID" != "0" ] && [ "$CORE_ID" != "0" ] || { echo "не найден хост auth или core (auth=$AUTH_ID core=$CORE_ID)" >&2; exit 1; }
-echo "auth host id=$AUTH_ID; core host id=$CORE_ID"
+INFRA_ID="$(printf '%s' "$API_BODY" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{const l=JSON.parse(s);const h=l.find(x=>(x.domain_names||[]).includes(process.env.INFRA_DOMAIN));process.stdout.write(h?String(h.id):"0")})')"
+echo "auth host id=$AUTH_ID; core host id=$CORE_ID; infra host id=$INFRA_ID"
 
 echo "[2/4] Advanced-конфиг auth.ioainet.io"
 api GET "/nginx/proxy-hosts/$AUTH_ID"
@@ -117,11 +122,28 @@ else
   echo "core: Advanced-конфиг применён"
 fi
 
-echo "[4/4] Проверки (verify-core)"
+if [ "$INFRA_ID" != "0" ]; then
+echo "[3b/4] Advanced-конфиг infra.ioainet.io (Portainer + Authelia, WebSocket)"
+api GET "/nginx/proxy-hosts/$INFRA_ID"
+[ "$API_CODE" = "200" ] || { echo "GET infra host: HTTP ${API_CODE:-нет}" >&2; exit 1; }
+INFRA_HOST_JSON="$API_BODY"
+INFRA_OLD_PAYLOAD="$(payload_from_host "$INFRA_HOST_JSON" "$(printf '%s' "$INFRA_HOST_JSON" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{const h=JSON.parse(s);process.stdout.write(h.advanced_config||"")})')")"
+if [ "$(printf '%s' "$INFRA_HOST_JSON" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{const h=JSON.parse(s);process.stdout.write((h.advanced_config||"").trim()===process.env.INFRA_ADV.trim()?"same":"diff")})')" = "same" ]; then
+  echo "infra: уже совпадает — пропускаю"
+else
+  INFRA_NEW_PAYLOAD="$(payload_from_host "$INFRA_HOST_JSON" "$INFRA_ADV")"
+  api PUT "/nginx/proxy-hosts/$INFRA_ID" "$INFRA_NEW_PAYLOAD"
+  case "$API_CODE" in 200|201) INFRA_APPLIED=1;; *) echo "PUT infra: HTTP ${API_CODE:-нет} $(printf '%s' "$API_BODY" | head -c 300)" >&2; exit 1;; esac
+  echo "infra: Advanced-конфиг применён"
+fi
+fi
+
+echo "[4/4] Проверки (verify-core, verify-infra)"
 api GET "/nginx/proxy-hosts/$CORE_ID"
 [ "$API_CODE" = "200" ] || { echo "GET core после обновления: HTTP ${API_CODE:-нет}" >&2; exit 1; }
 printf '%s' "$API_BODY" | CORE_ADV="$CORE_ADV" node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{const h=JSON.parse(s);if((h.advanced_config||"").trim()!==process.env.CORE_ADV.trim()){console.error("core advanced_config не совпал");process.exit(1)}console.log("core: advanced_config OK")})'
 
 bash "$ROOT/scripts/ioainet-verify-core.sh"
-journal "owner applied advanced config via API: auth=$AUTH_ID core=$CORE_ID; verify passed"
-echo "Готово: forward-auth на core.ioainet.io включён; откройте через тоннель (SOCKS 127.0.0.1:1080) https://core.ioainet.io → редирект на https://auth.ioainet.io; войдите и зарегистрируйте TOTP."
+if [ "$INFRA_ID" != "0" ]; then bash "$ROOT/scripts/ioainet-verify-infra.sh"; fi
+journal "owner applied advanced config via API: auth=$AUTH_ID core=$CORE_ID infra=$INFRA_ID; verify passed"
+echo "Готово: forward-auth включён (core, infra); откройте через тоннель (SOCKS 127.0.0.1:1080) https://core.ioainet.io или https://infra.ioainet.io → редирект на https://auth.ioainet.io; войдите и зарегистрируйте TOTP."
