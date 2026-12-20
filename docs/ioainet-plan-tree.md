@@ -76,7 +76,7 @@
 - [x] 3.2.2 Проверить, что прямой `docker.sock` не используется; Portainer — через прокси/API. (20.12.2026 03:48 MSK: Portainer пересоздан с mount `/var/lib/ioainet/socket-proxy -> /var/run:ro` (не `/var/run/docker.sock`), healthy; API containers/version/info/stacks 200, стеки nginx/portal/auth/socket-proxy видны; тест прокси: `_ping`/version OK, `/swarm` и `POST /swarm/init` → 403, `POST /exec/.../start` → 200; прямой сокет :ro только у `socket-proxy` и `socket-proxy-clients`; verify-core+verify-infra OK.)
 
 ### 3.3 Бэкап и восстановление
-- [~] 3.3.1 restic: пароль/ключ офлайн, внешний диск/Яндекс Диск, 3-2-1; расписание. (20.12.2026 03:50 MSK: ждёт секреты владельца — запустить `bash scripts/ioainet-restic-owner-secrets.sh` (скрытый ввод: пароль restic ≥20 + OAuth-токен Яндекс Диска; пишет `/root/.restic-pass` и `/root/yandex-token` 600, создаёт папку `ioainet-backups`); restic/rclone на сервере ещё не установлены.)
+- [~] 3.3.1 restic: пароль/ключ офлайн, внешний диск/Яндекс Диск, 3-2-1; расписание. (20.12.2026 04:05 MSK: ждёт секреты владельца — запустить `bash scripts/ioainet-restic-owner-secrets.sh` (скрытый ввод: пароль restic ≥20 + OAuth-токен Яндекс Диска; пишет `/root/.restic-pass` и `/root/yandex-token` 600, создаёт папку `ioainet-backups`); первая попытка — токен не принят HTTP 401, файлы не записаны; API с сервера доступен, скрипт доработан (нормализация ввода, Accept: application/json, чеклист 401); нужен действующий OAuth-токен приложения oauth.yandex.ru с правами cloud_api:disk.info/read/write; restic/rclone на сервере ещё не установлены.)
 - [ ] 3.3.2 `restic check` + пробный restore в отдельную папку; записать RTO/RPO; алерт при сбое.
 - [ ] 3.3.3 Проверить восстановление NPM/Portainer/portal; только после этого — DSH.
 
