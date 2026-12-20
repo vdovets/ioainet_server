@@ -68,3 +68,14 @@ Authelia `infra/auth/configuration.yml`: добавлены правила `code
 - **SQLite:** backup/restore-drill обновлены и прогнаны; последний backup OK (snapshot 78db877e, 64s), restore-drill из offsite OK (26s).
 - **Проверки:** `verify-core/infra/dsh` OK; DSH MCP initialize 200; метки autoheal=true на 12 контейнерах; external scan портов — только 2222/80/443.
 - **beszel-agent (20.12.2026 06:46 MSK):** добавлен в стек `beszel` (id=26) сервисом `henrygd/beszel-agent:0.21.2@sha256:343254226…`: `network_mode: host`, user `1000:1000`, `read_only`, `cap_drop: ALL`, без `docker.sock`; `LISTEN=/beszel_socket/beszel.sock` (Unix-сокет, TCP 45876/8090 на хосте не слушаются), `KEY_FILE=/run/secrets/beszel-hub.pub` (публичный ключ Hub, не секрет); Hub получил том `/opt/stacks/beszel/socket:/beszel_socket`. Проверено: контейнер running, сокет виден хосту и Hub, SSH-подключение ключом Hub через сокет возвращает метрики (`v:0.21.2`, CPU/mem/network), внешний скан — только 2222/80/443. Скрипт: `scripts/ioainet-43-beszel-agent.sh`; бэкап `/opt/backups/43-beszel-agent-20261220T034617Z`. Владельцу — Add System (SSH, Host/IP `/beszel_socket/beszel.sock`).
+
+## Проверка 20.12.2026 13:25 MSK (факты, без изменений)
+
+- `verify-core`, `verify-infra`, `verify-dsh` — OK; внешний скан — только 2222/80/443; слушают TCP: 2222/80/443 (0.0.0.0 и ::), 81 и 9443 (127.0.0.1).
+- Контейнеры: 15 (14 healthy; `beszel-agent` — running); метка `autoheal=true` на 12; без метки — `autoheal`, `socket-proxy`, `socket-proxy-clients`; лог autoheal — только selftest `autoheal-selftest-142835` (06:38 MSK), реальных перезапусков нет.
+- Kuma (БД/`integrity_check ok`): `user=1`, `monitor=0`, `notification=0` — мониторы/уведомления владельцем ещё не добавлены.
+- Beszel (БД/`integrity_check ok`): `users=1`, `_superusers=1`, `systems=0` — Add System владельцем ещё не выполнен.
+- Ротация токенов 1MCP: `ioainet-mcp-token-rotate.timer` active/waiting, следующий запуск **21.12.2026 04:10 MSK** (`Persistent=yes`); первый плановый запуск ещё не выполнялся; тестовый прогон 20.12 06:34 MSK — `status=ok` (`/var/lib/ioainet/mcp-token-status.json`: `20261220T033410Z`); DSH MCP initialize — 200; `vscode-ro-token` на месте (600, 40 байт, 06:34 MSK).
+- Бэкапы: последний backup 20.12 06:38 MSK (`status=ok`, `snapshot=78db877e`), restore-drill 20.12 06:39 MSK (`status=ok`, `snapshot=9da0d785`, 26с); следующий backup 21.12 03:30 MSK, restore-drill 01.01.2027 04:30 MSK; свежесть в пределах RPO ≤24ч, тяжёлые прогоны не запускались.
+- VS Code: расширения не устанавливались (в `code-server/extensions` только `extensions.json`); Kilo Code/Continue — только после аудита по `docs/registries/vscode-plugins.md`; узкий MCP-токен готов.
+- Долги Yandex 360/Playwright/Serena не подключались (ждут OAuth/T3/явной команды владельца).
