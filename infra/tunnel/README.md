@@ -27,3 +27,8 @@
 1. `https://core.ioainet.io` → редирект на `https://auth.ioainet.io`.
 2. Логин/пароль → при первом входе регистрация TOTP (QR-код в аутентификаторе).
 3. После 2FA — портал; `https://infra.ioainet.io` — Portainer (после вставки Advanced-конфига infra владельцем в NPM UI).
+
+## Ярлык «core» на рабочем столе (Chrome + SOCKS)
+- Скопируйте `core-shortcut.cmd` в папку с bat и ключом (например `C:\ioainet\`).
+- Двойной клик по `core-shortcut.cmd` — создаст на рабочем столе ярлык **core** (Chrome с `--proxy-server=socks5://127.0.0.1:1080` и отдельным профилем `C:\ioainet\chrome-core`).
+- Запускать ярлык при открытом окне тоннеля; открывайте `https://core.ioainet.io` и `https://infra.ioainet.io`.
