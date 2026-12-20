@@ -29,7 +29,7 @@
       <li>3.1 Authelia — готово: <code>core</code>, <code>auth</code>, Portainer <code>infra.ioainet.io</code> за SSO+2FA; 2FA-вход владельцем пройден; 3.1.3 бэкап + restore-drill Authelia выполнен (integrity ok, storage key SUCCESS, health OK).</li>
       <li>3.2 socket-proxy — готово: стек id=5 healthy; Portainer через UNIX-прокси без прямого <code>docker.sock</code>; внутренний TCP 2375 для Dozzle/Kuma/autoheal — наружу не публикуется.</li>
       <li>3.3 Бэкапы — готово: restic 03:30 → локальный репозиторий + Яндекс Диск (offsite); <code>restic check</code> и restore-drill из offsite OK (RPO ≤ 24ч, RTO ~25с на текущем объёме).</li>
-      <li>4.1 DSH <code>dsh.ioainet.io</code> — стек id=6 healthy; осталось Advanced-конфиг NPM (владелец) → verify-dsh → вход по launch URL; далее 1MCP и code-server.</li>
+      <li>4.1 DSH <code>dsh.ioainet.io</code> — стек id=6 healthy; обслуживание/обновление с откатом готово и проверено (<code>ioainet-dsh-maintenance.sh</code>); осталось Advanced-конфиг NPM (владелец) → verify-dsh → вход по launch URL; далее 1MCP и code-server.</li>
     </ul>
     <h2>Долги (владелец + агент, 20.12.2026)</h2>
     <ul>
