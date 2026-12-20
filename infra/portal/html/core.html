@@ -23,7 +23,8 @@
       <li>Portainer 2.45.6 — healthy, только <code>127.0.0.1:9443</code> (доступ через тоннель).</li>
       <li>Nginx Proxy Manager 2.17.1 — 80/443 публично, 81 — loopback; хост <code>core.ioainet.io</code> за ACL «Tunnel only», TLS Let's Encrypt.</li>
       <li>Portal — этот статический сайт; стек <code>portal</code> развёрнут через Portainer API, порт наружу не публикуется.</li>
-      <li>Дальше по плану: Authelia (SSO+2FA), socket-proxy, бэкапы/restore-drill.</li>
+      <li>Authelia 4.39.28 — SSO+2FA для <code>core.ioainet.io</code> и <code>infra.ioainet.io</code>; 2FA-вход владельцем пройден; бэкап + restore-drill Authelia: integrity ok, storage key SUCCESS, health OK.</li>
+      <li>Дальше по плану: socket-proxy, restic-бэкапы, DSH.</li>
       <li>Долг (владелец + агент): дополнительно закрыть <code>core</code> NPM Access List (логин/пароль) позже — см. <a href="plan.html">план</a>.</li>
     </ul>
     <h2>Этапы</h2>
