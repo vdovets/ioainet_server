@@ -21,13 +21,9 @@
 - DNS `dsh.ioainet.io → 212.108.82.12`; NPM proxy host id=5 → `http://dsh:3080`, LE-сертификат id=5
   (автообновление), ACL «Tunnel only» id=1, `allow_websocket_upgrade=true`.
 - Authelia: правило `dsh.ioainet.io: two_factor` в `infra/auth/configuration.yml` (применено).
-- NPM Advanced config (`infra/nginx/advanced/dsh.conf`) — только администратор NPM: владелец вставляет в UI
-  (`http://127.0.0.1:8081` через тоннель → Hosts → dsh.ioainet.io → Advanced → Save) или запускает
-  `bash scripts/ioainet-npm-owner-apply-advanced.sh` (скрытый ввод; применяет auth/core/infra/dsh).
-- До применения Advanced: снаружи `403` (ACL), через тоннель `401` напрямую DSH. После Advanced:
-  через тоннель `302 → https://auth.ioainet.io` (forward-auth), вход с 2FA, затем DSH.
-- **Launch URL** (одноразовый токен входа DSH) — `/root/dsh-launch-url.txt` (600, root). Не печатать в чат/логи;
-  выдаётся владельцу по защищённому каналу. После рестарта/обновления перечитывается из логов контейнера.
+- NPM Advanced config (`infra/nginx/advanced/dsh.conf`) применён 20.12.2026 05:05 MSK: forward-auth Authelia активен (WebSocket-заголовки; таймауты 3600с — через `infra/nginx/snippets/proxy-dsh.conf`). Повторить/обновить: `bash scripts/ioainet-auth-prepare.sh` (синхронизирует сниппеты) → `bash scripts/ioainet-npm-apply-dsh-advanced-tempadmin.sh` (временная роль admin агентской учётки NPM, бэкап БД, откат `advanced_config=""` при ошибке, возврат роли `[]`; по плану 4.1 «владелец/скрипт временной роли»). Владелец также может применить/обновить в NPM UI (Hosts → dsh.ioainet.io → Advanced → Save) или `bash scripts/ioainet-npm-owner-apply-advanced.sh`. Важно: не включать одновременно `/snippets/proxy.conf` и свои `proxy_http_version`/`proxy_read_timeout`/`proxy_send_timeout` — nginx падает на дублях; для DSH используется `proxy-dsh.conf`.
+- Доступ сейчас: снаружи `403` (ACL), через тоннель `302 → https://auth.ioainet.io` (forward-auth), вход с 2FA, затем DSH. `verify-dsh` OK 20.12.2026 05:06 MSK; `verify-core`/`verify-infra` OK.
+- **Launch URL** (одноразовый токен входа DSH) — `/root/dsh-launch-url.txt` (600, root) на сервере; локальная копия для владельца — `var/dsh-launch-url.txt` (600, gitignored), в чат/логи не печатается. После рестарта/обновления перечитывается из логов контейнера.
   Если ссылка не нужна/утекла — рестарт контейнера меняет токен (скрипт `restart`).
 - Сам DSH проверен внутри: обмен launch token → `303` + Set-Cookie, UI `/` → `200`, `<title>DeepSeek Harness</title>`.
 
@@ -55,8 +51,7 @@
 
 ## Проверки
 - `bash scripts/ioainet-verify-dsh.sh` — DNS, снаружи HTTPS 403/HTTP 301, healthy, нет портов наружу,
-  npm→dsh:3080, через тоннель `302 → auth`, auth 200, TLS валиден. До Advanced часть проверок (302) падает —
-  это ожидаемое состояние до действия владельца. `verify-core`/`verify-infra` остаются зелёными.
+- `bash scripts/ioainet-verify-dsh.sh` — DNS, снаружи HTTPS 403/HTTP 301, healthy, нет портов наружу, npm→dsh:3080, через тоннель `302 → auth`, auth 200, TLS валиден. Проверено OK 20.12.2026 05:06 MSK; `verify-core`/`verify-infra` остаются зелёными.
 
 ## Особенности сервера
 - `docker build` на сервере — только с `--network host`: в дефолтной `bridge`-сети контейнеры не резолвят внешние
