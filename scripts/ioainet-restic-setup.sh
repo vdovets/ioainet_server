@@ -49,7 +49,13 @@ import json, os
 tok = open("/root/yandex-token").read().strip()
 if not tok:
     raise SystemExit("empty token")
-conf = "[yd]\ntype = yandex\ntoken = " + json.dumps({"access_token": tok, "token_type": "OAuth", "refresh_token": "unused", "expiry": "2099-01-01T00:00:00Z"}) + "\n"
+extra = ""
+for path, key in (("/root/yandex-client-id", "client_id"), ("/root/yandex-client-secret", "client_secret")):
+    if os.path.isfile(path):
+        val = open(path).read().strip()
+        if val:
+            extra += key + " = " + val + "\n"
+conf = "[yd]\ntype = yandex\n" + extra + "token = " + json.dumps({"access_token": tok, "token_type": "OAuth", "refresh_token": "unused", "expiry": "2099-01-01T00:00:00Z"}) + "\n"
 os.makedirs("/etc/ioainet", exist_ok=True)
 fd = os.open("/etc/ioainet/rclone.conf", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
 with os.fdopen(fd, "w") as f:
