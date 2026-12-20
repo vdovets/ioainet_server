@@ -25,6 +25,7 @@
 - Доступ сейчас: снаружи `403` (ACL), через тоннель `302 → https://auth.ioainet.io` (forward-auth), вход с 2FA, затем DSH. `verify-dsh` OK 20.12.2026 05:06 MSK; `verify-core`/`verify-infra` OK.
 - **Launch URL** (одноразовый токен входа DSH) — `/root/dsh-launch-url.txt` (600, root) на сервере; локальная копия для владельца — `var/dsh-launch-url.txt` (600, gitignored), в чат/логи не печатается. После рестарта/обновления перечитывается из логов контейнера.
   Если ссылка не нужна/утекла — рестарт контейнера меняет токен (скрипт `restart`).
+- **Вход владельца подтверждён 20.12.2026 05:11 MSK:** владелец прошёл Authelia 2FA и ввёл ключ DeepSeek; `.credentials.yaml` создан (600), в логе DSH `[llm-deepseek-api-key] ... loaded 2 model(s)`; `verify-dsh` OK.
 - Сам DSH проверен внутри: обмен launch token → `303` + Set-Cookie, UI `/` → `200`, `<title>DeepSeek Harness</title>`.
 
 ## Обслуживание (`scripts/ioainet-dsh-maintenance.sh`)
