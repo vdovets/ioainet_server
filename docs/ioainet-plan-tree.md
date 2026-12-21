@@ -41,7 +41,7 @@
 
 ### 1.3 Тоннель / мост
 - [x] 1.3.1 Отдельный shell-less пользователь тоннеля, `GatewayPorts no`, `permitlisten`; проверить `sshd -T`. (**21.12 ~02:46 MSK:** `scripts/ioainet-ssh-tunnel-setup.sh`: пользователь `ioainet-tunnel` (nologin, без sudo/docker, ключ устройства с `restrict,port-forwarding,permitopen=...`), глобальный `GatewayPorts no`, `Match User ioainet-tunnel` — `AllowTcpForwarding local`, `PermitOpen` 127.0.0.1:9443/81/443/3389 + `*.ioainet.io` 80/443 + 212.108.82.12 80/443; `Match User pplx-bridge` — `clientspecified`, `PermitListen 172.21.0.1:8410`; `sshd -t/-T` OK; проверено: shell запрещён, local forward 9443 → HTTP 200, forward :80 отклонён, remote forward отклонён (rc=255), pplx 8410 слушает и relay→8410 OK; бэкап `/opt/backups/ssh-tunnel-20261220T234536Z`.)
-- [~] 1.3.2 `bridge.sh`/`.ps1`/`.bat` с `-L 13389`, при необходимости `-D 1080`; тест входа в будущий XRDP. (21.12 ~02:50 MSK: `infra/tunnel/ioainet-tunnel.bat` переведён на `SSH_USER=ioainet-tunnel`, добавлен `-L 127.0.0.1:13389:127.0.0.1:3389`, `-L 9443/8081/8443`, `-D 1080`; bat и README обновлены и bat выложен на ноутбук `OneDrive\Desktop\ioainet_io\ioainet-tunnel.bat`; тест входа в XRDP — после шага 5.1.)
+- [x] 1.3.2 `bridge.sh`/`.ps1`/`.bat` с `-L 13389`, при необходимости `-D 1080`; тест входа в будущий XRDP. (21.12 ~02:50: bat на `ioainet-tunnel` + `-L 127.0.0.1:13389:127.0.0.1:3389` + 9443/8081/8443 + `-D 1080`, выложен на ноутбук. **21.12 ~09:14:** XRDP поднят (5.1), RDP-вход и XFCE проверены XFreeRDP через loopback временным пользователем; туннель 13389→3389 получил RDP X.224-ответ (19 байт).)
 - [ ] 1.3.3 Файл-комбайн нового устройства (одноразовый ключ) — по потребности; запись в `chronos`.
 
 ## 2. Первые контейнеры
@@ -100,9 +100,9 @@
 ## 5. Desktop
 
 ### 5.1 XRDP
-- [ ] 5.1.1 XRDP+XFCE: `port=tcp://127.0.0.1:3389`; ufw 3389 не открывать; отдельный непривилегированный пользователь.
-- [ ] 5.1.2 Пароль пользователя — владелец; лимиты; без docker.sock/секретов/полного `/srv`; отключить лишний проброс.
-- [ ] 5.1.3 Через тоннель `-L 127.0.0.1:13389:127.0.0.1:3389` проверить RDP; внешний скан 3389 закрыт.
+- [x] 5.1.1 XRDP+XFCE: `port=tcp://127.0.0.1:3389`; ufw 3389 не открывать; отдельный непривилегированный пользователь. (**21.12 ~09:14 MSK, `scripts/ioainet-xrdp-setup.sh`:** Ubuntu 26.04, xrdp 0.10.1 + xorgxrdp 0.10.2 + xfce4 4.20.1; `port=tcp://127.0.0.1:3389` в `[Globals]`; xrdp/xrdp-sesman enabled+active; слушает только 127.0.0.1:3389; у пользователя `ioainet-desktop` UID 1001 группы только `ioainet-desktop,users`; бэкап `/opt/backups/xrdp-20261221T061322Z`.)
+- [x] 5.1.2 Пароль пользователя — владелец; лимиты; без docker.sock/секретов/полного `/srv`; отключить лишний проброс. (**21.12 ~09:14:** пароль `ioainet-desktop` залочен (`passwd -S` = L), владельцу задать `sudo passwd ioainet-desktop`; `.xsession`: `ulimit -u 512 -n 2048 -f 2097152` + `dbus-launch --exit-with-session startxfce4`; проверено: user не в sudo/docker; `docker`/`sudo`/`/etc/ioainet/rclone.conf`/`/root/yandex-token`/`/var/run/docker.sock`/`/srv/ioainet/volume` недоступны; SSH-пользователь не в AllowUsers; UFW 3389 не открыт; внешний скан 3389 закрыт. Установлены тестовые xvfb/freerdp3-x11 (только для проверки).)
+- [x] 5.1.3 Через тоннель `-L 127.0.0.1:13389:127.0.0.1:3389` проверить RDP; внешний скан 3389 закрыт. (**21.12 ~09:14:** туннель через `ioainet-tunnel` получил RDP X.224-ответ (19 байт); временный пользователь `ioainet-rdptest` прошёл RDP-вход, запущены `Xorg :10`, `xfce4-session`, `xfwm4`, после теста удалён; внешний скан 3389 закрыт.)
 
 ### 5.2 Guacamole (позже)
 - [ ] 5.2.1 Только при реальной потребности; внутренняя сеть; за тоннелем+Authelia; `desktop` DNS-резерв без A.
@@ -251,3 +251,9 @@
 - **HITL red-team + multi-step (сделано):** `scripts/ioainet-hitl-redteam.sh` 9/9 — инъекции в args/server/toolName не обходят HITL, прямой mutating заблокирован, каждый шаг — отдельная заявка (одобрение шага 1 не одобряет шаг 2), не-approver CLI недоступен, hash-chain аудита цел. **HITL residual остаётся:** минимальные сервисные OAuth-токены — замена на `ioainet_io_*` отклонена Yandex MCP `403 Forbidden` (нет MCP-scopes), откат из `/opt/backups/mcp-min-tokens-20261220T235458Z`, 5 серверов tools 8/8/7/13/9 OK; агент всё ещё с sudo (архитектурный вопрос).
 - **agents-diet/links-check (закрыто):** расписание уже на старом хосте — `agents-diet.timer` (Mon 10:00) и `analytics-refresh.timer` (daily, внутри `node scripts/links-check.mjs`), оба active; ioainet docs links-check — 110 файлов, 0 битых; CI-workflow не добавлен (защита CI в runtime).
 - **Остаток B:** 1MCP-ротация 21.12 04:10 MSK (timer active, проверить после); Playwright/Serena; Kuma email (SMTP Hostkey 02:55 всё ещё закрыты); SSH-логин-уведомления; VS Code staged (решение владельца — позже); Yandex 360 (лимит приложений/аватар/внешние чаты); Hostkey API IP ACL; почта/домены/DMARC; глобальный план 1.3.x/5.x/6.x/7.x/8.x.
+
+## 18. Сессия 5.4 — ротация 1MCP и XRDP+XFCE (21.12.2026 ~09:15 MSK)
+
+- **1MCP-ротация 21.12 04:10 MSK — проверена:** `ioainet-mcp-token-rotate.service` Success в 04:10:37; статус `/var/lib/ioainet/mcp-token-status.json` = ok rc=0, backup `/opt/backups/mcp-token-20261221T011016Z`; следующая ротация Thu 24.12 04:10 MSK. После ротации `ioainet-egress-allowlist-test.sh` OK: 9 серверов (context7 2, hitl 4, perplexity 4, sequential-thinking 1, yandex_admin 9, calendar 8, disk 8, mail 7, telemost 13 инструментов), read-only вызовы прошли (включая Perplexity `sensor_usage`).
+- **host-watchdog:** heartbeat UP стабильно (после исправления interval=180с флапаний нет; проверено 06:04–06:07 UTC); soak DRY_RUN идёт, авто-стоп 22.12 02:53 MSK — проверить `result.json` (пока не создан, ожидаемо).
+- **План 5.1 XRDP+XFCE — сделан** (`scripts/ioainet-xrdp-setup.sh`): xrdp 0.10.1 + xorgxrdp + xfce4; `port=tcp://127.0.0.1:3389`; пользователь `ioainet-desktop` (без sudo/docker, пароль залочен — владельцу `sudo passwd ioainet-desktop`, лимиты в `.xsession`); ufw 3389 не открыт, внешний скан 3389 закрыт; туннель 13389→3389 получил RDP-ответ; временный пользователь прошёл RDP-вход и XFCE-сессию (Xorg :10, xfce4-session, xfwm4), удалён; бэкап `/opt/backups/xrdp-20261221T061322Z`. 1.3.2 закрыт (bat с `-L 13389` на ноутбуке).
