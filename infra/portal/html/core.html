@@ -33,6 +33,7 @@
       <li>Решение владельца: NPM Access List для <code>core</code> не делать (ACL «Tunnel only» + Authelia 2FA достаточно).</li>
       <li>21.12 (5.1): HITL hardening — отдельный пользователь hitl-approver без sudo/docker, forced-command, hash-chain аудит + chattr +a, requester-контекст, maxPending=20, pinnedSchemas v2 (35 инструментов), e2e OK; restic OAuth refresh-токен; перекрёстный мониторинг 2 серверов; Perplexity через ноутбук восстановился.</li>
       <li>21.12 (5.2): тоннель владельца — отдельный shell-less пользователь ioainet-tunnel (без sudo/docker), GatewayPorts no, только разрешённые local-forwarding (Portainer/NPM/core/auth/infra/будущий RDP 13389) и SOCKS к *.ioainet.io; pplx-bridge ограничен 172.21.0.1:8410; bat обновлён на ноутбуке.</li>
+      <li>21.12 (5.3): host-watchdog — Kuma push #11 host-watchdog (push) + heartbeat 60с, DOWN при сбое/лимите (тест OK), soak DRY_RUN 24ч запущен; HITL red-team/multi-step 9/9; попытка «минимальных» MCP-токенов отклонена Yandex MCP (403, нет MCP-scopes) — откат, MCP OK; периодические agents-diet/links-check уже на старом хосте, docs ioainet 0 битых.</li>
     </ul>
     <h2>Этапы</h2>
     <ol>

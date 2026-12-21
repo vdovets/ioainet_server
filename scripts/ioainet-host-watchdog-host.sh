@@ -16,6 +16,7 @@ COOLDOWN=${WATCHDOG_COOLDOWN:-120}
 MAX_RESTARTS=${WATCHDOG_MAX_RESTARTS:-3}
 WINDOW=${WATCHDOG_WINDOW:-1800}
 DRY_RUN=${WATCHDOG_DRY_RUN:-0}
+ALERT_FILE=${WATCHDOG_ALERT_FILE:-$STATE_DIR/last-alert}
 STOP_TIMEOUT=${WATCHDOG_STOP_TIMEOUT:-10}
 
 log() { local lvl="$1"; shift; printf '%s %s host-watchdog: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$lvl" "$*"; }
@@ -82,6 +83,7 @@ for name in $list; do
   if [ "$count" -ge "$MAX_RESTARTS" ]; then
     if [ "${#keep[@]}" -gt 0 ]; then printf '%s\n' "${keep[@]}" > "$sf"; fi
     log err "ALERT $name: лимит перезапусков исчерпан ($count за ${WINDOW}s) — не перезапускаю"
+    printf '%s %s\n' "$now" "$name" > "$ALERT_FILE" 2>/dev/null || true
     continue
   fi
 

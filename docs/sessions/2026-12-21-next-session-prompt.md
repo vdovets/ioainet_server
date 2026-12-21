@@ -1,20 +1,23 @@
-# Промт новой сессии ioainet (21.12.2026 ~02:55 MSK, состояние 5.2)
+# Промт новой сессии ioainet (21.12.2026 ~03:05 MSK, состояние 5.3)
 
 Продолжи ioainet. Сначала прочитай:
-- `docs/ioainet-debts.md` (единый реестр долгов — главное), `docs/sessions/2026-12-21-ioainet-52.md`
-- `docs/sessions/2026-12-21-ioainet-51.md`, `-50.md`, `-49.md`, `-48.md`, `-46.md`, `docs/sessions/2026-12-20-ioainet-45.md`
-- `docs/ioainet-plan-tree.md` §9–16, `docs/ioainet-hostkey-smtp-ticket.md`, `docs/ioainet-telemost-bot-scenarios.md`
+- `docs/ioainet-debts.md` (единый реестр долгов — главное), `docs/sessions/2026-12-21-ioainet-53.md`
+- `docs/sessions/2026-12-21-ioainet-52.md`, `-51.md`, `-50.md`, `-49.md`, `-48.md`, `-46.md`, `docs/sessions/2026-12-20-ioainet-45.md`
+- `docs/ioainet-plan-tree.md` §9–17, `docs/ioainet-hostkey-smtp-ticket.md`, `docs/ioainet-telemost-bot-scenarios.md`
 
-Состояние: репо `/root/ioainet_io`, main (посл. коммит 5.2 — git log); VPS `212.108.82.12:2222` (`ioainet`, ключ `/root/ioainet_server_key`), push — deploy key; старый хост — `agent@172.20.0.1:2222` (ключ `/workspace/ops/ssh/id_ed25519_stratum`); ноутбук — SSH-тоннель 8411 (`var/laptop-ps.sh`, `var/laptop-pull.sh`, `var/laptop-push.sh`); тоннель владельца — отдельный пользователь `ioainet-tunnel` (bat `infra/tunnel/ioainet-tunnel.bat` на ноутбуке `OneDrive\Desktop\ioainet_io\`). Секреты не печатать/не коммитить; админ-операции — скриптами (бэкап→проверка→откат); T3 — второе мнение Perplexity (`mcp__gateway__mcp_call`, server `laptop`, tool `sensor_ask`, sanitized); OCR — `node /workspace/scripts/image-info.mjs --ocr <файл>`.
+Состояние: репо `/root/ioainet_io`, main (посл. коммит 5.3 — git log); VPS `212.108.82.12:2222` (`ioainet`, ключ `/root/ioainet_server_key`), push — deploy key; старый хост — `agent@172.20.0.1:2222` (ключ `/workspace/ops/ssh/id_ed25519_stratum`); ноутбук — SSH-тоннель 8411 (`var/laptop-ps.sh`, `var/laptop-pull.sh`, `var/laptop-push.sh`); тоннель владельца — `ioainet-tunnel` (bat на ноутбуке `OneDrive\Desktop\ioainet_io\`). Секреты не печатать/не коммитить; админ-операции — скриптами (бэкап→проверка→откат).
 
-Сделано 21.12 02:45–02:55 (не переделывать):
-- **План 1.3.1 закрыт:** `scripts/ioainet-ssh-tunnel-setup.sh` — пользователь `ioainet-tunnel` (nologin, без sudo/docker, ключ устройства `ioainet_tunnel_win_ed25519` с permitopen), глобальный `GatewayPorts no`; `Match User ioainet-tunnel` — `AllowTcpForwarding local`, `PermitOpen` 127.0.0.1:9443/81/443/3389 + `*.ioainet.io` 80/443 + 212.108.82.12 80/443; `Match User pplx-bridge` — `clientspecified`, `PermitListen 172.21.0.1:8410`; `sshd -t/-T` OK; проверено: shell запрещён, forward 9443 HTTP 200, :80 отклонён, remote forward отклонён (rc=255), pplx 8410 слушает/relay OK, verify-core OK; бэкап `/opt/backups/ssh-tunnel-20261220T234536Z`.
-- **План 1.3.2 частично:** bat переведён на `ioainet-tunnel`, добавлен `-L 127.0.0.1:13389:127.0.0.1:3389` (+9443/8081/8443, -D 1080), README обновлён, bat выложен на ноутбук и проверен; тест входа в XRDP — после 5.1.
-- Ранее в 5.1: restic OAuth refresh (app `ioainet_io_disk+docs`, полный бэкап `cecf167f`), HITL hardening (`hitl-approver`, hash-chain+chattr +a, requester, maxPending=20, pinnedSchemas v2 35, e2e OK), перекрёстный мониторинг 2 серверов (Kuma push peer + таймер 60с, heartbeat UP), egress healthcheck локальный `/health`, 8 MCP OK; решения владельца: Hostkey почта-уведомления — потом, SMTP не единственный канал (TG/Телемост), VS Code staged — позже, боты — пока как есть.
+Сделано 21.12 02:45–03:05 (не переделывать):
+- **План 1.3.1:** `ioainet-ssh-tunnel-setup.sh` — `ioainet-tunnel` (nologin, без sudo/docker, permitopen 127.0.0.1:9443/81/443/3389 + `*.ioainet.io` 80/443 + IP 80/443), GatewayPorts no, pplx-bridge 172.21.0.1:8410; тесты OK; бэкап `/opt/backups/ssh-tunnel-20261220T234536Z`; bat с `-L 13389` на ноутбуке (1.3.2, тест XRDP после 5.1).
+- **host-watchdog:** Kuma push #11 `host-watchdog (push)`, interval 180s, heartbeat 60s; DOWN при неактивном timer/failed service/cap-алерте <1ч; тест cap→DOWN→UP OK; email-линк НЕ привязан (SMTP Hostkey закрыт — push вниз вешался; привязать после SMTP/релея); soak DRY_RUN таймер 60s + авто-стоп 22.12 02:53 MSK (`/var/lib/ioainet-host-watchdog-soak/result.json`) — проверить; бэкап `/opt/backups/host-watchdog-heartbeat-20261220T235327Z`.
+- **HITL red-team + multi-step:** `scripts/ioainet-hitl-redteam.sh` 9/9 OK; HITL residual: замена MCP-токенов на `ioainet_io_*` не удалась — Yandex MCP `403 Forbidden` (нет MCP-scopes), откат из `/opt/backups/mcp-min-tokens-20261220T235458Z`; 5 серверов tools 8/8/7/13/9 OK; скрипт `ioainet-mcp-minimal-tokens-setup.sh` помечен «не запускать». Остаётся: MCP-токены с MCP-правами/новое согласие; sudo агента.
+- **agents-diet/links-check:** расписание уже на старом хосте (`agents-diet.timer` Mon 10:00, `analytics-refresh.timer` daily с links-check); ioainet docs links-check 110 файлов, 0 битых; CI-workflow не добавлен (защита CI).
+- **Hostkey SMTP:** 02:55 порты 25/465/587/2525 всё ещё закрыты (ждём Hostkey; не блокер). **1MCP-ротация:** timer next 04:10 21.12 — проверить.
+- Ранее (5.1): restic OAuth refresh (`ioainet_io_disk+docs`, snapshot `cecf167f`), HITL hardening, peer-мониторинг 2 серверов, egress локальный healthcheck; решения владельца: Hostkey почта-уведомления — потом, SMTP не единственный канал (TG/Телемост), VS Code staged — позже, боты — как есть.
 
-Следующие шаги (по порядку):
-1. 21.12 04:10 MSK — проверить плановую ротацию 1MCP (`/var/lib/ioainet/mcp-token-status.json`, сессии, `/opt/stacks/mcp-proxy/secrets/vscode-ro-token`, 9 серверов+hitl, egress/hitl); при необходимости тестовый rotate.
-2. Долги §B по плану: host-watchdog (Kuma heartbeat/алерт при cap/сбое таймера; soak DRY_RUN 24ч); HITL residual (минимальные сервисные OAuth-токены upstream, red-team prompt-injection, multi-step-подтверждение, вопрос sudo у агента); Playwright/Serena; agents-diet/links-check периодически; Kuma email (ждать SMTP/релей); SSH-логин-уведомления (позже с ботом); Yandex 360 (лимит приложений/аватар/внешние чаты); Hostkey API IP ACL старого хоста; почта/домены/DMARC.
-3. Hostkey: проверить порты 465/587 с VPS (после ответа Hostkey); если открыты — Kuma email-тест, SMTP AUTH `ioainet_smtp`, закрыть долг; иначе не блокер.
-4. Глобальный план: 1.3.3 (файл-комбайн по потребности), 5.1 XRDP+XFCE (порт 3389 только 127.0.0.1, тест через `-L 13389`), далее school/spiral/counter/journal/ioainet.tech/VPN (T3 — второе мнение Perplexity).
-5. В конце: отчёт `docs/sessions/2026-12-21-ioainet-53.md`, обновить `docs/ioainet-debts.md`, plan-tree §9–16, chronos, prompt, portal; коммит+push; «Простыми словами» и «Без ИИ».
+Следующие шаги:
+1. Проверить soak (`/var/lib/ioainet-host-watchdog-soak/result.json` после 22.12 02:53) и 1MCP-ротацию после 21.12 04:10 (`/var/lib/ioainet/mcp-token-status.json`, 9 серверов+hitl, egress/hitl); закрыть долги при успехе.
+2. Проверить Hostkey SMTP-порты; если открыты — Kuma email-тест, SMTP AUTH `ioainet_smtp`, привязать email к монитору #11; иначе не блокер.
+3. Остаток B: Playwright/Serena; SSH-логин-уведомления (позже с ботом); VS Code staged (позже по решению владельца); Yandex 360 (лимит приложений/аватар/внешние чаты); Hostkey API IP ACL; почта/домены/DMARC; HITL residual (MCP-токены с MCP-правами, sudo агента).
+4. Глобальный план: 1.3.2 тест XRDP после 5.1; 1.3.3; 5.1 XRDP+XFCE (3389 только 127.0.0.1, тест через `-L 13389`); далее school/spiral/counter/journal/ioainet.tech/VPN (T3 — второе мнение Perplexity).
+5. В конце: отчёт `docs/sessions/2026-12-21-ioainet-54.md`, обновить `docs/ioainet-debts.md`, plan-tree §9–17, chronos, prompt, portal; коммит+push; «Простыми словами» и «Без ИИ».
