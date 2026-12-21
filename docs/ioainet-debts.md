@@ -11,6 +11,7 @@
 - [ ] **Hostkey API-ключ и email-уведомления о входе (низкий приоритет, «потом разберёмся» — владелец 21.12).** Ключ `ioainet_io_agent`, IP ACL `82.23.177.216/32` (старый хост), уведомления Email → владелец сменил на `info@ioainet.io`, письмо Hostkey отправлено. Проверено 21.12 ~01:44–02:00 MSK: `scripts/ioainet-hostkey-api.sh status` → OK (login дважды, сервер `rent`); IMAP `info@ioainet.io` (все папки) 0 писем — уведомление не пришло. **Владелец подтвердил 21.12:** «История использования» ключа есть/пишется ок; с почтой разберёмся позже — в долгах. Раньше: MX ioainet.io = reg.ru, catch-all, `security@ioainet.io` login failed (псевдоним).
 - [x] **Яндекс Диск: restic-репозиторий** — решение владельца 21.12: остаётся рабочий репозиторий `ioainet-backups/restic`; `stratum-restic/ioainet_io` не используем.
 - [~] **Боты Телемоста/Telegram** — решение владельца 21.12: пока оставляем как есть, идём по глобальному плану; бот `ioainet_io_bot` создан, relay/webhook `hooks.ioainet.io` (T3), DSH API/HITL-кнопки, алерты, Telegram `@ioainet_tg_bot` — позже.
+- [ ] **XRDP: действие владельца (21.12 09:14 MSK):** задать пароль пользователю `ioainet-desktop` на VPS (`ssh -p 2222 -i <ключ> ioainet@212.108.82.12`, затем `sudo passwd ioainet-desktop`), запустить `ioainet-tunnel.bat` на ноутбуке и проверить RDP-вход на `127.0.0.1:13389` (логин `ioainet-desktop`). Технически XRDP+XFCE готов и проверен временным пользователем (Xorg :10, xfce4-session, xfwm4); снаружи 3389 закрыт.
 
 ## B. Открытые технические долги
 
@@ -46,6 +47,8 @@
 - NPM DB cleanup (6 soft-deleted строк + `.conf.err`, бэкап `/opt/backups/npm-db-cleanup-20261220T212718Z`) — 21.12.
 - ssh.socket drop-in quote fix (`ListenStream=2222`, бэкап `/opt/backups/ssh-socket-fix-20261220T212736Z`) — 21.12.
 - ioainet_smtp создан; бот ioainet_io_bot создан; Yandex 360 +6 прав, токены всех 11 ioainet_io_*; доступы offlinenet собраны; файл владельца обновлён — 20–21.12.
+- **5.4 (21.12 ~09:14):** 1MCP-ротация 04:10 проверена (9 серверов OK); план 5.1 XRDP+XFCE закрыт (xrdp на 127.0.0.1:3389, ioainet-desktop без sudo/docker, RDP+XFCE тест OK; владельцу — задать пароль).
+- **5.5 (21.12 ~09:25):** план 6.1 school закрыт — `school.ioainet.io`: стек school id=28 (nginx статика с old host, read_only, без портов), NPM ACL `school` id=3 (Basic auth; креды `secrets/school_acl.txt` 600), LE cert id=14, proxy host id=16; снаружи HTTPS 401, по тоннелю с auth 200; sw.js no-store; бэкап `/opt/backups/school-20261221T062259Z`.
 - Yandex Трекер — не нужен (решение владельца 21.12).
 - autoheal→host-watchdog, 1MCP egress-allowlist (+DNS), HITL gate/CLI, VS Code шаг 1, NPM Advanced проверка/дубли-защита — 20.12 (см. `docs/sessions/2026-12-20-ioainet-45.md`).
 - NPM Advanced дубли-защита, host-watchdog, egress, HITL — 20.12.
