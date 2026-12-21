@@ -1,0 +1,8 @@
+[Unit]
+Description=ioainet: ежемесячное обновление GeoIP для счётчика
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/stacks/counter/update-geoip.sh

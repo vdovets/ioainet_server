@@ -1,0 +1,62 @@
+# Стек counter (план 6.3.1, решение владельца #23: нужен, разворачиваем заранее).
+# Внутренний HTTP на ioainet_net:8080, без портов наружу; NPM-маршрут/ACL/SSO — позже вместе с журналом stratum.today.
+# Данные: /opt/stacks/counter/data (counter.db + GeoIP DB-IP Lite; GeoIP вне restic, обновляется таймером).
+services:
+  counter:
+    image: python:3.13-slim@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
+    command: ["python", "/app/counter.py"]
+    container_name: counter
+    restart: unless-stopped
+    labels:
+      autoheal: "true"
+      ioainet.stack: "counter"
+      ioainet.role: "journal-counter-geoip"
+      ioainet.stage: "2"
+      ioainet.owner: "owner"
+      ioainet.managed_by: "portainer"
+      ioainet.repo: "github.com/vdovets/ioainet_server.git"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp
+      - /var/tmp
+    environment:
+      GEOIP_CSV: /data/geoip.csv
+      GEOIP_CITY_CSV: /data/geoip-city.csv
+      CITY_STATS: "1"
+      CITY_K: "3"
+      PORT: "8080"
+      DB_PATH: /data/counter.db
+      SALT_FILE: /run/secrets/counter-salt
+      ALLOWED_ORIGIN: "*"
+      PYTHONUNBUFFERED: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - /opt/stacks/counter/app:/app:ro
+      - /opt/stacks/counter/data:/data:rw
+      - /opt/stacks/counter/secrets/counter-salt:/run/secrets/counter-salt:ro
+    networks:
+      - ioainet_net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+          pids: 100
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+networks:
+  ioainet_net:
+    external: true

@@ -1,4 +1,4 @@
-# Реестр долгов ioainet (единый список; обновлено 21.12.2026 ~09:35 MSK)
+# Реестр долгов ioainet (единый список; обновлено 21.12.2026 ~09:47 MSK)
 
 Источники: `docs/ioainet-plan-tree.md` §9–13, `docs/sessions/2026-12-2*.md` (45, 46, 47, 48), `docs/ioainet-hostkey-smtp-ticket.md`, `docs/yandex-360-apps-map.md`, `docs/ioainet-telemost-bot-scenarios.md`, `docs/ioainet-monitoring.md`. Секреты — только в `secrets/` и файле владельца; значения не печатать/не коммитить.
 
@@ -22,6 +22,7 @@
 - [ ] **VS Code staged:** когда возвращаться (сейчас отложено по решению владельца)?
 - [ ] **Hostkey API IP ACL:** добавлять ли IP нового VPS/ноутбука в панели Hostkey, если понадобится API не через старый хост?
 - [ ] **school ACL:** креды в `secrets/school_acl.txt` — подтвердить/сменить в NPM UI при желании (не блокер).
+- [ ] **counter.ioainet.io:** разворачивать ли DNS A-запись и NPM-маршрут с ACL/Authelia сейчас, или оставить counter внутренним (стек 32, без портов) до запуска журнала `stratum.today`? (по решению #23 — counter нужен, разворачиваем заранее; маршрут/доступ — по твоему ответу).
 
 ## B. Открытые технические долги
 
@@ -48,6 +49,7 @@
 - [ ] **VS Code staged** — решение владельца 21.12: «ок, упрёмся в работе — подумаем» → пока не делаем, вернуться по необходимости. План: короткоживущий токен 1MCP + аудит gateway; Tier R (Kilo Code/Continue — один, после аудита, pin, auto-update off); Perplexity с лимитами для узкого токена; Tier W → HITL-очередь; DSH-очередь + карантинная память; red-team; auth внутри code-server; all-scope/all-tools не давать.
 
 ### Глобальный план
+- [~] **counter (6.3.1):** развёрнут внутренне на новом VPS — стек `counter` id=32, healthy, read_only, без портов/NPM-маршрута; данные/salt/GeoIP перенесены (total=62, integrity ok, geo/city OK); таймер GeoIP enabled/active; старый counter на old host не тронут. Остаётся DNS/NPM/ACL/SSO — позже с журналом (вопрос в A2).
 - [ ] **План 1.3.x / 5.x / 6.x / 7.x / 8.x:** XRDP/Guacamole, school, spiral, counter, journal, ioainet.tech, VPN (имена/порты — в долг, не `vpn`).
 - [ ] **Yandex 360 (прочее):** bot relay/сценарии; Telegram-бот; бот-алерты; мониторы/алерты через бота.
 - [ ] **Почта/домены:** DMARC rua/наблюдение (владелец добавил rua); старые заглушки не переносить; `stratum.is` сайт на старом хосте до переключения; `spiral.stratum.is` отдельно.
