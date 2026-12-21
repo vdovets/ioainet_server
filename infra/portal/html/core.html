@@ -38,6 +38,7 @@
       <li>21.12 (5.5): school.ioainet.io — статический ai-school в nginx-контейнере (read_only, без портов) за NPM: ACL school (Basic auth; креды secrets/school_acl.txt), LE TLS, снаружи 401, по тоннелю 200; 10 страниц/ассетов 200, manifest type OK, sw.js no-store; план 6.1 закрыт.</li>
       <li>21.12 (5.6): spiral.stratum.is — сайт перенесён на новый VPS (стек spiral-site id=29, read_only, без портов; статика с old host; по Host-заголовку страницы 200), NPM host id=17 HTTP; DNS пока старый (82.23.177.216), старый сайт не тронут; ждём смену A-записи владельцем → 212.108.82.12, затем LE/SSL скриптом ioainet-spiral-tls-setup.sh. Действия владельца и вопросы без ответа — в долгах A/A2.</li>
       <li>21.12 (5.7): counter — стек id=32 на новом VPS (healthy, read_only, без портов/NPM), данные/salt/GeoIP перенесены (total=62, integrity ok), GeoIP-таймер включён; старый counter работает; DNS/NPM/ACL — позже с журналом; план 6.3.1 частично, 6.3.2 закрыт.</li>
+      <li>22.12 (5.8): проверка долгов (DNS spiral старый, SMTP закрыт, soak идёт); план 7.1 VPN — T3 условный GO, предложение WireGuard ow0/UDP 51821, stop/go, внешний baseline-скан (открыты 2222/80/443); 7.2 ждёт go владельца; новые вопросы A2 — VPN и трекер 360/Plane.</li>
     </ul>
     <h2>Этапы</h2>
     <ol>

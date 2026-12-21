@@ -126,9 +126,9 @@
 ## 7. VPN (долг; в конец работ по стекам)
 
 ### 7.1 Имена/порты
-- [ ] 7.1.1 Придумать имена **без `vpn`/`vpn-*`** (РКН/блокировки); DNS не заводить до решения.
-- [ ] 7.1.2 Решить порты/SNI/режим: 443/NPM/Authelia не трогать; 8443 только по решению; target/SNI — валидный.
-- [ ] 7.1.3 Отдельное 2-е мнение/проверка; stop/go-критерии; внешний скан IPv4/IPv6.
+- [~] 7.1.1 Придумать имена **без `vpn`/`vpn-*`** (РКН/блокировки); DNS не заводить до решения. (**22.12 ~02:40 MSK:** предложено `ow0`, `/etc/wireguard/ow0.conf`, unit `wg-quick@ow0`; DNS-записей нет; ждём подтверждение владельца — `docs/ioainet-vpn-proposal.md`.)
+- [~] 7.1.2 Решить порты/SNI/режим: 443/NPM/Authelia не трогать; 8443 только по решению; target/SNI — валидный. (**22.12 ~02:40:** предложено WireGuard из ядра на хосте, UDP 51821, без SNI, 443/8443/SSH 2222 не трогать; T3 — условный GO; ждём go/порт/режим (full/split) от владельца.)
+- [x] 7.1.3 Отдельное 2-е мнение/проверка; stop/go-критерии; внешний скан IPv4/IPv6. (**22.12 ~02:40:** T3 Perplexity — условный GO (чистый WireGuard на хосте, UDP high port, изоляция DOCKER-USER/nftables, stop/go-критерии, риски и откат — `docs/ioainet-vpn-proposal.md`); внешний baseline-скан с old host (`scripts/ioainet-external-scan.sh`): открыты 2222/80/443, закрыты 81/9443/3389/8443/51821/25/465/587/2525; AAAA у нового VPS нет — IPv6-сканирование неприменимо; развёртывание 7.2 не начиналось до решения владельца.)
 
 ### 7.2 Стеки
 - [ ] 7.2.1 WireGuard/AmneziaWG: отдельная сеть, ключи на устройство, только интернет, без доступа к docker-сетям/админкам.
@@ -276,3 +276,10 @@
 - **Сделано:** `scripts/ioainet-counter-setup.sh`, бэкап `/opt/backups/counter-20261221T064648Z`; стек `counter` id=32 (Portainer) healthy: python:3.13-slim@sha256:608ead… (digest), `command: ["python","/app/counter.py"]`, read_only, cap_drop ALL, no-new-privileges, tmpfs /tmp,/var/tmp, 0.5 CPU/512M/pids100, сеть ioainet_net, без портов и NPM-маршрута; перенесены app/counter.py, update-geoip.sh, salt (sha256 совпал, не печатался), консистентный sqlite backup counter.db (integrity ok, visits 787, total 62 = снимок старого), GeoIP country/city/city.bin (~867MB; GeoIP вне restic); `/health` = ok/geo/city true, `/stats` total=62; таймер `ioainet-counter-geoip-update.timer` enabled/active (monthly, следующий 01.01.2027); старый counter на old host не тронут.
 - **Остаётся:** DNS `counter.ioainet.io`/NPM-маршрут/ACL/SSO — позже вместе с журналом `stratum.today` (вопрос в A2); при переключении — сверить счётчики и отключить старый после проверки.
 - **Ошибки/исправления:** забыт `command` в compose (python image запускал REPL и выходил 0 — контейнер restarting) → добавлен `command: ["python","/app/counter.py"]`; sqlite read-only открытие WAL-БД в ro-каталоге падало → integrity-проверка с rw-монтированием; awk `$1` экранирован; откаты при неудачных попытках удаляли новый каталог, старый не затронут.
+
+## 22. Сессия 5.8 — VPN 7.1: T3, stop/go, внешний baseline (22.12.2026 ~02:45 MSK)
+
+- **T3 Perplexity (условный GO):** чистый WireGuard из ядра на хосте (UDP high port, не 443/8443), без 3x-ui/веб-админки; один peer владельца + PresharedKey; сеть туннеля `10.77.0.0/30` (предложение); изоляция в `DOCKER-USER`/nftables, DROP `ow0` → Docker-подсети/private/localhost/SSH 2222; откат — disable/stop unit, восстановить nftables, проверить 80/443/2222. Риски: Docker переписывает iptables, потеря SSH, компрометация ключа, блокировка UDP (запасной — AmneziaWG, затем Xray/Reality).
+- **Предложение (`docs/ioainet-vpn-proposal.md`):** имя `ow0`, `/etc/wireguard/ow0.conf`, UDP 51821, без SNI и DNS; 443/NPM/Authelia и 2222 не трогать; full/split-tunnel — на выбор владельца; нужно подтверждение имени/порта/go, публичный ключ устройства, OOB-консоль и мобильный UDP-тест.
+- **Внешний baseline-скан (`scripts/ioainet-external-scan.sh`, old host → новый VPS):** открыты 2222/80/443; закрыты 81/9443/3389/8443/51821/25/465/587/2525; AAAA нет (только IPv4); HTTPS по IP без SNI ожидаемо `unrecognized name`, HTTP по IP 200 (NPM default).
+- **Новое в долгах:** вопрос владельцу по VPN (A2) и по трекеру задач на 360/Plane (A2, из untracked-доков `docs/ioainet-360-task-tracker-idea.md`, `-mht-thoughts.md`; документы добавлены в git). Развёртывание VPN 7.2 не начиналось.
