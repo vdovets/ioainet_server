@@ -1,4 +1,4 @@
-# Реестр долгов ioainet (единый список; обновлено 21.12.2026 ~09:20 MSK)
+# Реестр долгов ioainet (единый список; обновлено 21.12.2026 ~09:35 MSK)
 
 Источники: `docs/ioainet-plan-tree.md` §9–13, `docs/sessions/2026-12-2*.md` (45, 46, 47, 48), `docs/ioainet-hostkey-smtp-ticket.md`, `docs/yandex-360-apps-map.md`, `docs/ioainet-telemost-bot-scenarios.md`, `docs/ioainet-monitoring.md`. Секреты — только в `secrets/` и файле владельца; значения не печатать/не коммитить.
 
@@ -12,6 +12,16 @@
 - [x] **Яндекс Диск: restic-репозиторий** — решение владельца 21.12: остаётся рабочий репозиторий `ioainet-backups/restic`; `stratum-restic/ioainet_io` не используем.
 - [~] **Боты Телемоста/Telegram** — решение владельца 21.12: пока оставляем как есть, идём по глобальному плану; бот `ioainet_io_bot` создан, relay/webhook `hooks.ioainet.io` (T3), DSH API/HITL-кнопки, алерты, Telegram `@ioainet_tg_bot` — позже.
 - [ ] **XRDP: действие владельца (21.12 09:14 MSK):** задать пароль пользователю `ioainet-desktop` на VPS (`ssh -p 2222 -i <ключ> ioainet@212.108.82.12`, затем `sudo passwd ioainet-desktop`), запустить `ioainet-tunnel.bat` на ноутбуке и проверить RDP-вход на `127.0.0.1:13389` (логин `ioainet-desktop`). Технически XRDP+XFCE готов и проверен временным пользователем (Xorg :10, xfce4-session, xfwm4); снаружи 3389 закрыт.
+- [ ] **spiral.stratum.is DNS (21.12 09:29 MSK):** владельцу сменить A-запись `spiral.stratum.is` в зоне `stratum.is` (icedns/Orangewebsite) на `212.108.82.12` (TTL 300; старый A `82.23.177.216` сохранить для отката). Сайт уже на новом VPS (стек `spiral-site` id=29, NPM host id=17 HTTP; `/`, `/en/`, `/history.html` по Host-заголовку 200; старый сайт не тронут). После смены — запустить `bash scripts/ioainet-spiral-tls-setup.sh` (LE-сертификат, SSL forced, HTTPS 200/редирект/headers).
+
+### A2. Вопросы/просьбы владельцу без ответа (собрано 21.12 09:35 MSK)
+
+- [ ] **restic отдельный app «backups»:** нужен ли отдельный OAuth-application с refresh-токеном, или остаёмся на `ioainet_io_disk+docs`? (если нужен — client_id+secret).
+- [ ] **HITL: sudo агента и MCP-токены:** выводить ли агента из sudo на VPS для полного разделения?; готовы ли создать/дать OAuth-приложения с MCP-правами для 5 Yandex MCP (текущие `ioainet_io_*` дали 403 Forbidden) — или оставить текущие токены 360 как есть?
+- [ ] **school:** оставить старый `ai-school.offlinenet.io` как есть или потом перенаправить/выключить? включать ли HSTS/CSP после первого продления LE-сертификата?
+- [ ] **VS Code staged:** когда возвращаться (сейчас отложено по решению владельца)?
+- [ ] **Hostkey API IP ACL:** добавлять ли IP нового VPS/ноутбука в панели Hostkey, если понадобится API не через старый хост?
+- [ ] **school ACL:** креды в `secrets/school_acl.txt` — подтвердить/сменить в NPM UI при желании (не блокер).
 
 ## B. Открытые технические долги
 

@@ -36,6 +36,7 @@
       <li>21.12 (5.3): host-watchdog — Kuma push #11 host-watchdog (push) + heartbeat 60с, DOWN при сбое/лимите (тест OK), soak DRY_RUN 24ч запущен; HITL red-team/multi-step 9/9; попытка «минимальных» MCP-токенов отклонена Yandex MCP (403, нет MCP-scopes) — откат, MCP OK; периодические agents-diet/links-check уже на старом хосте, docs ioainet 0 битых.</li>
       <li>21.12 (5.4): 1MCP-ротация 04:10 проверена (9 серверов OK, следующая 24.12); XRDP+XFCE поднят на 127.0.0.1:3389 (снаружи 3389 закрыт), пользователь ioainet-desktop без sudo/docker, пароль залочен — владельцу задать; тестовый RDP-вход и XFCE-сессия прошли; туннель 13389 видит RDP; soak watchdog идёт до 22.12 02:53.</li>
       <li>21.12 (5.5): school.ioainet.io — статический ai-school в nginx-контейнере (read_only, без портов) за NPM: ACL school (Basic auth; креды secrets/school_acl.txt), LE TLS, снаружи 401, по тоннелю 200; 10 страниц/ассетов 200, manifest type OK, sw.js no-store; план 6.1 закрыт.</li>
+      <li>21.12 (5.6): spiral.stratum.is — сайт перенесён на новый VPS (стек spiral-site id=29, read_only, без портов; статика с old host; по Host-заголовку страницы 200), NPM host id=17 HTTP; DNS пока старый (82.23.177.216), старый сайт не тронут; ждём смену A-записи владельцем → 212.108.82.12, затем LE/SSL скриптом ioainet-spiral-tls-setup.sh. Действия владельца и вопросы без ответа — в долгах A/A2.</li>
     </ul>
     <h2>Этапы</h2>
     <ol>
