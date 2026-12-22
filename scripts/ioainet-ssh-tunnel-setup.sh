@@ -2,6 +2,8 @@
 # План 1.3.1/1.3.2: отдельный shell-less пользователь тоннеля ioainet-tunnel, GatewayPorts no,
 # per-user Match: tunnel — только local forwarding к 9443/81/443/3389 (127.0.0.1), pplx-bridge — только
 # remote listen 172.21.0.1:8410. Бэкап sshd-конфига → изменение → sshd -t/reload → тесты → откат при ошибке.
+# ВАЖНО (22.12.2026): OpenSSH не раскрывает шаблоны в permitopen/PermitOpen — только явные имена;
+# список ниже = активные NPM-хосты (оба порта 80/443). Новый поддомен — добавить в оба списка.
 # Запуск: bash scripts/ioainet-ssh-tunnel-setup.sh
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -48,7 +50,7 @@ echo "[3/8] Пользователь ioainet-tunnel (без shell, без sudo/d
 ssh_run "$SUDO sh -c 'id ioainet-tunnel >/dev/null 2>&1 || useradd --system --no-create-home --home-dir /var/lib/ioainet-tunnel --shell /usr/sbin/nologin --user-group ioainet-tunnel; usermod -s /usr/sbin/nologin -d /var/lib/ioainet-tunnel ioainet-tunnel'"
 USER_CHANGED=1
 ssh_run "$SUDO sh -c 'install -d -m 755 -o root -g ioainet-tunnel /var/lib/ioainet-tunnel; install -d -m 700 -o ioainet-tunnel -g ioainet-tunnel /var/lib/ioainet-tunnel/.ssh'"
-printf 'restrict,port-forwarding,permitopen="127.0.0.1:9443",permitopen="127.0.0.1:81",permitopen="127.0.0.1:443",permitopen="127.0.0.1:3389",permitopen="*.ioainet.io:443",permitopen="*.ioainet.io:80",permitopen="212.108.82.12:443",permitopen="212.108.82.12:80" %s\n' "$PUB" | ssh_run "$SUDO sh -c 'cat > /var/lib/ioainet-tunnel/.ssh/authorized_keys; chmod 600 /var/lib/ioainet-tunnel/.ssh/authorized_keys; chown ioainet-tunnel:ioainet-tunnel /var/lib/ioainet-tunnel/.ssh/authorized_keys'"
+printf 'restrict,port-forwarding,permitopen="127.0.0.1:9443",permitopen="127.0.0.1:81",permitopen="127.0.0.1:443",permitopen="127.0.0.1:3389",permitopen="212.108.82.12:443",permitopen="212.108.82.12:80",permitopen="auth.ioainet.io:443",permitopen="auth.ioainet.io:80",permitopen="beszel.ioainet.io:443",permitopen="beszel.ioainet.io:80",permitopen="code.ioainet.io:443",permitopen="code.ioainet.io:80",permitopen="core.ioainet.io:443",permitopen="core.ioainet.io:80",permitopen="dsh.ioainet.io:443",permitopen="dsh.ioainet.io:80",permitopen="infra.ioainet.io:443",permitopen="infra.ioainet.io:80",permitopen="logs.ioainet.io:443",permitopen="logs.ioainet.io:80",permitopen="school.ioainet.io:443",permitopen="school.ioainet.io:80",permitopen="status.ioainet.io:443",permitopen="status.ioainet.io:80" %s\n' "$PUB" | ssh_run "$SUDO sh -c 'cat > /var/lib/ioainet-tunnel/.ssh/authorized_keys; chmod 600 /var/lib/ioainet-tunnel/.ssh/authorized_keys; chown ioainet-tunnel:ioainet-tunnel /var/lib/ioainet-tunnel/.ssh/authorized_keys'"
 ssh_run "$SUDO sh -c 'id ioainet-tunnel | grep -qE \"sudo|docker\" && exit 1 || true'"
 
 echo "[4/8] sshd: GatewayPorts no, AllowUsers + per-user Match (tunnel local-only, pplx remote 8410)"
@@ -57,7 +59,7 @@ ssh_run "$SUDO sh -c 'grep -q \"# ioainet tunnel policy v1\" /etc/ssh/sshd_confi
 Match User ioainet-tunnel
     AllowTcpForwarding local
     GatewayPorts no
-    PermitOpen 127.0.0.1:9443 127.0.0.1:81 127.0.0.1:443 127.0.0.1:3389 *.ioainet.io:443 *.ioainet.io:80 212.108.82.12:443 212.108.82.12:80
+    PermitOpen 127.0.0.1:9443 127.0.0.1:81 127.0.0.1:443 127.0.0.1:3389 212.108.82.12:443 212.108.82.12:80 auth.ioainet.io:443 auth.ioainet.io:80 beszel.ioainet.io:443 beszel.ioainet.io:80 code.ioainet.io:443 code.ioainet.io:80 core.ioainet.io:443 core.ioainet.io:80 dsh.ioainet.io:443 dsh.ioainet.io:80 infra.ioainet.io:443 infra.ioainet.io:80 logs.ioainet.io:443 logs.ioainet.io:80 school.ioainet.io:443 school.ioainet.io:80 status.ioainet.io:443 status.ioainet.io:80
     PermitTTY no
     AllowAgentForwarding no
 Match User pplx-bridge
