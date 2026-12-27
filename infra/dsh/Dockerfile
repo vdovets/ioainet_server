@@ -16,6 +16,8 @@ RUN apt-get update \
  && npm cache clean --force \
  && rm -rf /var/lib/apt/lists/* \
  && mkdir -p /home/node/.dsh /workspace \
+ && chmod 755 /root \
+ && ln -s /workspace/ioainet_io /root/ioainet_io \
  && chown 1000:1000 /home/node/.dsh /workspace
 
 USER node

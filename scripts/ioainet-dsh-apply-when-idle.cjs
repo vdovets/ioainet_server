@@ -2,7 +2,7 @@
 // Ждёт, пока текущая сессия DSH перестанет выполняться (running=false), и применяет
 // постоянную часть переезда: scripts/ioainet-dsh-sessions-mount-apply.sh.
 // Запускается на хосте через systemd-run (root), чтобы не порвать активный ход DSH.
-// Использование: node scripts/ioainet-dsh-apply-when-idle.cjs <sessionId> [rootDir] [maxWaitSec]
+// Использование: node scripts/ioainet-dsh-apply-when-idle.cjs <sessionId> [rootDir] [maxWaitSec] [applyScriptRel] [statusFileRel]
 const fs = require('node:fs')
 const http = require('node:http')
 const crypto = require('node:crypto')
@@ -12,10 +12,12 @@ const path = require('node:path')
 const sessionId = process.argv[2]
 const root = process.argv[3] || '/srv/ioainet/volume/ioainet_io'
 const maxWaitSec = Number(process.argv[4] || 7200)
+const applyScriptRel = process.argv[5] || 'scripts/ioainet-dsh-sessions-mount-apply.sh'
+const statusFileRel = process.argv[6] || 'var/dsh-mount-apply.status'
 if (!sessionId) { console.error('укажите sessionId'); process.exit(2) }
 const urlFile = path.join(root, 'var/dsh-login-url.txt')
-const applyScript = path.join(root, 'scripts/ioainet-dsh-sessions-mount-apply.sh')
-const statusFile = path.join(root, 'var/dsh-mount-apply.status')
+const applyScript = path.join(root, applyScriptRel)
+const statusFile = path.join(root, statusFileRel)
 const host = '172.19.0.50'
 const port = 3080
 const origin = 'https://dsh.ioainet.io'

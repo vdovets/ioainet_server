@@ -10,10 +10,10 @@ services:
     restart: unless-stopped
     user: "1000:1000"
     init: true
-    # Сессии ioinet хранят cwd=/root/ioainet_io. В образе /root = 700 root, поэтому
-    # рабочий том монтируется и на /root (тот же /srv/ioainet/volume, что и /workspace):
-    # /root/ioainet_io == /srv/ioainet/volume/ioainet_io и доступен пользователю node.
-    working_dir: /root/ioainet_io
+    # Канонический путь проекта — /workspace/ioainet_io. Старый cwd /root/ioainet_io
+    # остаётся алиасом-симлинком в образе (см. Dockerfile), чтобы старые сессии и
+    # документация продолжали работать; realpath обоих путей совпадает.
+    working_dir: /workspace/ioainet_io
     environment:
       TZ: "Europe/Moscow"
       DSH_HOME: "/home/node/.dsh"
@@ -37,8 +37,6 @@ services:
       - /opt/stacks/dsh/home:/home/node/.dsh
       # Рабочая папка агента; /srv/ioainet/volume попадает в restic-бэкап при наличии.
       - /srv/ioainet/volume:/workspace
-      # Совместимость со старым cwd /root/ioainet_io (см. working_dir выше).
-      - /srv/ioainet/volume:/root
     networks:
       ioainet_net:
         ipv4_address: 172.19.0.50

@@ -141,7 +141,7 @@ $SUDO node -e 'const fs=require("fs");const s=JSON.parse(fs.readFileSync(process
 echo "[6/7] HTTP и launch URL"
 CODE="$(curl -sS -m 15 -o /dev/null -w '%{http_code}' -H "Host: $DSH_DOMAIN" "http://$DSH_IP:3080/" 2>/dev/null || echo ERR)"
 case "$CODE" in 2??|3??|4??) echo "HTTP $CODE — отвечает" ;; *) fail "HTTP $CODE" ;; esac
-URL="$($SUDO docker logs "$CONTAINER" 2>&1 | grep -oE 'https://dsh\.ioainet\.io/?token=[^[:space:]]*' | tail -1 || true)"
+URL="$($SUDO docker logs "$CONTAINER" 2>&1 | sed -E 's/\x1B\[[0-9;]*[mK]//g' | grep -oE 'https?://[^[:space:]"]+' | grep -i 'token=' | tail -1 || true)"
 if [ -n "$URL" ]; then
   printf '%s\n' "$URL" | $SUDO tee /root/dsh-launch-url.txt >/dev/null
   $SUDO chmod 600 /root/dsh-launch-url.txt

@@ -87,13 +87,18 @@
   и 14 crypto не переносились.
 - Глобальные правила: `/opt/stacks/dsh/home/AGENTS.md` (600). Скрипт переноса:
   `scripts/ioainet-dsh-sessions-migrate.sh` (бэкап в `/opt/backups/dsh-sessions-migrate-*`).
-- Состав стека: `infra/dsh/docker-compose.yml` получил `working_dir: /root/ioainet_io`
-  и том `/srv/ioainet/volume:/root` (в образе `/root` — 700 root; поэтому тот же рабочий
-  том монтируется и на `/root`, и на `/workspace`). Постоянная часть применяется
-  `scripts/ioainet-dsh-sessions-mount-apply.sh` после простоя текущей сессии
-  (`scripts/ioainet-dsh-apply-when-idle.cjs`): бэкап stack/profile → stop → привязка
-  сессий к workspace `/root/ioainet_io` → Portainer PUT → healthy/HTTP/права; при ошибке
-  откат stack и `workspace.json`. Статус — `var/dsh-mount-apply.status`.
+- Канонический путь проекта в DSH — `/workspace/ioainet_io`
+  (`infra/dsh/docker-compose.yml`: `working_dir: /workspace/ioainet_io`, только том
+  `/srv/ioainet/volume:/workspace`). Старый путь `/root/ioainet_io` оставлен алиасом:
+  в образе DSH создан симлинк `/root/ioainet_io -> /workspace/ioainet_io` и `chmod 755 /root`.
+  Так старые сессии с `cwd=/root/ioainet_io` и текущие с `/workspace/ioainet_io` дают
+  один `realpath` и одну группу в UI.
+- Объединение двух записей workspace (14 старых + текущая сессия) выполняется
+  `scripts/ioainet-dsh-workspace-merge-apply.sh` после простоя сессии
+  (`scripts/ioainet-dsh-apply-when-idle.cjs`): бэкап stack/profile/workspace.json → stop →
+  слияние в один workspace `/workspace/ioainet_io` → Portainer PUT нового compose →
+  healthy → проверка symlink/workspace.json/списка сессий/HTTP; при ошибке откат stack и
+  `workspace.json`. Статус — `var/dsh-workspace-merge.status`.
 - Токен-диета: установлен `dsh-fast` 0.2.45 (профиль `web`, pnpm 10.28.0 добавлен в
   `infra/dsh/Dockerfile`); встроенные `compaction-basic`/`command-compact`/`tool-result-pruner`
   уже в пресете `standard`. `@stratum/token-tweaks` в npm не найден (404) и в рабочем
@@ -102,5 +107,5 @@
   (цель ≤25k), surface 210569, cache hit 99%, компакций 0 на момент замера.
 - VS Code-DSH: чек-лист — `docs/ioainet-vscode-dsh.md` (проект общий, расширения пока не
   ставились, `vscode-ro`/HITL проверены, сценарий DSH→VS Code проверен).
-- Обслуживание: `scripts/ioainet-dsh-image-rebuild.sh` пересобирает образ с pnpm без
-  пересоздания контейнера (бэкап тега `*-backup-*`).
+- Обслуживание: `scripts/ioainet-dsh-image-rebuild.sh` пересобирает образ с pnpm и
+  symlink-алиасом `/root/ioainet_io` без пересоздания контейнера (бэкап тега `*-backup-*`).
