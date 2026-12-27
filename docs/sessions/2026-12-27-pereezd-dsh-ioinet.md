@@ -36,3 +36,9 @@
 ## Запреты
 - Секреты не печатать; `.github/workflows` и PR — владелец; в ioinet DSH — только 14 ioinet-сессий, 1245 /workspace и crypto не переносить/не загружать.
 - Не смешивать: сервер — `ioainet_server`, CRM — `ioainet_io_crm`; снимок — только `portal/crm/`.
+
+## Вход в DSH ioinet
+- На `https://dsh.ioainet.io/` в поле «Enter a login token or link» вставить launch-ссылку
+  из `var/dsh-login-url.txt` (открывается в code-server; файл не коммитить) или взять её командой
+  `bash scripts/ioainet-dsh-login-url.sh` на сервере. «Request to pair» не нужен.
+- Ссылка содержит процессный токен; не публиковать. После перезапуска dsh взять заново.

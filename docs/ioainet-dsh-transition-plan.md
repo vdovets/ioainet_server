@@ -108,3 +108,10 @@ tool schema 6.4k (2%), surface 288k (72%); 1 авто-компакция (275k s
   (свои данные DSH не трогать); архивы в `var/` не удалять до подтверждения.
 - Портал: каждая выкладка автосинка делает бэкап `html.bak-<TS>`; откат — скриптом `portal:sync`
   из предыдущего коммита/бэкапа.
+
+## 6. Вход в DSH ioinet
+
+На `https://dsh.ioainet.io/` в поле «Enter a login token or link» вставить launch-ссылку:
+`var/dsh-login-url.txt` (файл в workspace `var/`, не коммитится; открывается в code-server) или
+выполнить на сервере `bash scripts/ioainet-dsh-login-url.sh`. Ссылка содержит процессный токен —
+не публиковать; после перезапуска контейнера `dsh` взять заново. «Request to pair» не нужен.
