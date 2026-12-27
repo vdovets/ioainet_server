@@ -40,7 +40,6 @@ PORTAL_COMMIT="${PORTAL_COMMIT:-$(git -c safe.directory='*' -C "$ROOT" rev-parse
 export PORTAL_OUT="$TMPD/html"
 export PORTAL_COMMIT
 echo "[0/4] сборка и тесты портала → $PORTAL_OUT"
-node "$ROOT/scripts/crm-diagrams.mjs" >/dev/null
 node "$ROOT/scripts/ioainet-portal-build.mjs"
 node "$ROOT/scripts/ioainet-portal-test.mjs"
 HTML_SRC="$PORTAL_OUT"
