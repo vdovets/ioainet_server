@@ -17,7 +17,7 @@ if not exist "%CHROME%" (
   exit /b 1
 )
 
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$w = New-Object -ComObject WScript.Shell; $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'core.lnk'; $s = $w.CreateShortcut($lnk); $s.TargetPath = '%CHROME%'; $s.Arguments = '--proxy-server=socks5://127.0.0.1:1080 --user-data-dir=C:\ioainet\chrome-core'; $s.IconLocation = '%CHROME%,0'; $s.WorkingDirectory = Split-Path '%CHROME%'; $s.Save(); Write-Host ('OK: создан ярлык ' + $lnk + ' -> ' + $s.TargetPath)"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$w = New-Object -ComObject WScript.Shell; $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'core.lnk'; $s = $w.CreateShortcut($lnk); $s.TargetPath = '%CHROME%'; $s.Arguments = '--proxy-server=socks5://127.0.0.1:1080 --user-data-dir=C:\ioainet\chrome-core --new-window https://core.ioainet.io'; $s.IconLocation = '%CHROME%,0'; $s.WorkingDirectory = Split-Path '%CHROME%'; $s.Save(); Write-Host ('OK: создан ярлык ' + $lnk + ' -> ' + $s.TargetPath)"
 
 echo.
 echo [ioainet] Ярлык "core" на рабочем столе готов. Запускайте его при открытом тоннеле (окно bat).

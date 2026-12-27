@@ -26,7 +26,7 @@ NPM-маршруты админ-сервисов — «Tunnel only»/SSO 2FA; п
 ## 2. 2FA (максимально)
 
 - **NPM-админка** — собственная 2FA администратора NPM (включить сразу).
-- **SSO-слой `sso`:** **Authelia 4.39.28** (TOTP/WebAuthn, forward-auth) — закрывает веб-точки уровня C: `core`, `dsh`, `status`, `logs`, `nginx`, `code`, `portainer` (через reverse-proxy-маршрут), `dozzle`, `beszel`, `forgejo`, `new-api`. NPM Access List сам по себе 2FA не даёт (Basic Auth) — поэтому для «максимально 2FA» нужен SSO-слой. **Хранилище — SQLite** `/data/db.sqlite3` (сессии/бан-лист/TOTP) + `users_database.yml` в томе `auth_data`; конфиг ro из git; без Postgres/Redis (один контейнер). Детали — [ioainet-software-choices.md](ioainet-software-choices.md) §2.
+- **SSO-слой `sso`:** **Authelia 4.39.28** (TOTP/WebAuthn, forward-auth) — закрывает веб-точки уровня C: `core`, `dsh`, `status`, `logs`, `code`, `portainer` (через reverse-proxy-маршрут), `dozzle`, `beszel`, `forgejo`, `new-api`. NPM Access List сам по себе 2FA не даёт (Basic Auth) — поэтому для «максимально 2FA» нужен SSO-слой. **Хранилище — SQLite** `/data/db.sqlite3` (сессии/бан-лист/TOTP) + `users_database.yml` в томе `auth_data`; конфиг ro из git; без Postgres/Redis (один контейнер). Детали — [ioainet-software-choices.md](ioainet-software-choices.md) §2. **NPM-админка (`nginx.ioainet.io` → `npm:81`) НЕ под Authelia:** у неё своя 2FA (TOTP, включена) + Access List «Tunnel only» — чтобы сбой общего SSO не блокировал починку шлюза (решение владельца 27.12.2026).
 - **Внешние аккаунты — 2FA везде:** reg.ru, GitHub, Яндекс 360 (владелец/сервисные
   аккаунты), Telegram (облачный пароль + код; BotFather), Portainer (2FA, если
   доступна; иначе — только за SSO/тоннелем), Forgejo (2FA), new-api (если есть).

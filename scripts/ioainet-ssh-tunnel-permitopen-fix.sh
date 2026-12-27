@@ -12,7 +12,7 @@ SSH_HOST=${SSH_HOST:-212.108.82.12}; SSH_PORT=${SSH_PORT:-2222}; SSH_USER=${SSH_
 SSH_OPTS=(-p "$SSH_PORT" -i "$SSH_KEY" -o UserKnownHostsFile="${KNOWN_HOSTS:-$ROOT/var/known_hosts}" -o ConnectTimeout=10 -o BatchMode=yes -o StrictHostKeyChecking=no)
 TUN_KEY="${TUN_KEY:-$ROOT/secrets/ioainet_tunnel_win_ed25519}"
 TS="$(date -u +%Y%m%dT%H%M%SZ)"; BK="/opt/backups/ssh-tunnel-permitopen-$TS"
-HOSTS=(auth.ioainet.io beszel.ioainet.io code.ioainet.io core.ioainet.io dsh.ioainet.io infra.ioainet.io logs.ioainet.io school.ioainet.io status.ioainet.io)
+HOSTS=(auth.ioainet.io beszel.ioainet.io code.ioainet.io core.ioainet.io dsh.ioainet.io infra.ioainet.io logs.ioainet.io nginx.ioainet.io school.ioainet.io status.ioainet.io)
 TMPD="$(mktemp -d)"; umask 077
 trap 'rm -rf "$TMPD"' EXIT
 ssh_run() { ssh "${SSH_OPTS[@]}" "$SSH_USER@$SSH_HOST" "$@"; }
