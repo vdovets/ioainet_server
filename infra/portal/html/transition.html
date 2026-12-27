@@ -6,8 +6,8 @@
 <title>План перехода на DSH ioinet — ioainet core</title>
 <link rel="stylesheet" href="style.css">
 <meta name="build-version" content="1.3.0">
-<meta name="build-commit" content="cd181b1">
-<meta name="page-hash" content="b3405f65">
+<meta name="build-commit" content="86b3c82">
+<meta name="page-hash" content="0fc7e92c">
 </head>
 <body>
 <div class="wrap">
@@ -26,7 +26,7 @@
 <tbody>
 <tr><td>Этот интерфейс</td><td><code>https://agents.offlinenet.io/</code>, DSH 0.2.2-rc.5, cwd <code>/root/ioainet_io</code></td></tr>
 <tr><td>Цель</td><td><code>https://dsh.ioainet.io/</code>, DSH 0.3.0-rc.4 (healthy), профиль <code>web</code> из коробки, своих сессий/AGENTS/токен-плагинов нет</td></tr>
-<tr><td>Рабочие сессии</td><td>14 проектных (41 МБ) + 1245 старых <code>--workspace--</code> (953 МБ) + 14 crypto (15 МБ); формат v4; архивы в <code>var/dsh-sessions-*.tar.gz</code></td></tr>
+<tr><td>Рабочие сессии</td><td>в ioinet переносим только <strong>14 ioinet-сессий</strong> (41 МБ); 1245 <code>--workspace--</code> и 14 crypto остаются на offlinenet (локальный архив); формат v4</td></tr>
 <tr><td>VS Code</td><td><code>https://code.ioainet.io/</code> (code-server 4.146.0), тот же том <code>/srv/ioainet/volume</code></td></tr>
 <tr><td>Токены (замер)</td><td>398k всего; system 13k (3%), tools 6.4k (2%), surface 288k (72%), cache hit 99%, 1 компакция (275k)</td></tr>
 </tbody>
@@ -36,7 +36,7 @@
 <ol>
   <li>Добавить в стек DSH mount <code>/srv/ioainet/volume/ioainet_io:/root/ioainet_io</code> и <code>WorkingDir=/root/ioainet_io</code> — тогда cwd совпадает с текущим и история открывается без переписывания. Бэкап compose → проверка → откат.</li>
   <li>Распаковать в <code>/opt/stacks/dsh/home/sessions/</code> только <code>var/dsh-sessions-ioainet-20261227.tar.gz</code> (owner <code>1000:1000</code>, без <code>session.lock</code>).</li>
-  <li>1245 старых сессий в DSH home не грузить — они остаются в <code>var/dsh-sessions-all-20261227.tar.gz</code>.</li>
+  <li>Точка отсечения: в ioinet — только 14 ioinet-сессий; 1245 <code>--workspace--</code> и 14 crypto в DSH home не грузить (они остаются здесь, общий архив — локальный бэкап).</li>
   <li>Проверить открытие старых сессий; далее работать короткими новыми сессиями с handoff-файлами.</li>
 </ol>
 
@@ -44,7 +44,7 @@
 <ul>
   <li>Скопировать <code>AGENTS.md</code> в workspace и в <code>/home/node/.dsh/AGENTS.md</code>.</li>
   <li>В первой сессии поставить <code>dsh-fast</code> и <code>@stratum/token-tweaks</code> (или встроенные compaction/pruner), замерить <code>fast_report</code>.</li>
-  <li>Короткие сессии; новая задача — новая сессия; <code>/compact</code>; handoff ≤40 строк; механику — скриптами; не менять модель посреди сессии (кэш 99%).</li>
+  <li>Короткие сессии; новая задача — новая сессия; <code>/compact</code>; handoff ≤40 строк; механику — скриптами; не менять модель посреди сессии (кэш 99%); рабочее хранилище ioinet — только 14 ioinet-сессий.</li>
 </ul>
 
 <h2>Очередь до старта CRM</h2>
@@ -64,7 +64,7 @@
 </ul>
 
 </article>
-<footer>внутренний портал ioainet · доступ по списку · <a href="index.html">пульт</a> · <a href="sitemap.html">карта</a> · v1.3.0 · <code>cd181b1</code> · хеш <span id="page-hash">b3405f65</span> · собрано 2026-12-27 20:52 MSK · <a href="versions.html">версии</a></footer>
+<footer>внутренний портал ioainet · доступ по списку · <a href="index.html">пульт</a> · <a href="sitemap.html">карта</a> · v1.3.0 · <code>86b3c82</code> · хеш <span id="page-hash">0fc7e92c</span> · собрано 2026-12-27 21:35 MSK · <a href="versions.html">версии</a></footer>
 </main>
 
 </div>

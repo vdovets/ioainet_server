@@ -30,3 +30,5 @@
 
 ## Перед стартом CRM
 Порядок из `docs/ioainet-dsh-transition-plan.md`: DSH/VS Code-DSH и токен-диета → бот/уведомления и база сервера → портал/документация до 100% → CRM этап 1.1 (dev PostgreSQL + `app/` + `migrations/` + tenant-тесты).
+
+Границы переноса: в ioinet DSH переносятся только 14 ioinet-сессий (`--root-ioainet_io--`); 1245 `/workspace` и 14 crypto остаются на offlinenet (локальный архив).

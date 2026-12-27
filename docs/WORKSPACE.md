@@ -97,7 +97,7 @@ bash scripts/ioainet-github-push.sh
 
 ## 6. Переезд на DSH ioinet
 
-План: [ioainet-dsh-transition-plan.md](ioainet-dsh-transition-plan.md); стартовый handoff: [sessions/2026-12-27-pereezd-dsh-ioinet.md](sessions/2026-12-27-pereezd-dsh-ioinet.md). Архивы сессий: `var/dsh-sessions-ioainet-20261227.tar.gz` и `var/dsh-sessions-all-20261227.tar.gz`.
+План: [ioainet-dsh-transition-plan.md](ioainet-dsh-transition-plan.md); стартовый handoff: [sessions/2026-12-27-pereezd-dsh-ioinet.md](sessions/2026-12-27-pereezd-dsh-ioinet.md). Архивы: `var/dsh-sessions-ioainet-20261227.tar.gz` (14 ioinet-сессий — рабочий перенос) и `var/dsh-sessions-all-20261227.tar.gz` (локальный бэкап offlinenet, не для переноса). 1245 `/workspace` и 14 crypto остаются здесь.
 
 ## 7. Статус на 27.12.2026
 
