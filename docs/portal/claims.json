@@ -1,7 +1,7 @@
 {
   "note": "Снимок версии, коммита и page-hash страниц портала core.ioainet.io. Обновляется: node scripts/ioainet-portal-build.mjs --write-claims",
   "version": "1.3.0",
-  "commit": "f9b75b1",
+  "commit": "60d4e26",
   "pages": {
     "index.html": "97406e03",
     "sitemap.html": "66103d57",
@@ -13,7 +13,7 @@
     "gap.html": "ff953fe6",
     "control.html": "9a39b00e",
     "chronos.html": "669414c9",
-    "crm/index.html": "f363ab34",
+    "crm/index.html": "6e4eb99f",
     "crm/plan.html": "d09e392f",
     "crm/roadmap.html": "3b25fa74",
     "crm/architecture.html": "08afc336",
