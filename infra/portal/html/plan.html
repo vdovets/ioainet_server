@@ -1,18 +1,21 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ioainet · план развёртывания</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>План инфраструктуры — ioainet core</title>
+<link rel="stylesheet" href="style.css">
+<meta name="build-version" content="1.1.0">
+<meta name="build-commit" content="ba61f81">
+<meta name="page-hash" content="94c03c9a">
 </head>
 <body>
-  <header>
-    <h1>План развёртывания инфраструктуры</h1>
-    <p class="muted"><a href="index.html">← на главную</a> · обновлено 20.12.2026</p>
-  </header>
-  <main>
-    <p>Источник: <code>docs/ioainet-plan-tree.md</code>; статусы <code>[x]</code> сделано, <code>[~]</code> в работе, <code>[ ]</code> не начато. Владелец управляет через Portainer/портал, агент — через API-скрипты.</p>
+<div class="wrap">
+<aside class="sidenav"><div class="navtitle">Навигатор</div><details open><summary>Панель</summary><ul><li><a href="index.html">Пульт ioainet</a></li><li><a href="sitemap.html">Карта портала</a></li></ul></details><details open><summary>Сервер</summary><ul><li><a href="core.html">Ядро сервера</a></li><li><a href="plan.html" class="active" aria-current="page">План инфраструктуры</a></li><li><a href="stacks.html">Стеки</a></li><li><a href="control.html">Управление</a></li><li><a href="chronos.html">Хронос</a></li></ul></details><details open><summary>CRM</summary><ul><li><details open><summary>Обзор</summary><ul><li><a href="crm/index.html">CRM: обзор</a></li></ul></details></li><li><details open><summary>План</summary><ul><li><a href="crm/plan.html">Общий план</a></li><li><a href="crm/roadmap.html">Дорожная карта</a></li></ul></details></li><li><details open><summary>Блоки и ТЗ</summary><ul><li><a href="crm/architecture.html">Архитектура</a></li><li><a href="crm/lifecycle.html">Путь задачи</a></li><li><a href="crm/channels.html">Каналы</a></li><li><a href="crm/ai-bus.html">ИИ-шина</a></li><li><a href="crm/data-model.html">Данные</a></li><li><a href="crm/access.html">Права и видимость</a></li><li><a href="crm/calendar.html">Календарь</a></li><li><a href="crm/cabinets.html">Портал и кабинеты</a></li><li><a href="crm/integrations-1c.html">1С:ERP</a></li></ul></details></li><li><details open><summary>Внедрение</summary><ul><li><a href="crm/deploy.html">Развёртывание</a></li><li><a href="crm/vscode-dsh.html">VS Code-DSH</a></li></ul></details></li><li><details open><summary>Релизы</summary><ul><li><a href="crm/changelog.html">Релизы CRM</a></li></ul></details></li></ul></details></aside>
+<main>
+<header class="page-head"><h1>План инфраструктуры</h1><div class="sub">Сервер · проверено 2026-12-21</div></header>
+<article>
+<p>Источник: <code>docs/ioainet-plan-tree.md</code>; статусы <code>[x]</code> сделано, <code>[~]</code> в работе, <code>[ ]</code> не начато. Владелец управляет через Portainer/портал, агент — через API-скрипты.</p>
     <h2>Блоки</h2>
     <ol>
       <li><strong>Доступ и периметр</strong> — SSH 2222 только ключ, UFW/DOCKER-USER, снаружи только 2222/80/443. <em>[x]</em></li>
@@ -52,6 +55,11 @@
       <li><strong>21.12.2026 (5.7):</strong> план 6.3.1 — <code>counter</code> развёрнут внутренне (стек id=32, healthy, python:3.13-slim digest, read_only, cap_drop, 0.5 CPU/512M, ioainet_net, без портов/NPM-маршрута); перенесены app, update-geoip.sh, salt (sha совпал), консистентный backup counter.db (integrity ok, visits 787, total 62 = снимок старого), GeoIP (~867MB, вне restic); health ok/geo/city, stats total=62; таймер GeoIP enabled/active (monthly, след. 01.01.2027); старый counter не тронут; остаётся DNS/NPM/ACL/SSO позже с журналом <code>stratum.today</code> (вопрос в A2). 6.3.2: портал обновлён/синхронизирован, links-check 114/0. Отчёт 57.</li>
       <li><strong>22.12.2026 (5.8):</strong> проверка долгов — DNS spiral всё ещё 82.23.177.216, SMTP-порты закрыты, soak в процессе (до 02:53). Шаг плана 7.1: T3 Perplexity — условный GO (чистый WireGuard на хосте, UDP high port 51821, без 443/8443/3x-ui/Docker, один peer + PresharedKey, изоляция DOCKER-USER/nftables от Docker/private/SSH 2222, откат); предложение <code>docs/ioainet-vpn-proposal.md</code> (ow0, без SNI/DNS); внешний baseline-скан <code>scripts/ioainet-external-scan.sh</code> — открыты 2222/80/443, остальные закрыты, AAAA нет; 7.1.1/7.1.2 ждут владельца, 7.1.3 закрыт, 7.2 не начинался. В A2 добавлены вопросы по VPN и трекеру задач (360 Календарь+бот vs Plane). Отчёт 58.</li>
     </ul>
-  </main>
+
+</article>
+<footer>внутренний портал ioainet · <a href="sitemap.html">карта</a> · v1.1.0 · <code>ba61f81</code> · хеш <span id="page-hash">94c03c9a</span> · собрано 2026-12-27 19:00 MSK · <a href="versions.html">версии</a></footer>
+</main>
+
+</div>
 </body>
 </html>

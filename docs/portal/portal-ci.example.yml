@@ -1,0 +1,39 @@
+# Шаблон CI для .github/workflows/portal.yml (серверный репозиторий ioainet_server).
+# Положить в .github/workflows/portal.yml может владелец: правка CI-путей агенту запрещена.
+# Внешний CRM-снимок (infra/portal/html/crm) уже в репозитории; отдельный генератор схем
+# для него не нужен — схемы CRM живут в vdovets/ioainet_io_crm.
+name: portal
+
+on:
+  push:
+    paths:
+      - "docs/portal/**"
+      - "infra/portal/**"
+      - "scripts/portal-lib.mjs"
+      - "scripts/ioainet-portal-build.mjs"
+      - "scripts/ioainet-portal-test.mjs"
+      - "scripts/ioainet-sync-portal-html.sh"
+      - "package.json"
+      - ".github/workflows/portal.yml"
+  pull_request:
+    paths:
+      - "docs/portal/**"
+      - "infra/portal/**"
+      - "scripts/portal-lib.mjs"
+      - "scripts/ioainet-portal-build.mjs"
+      - "scripts/ioainet-portal-test.mjs"
+      - "package.json"
+      - ".github/workflows/portal.yml"
+
+jobs:
+  portal:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Сборка портала
+        run: node scripts/ioainet-portal-build.mjs
+      - name: Тесты портала (реестр, меню, page-hash, ссылки, секреты, claims)
+        run: node scripts/ioainet-portal-test.mjs

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Архитектура — ioainet core</title>
+<link rel="stylesheet" href="../style.css">
+<meta name="build-version" content="1.0.1">
+<meta name="build-commit" content="4757b52">
+<meta name="page-hash" content="bd2e8096">
+</head>
+<body class="with-right">
+<div class="wrap">
+<aside class="sidenav"><div class="navtitle">Навигатор</div><details open><summary>Панель</summary><ul><li><a href="../index.html">Пульт ioainet</a></li><li><a href="../sitemap.html">Карта портала</a></li></ul></details><details open><summary>Сервер</summary><ul><li><a href="../core.html">Ядро сервера</a></li><li><a href="../plan.html">План инфраструктуры</a></li><li><a href="../stacks.html">Стеки</a></li><li><a href="../control.html">Управление</a></li><li><a href="../chronos.html">Хронос</a></li></ul></details><details open><summary>CRM</summary><ul><li><details open><summary>Обзор</summary><ul><li><a href="../crm/index.html">CRM: обзор</a></li></ul></details></li><li><details open><summary>План</summary><ul><li><a href="../crm/plan.html">Общий план</a></li><li><a href="../crm/roadmap.html">Дорожная карта</a></li></ul></details></li><li><details open><summary>Блоки и ТЗ</summary><ul><li><a href="../crm/architecture.html" class="active" aria-current="page">Архитектура</a></li><li><a href="../crm/lifecycle.html">Путь задачи</a></li><li><a href="../crm/channels.html">Каналы</a></li><li><a href="../crm/ai-bus.html">ИИ-шина</a></li><li><a href="../crm/data-model.html">Данные</a></li><li><a href="../crm/access.html">Права и видимость</a></li><li><a href="../crm/calendar.html">Календарь</a></li><li><a href="../crm/cabinets.html">Портал и кабинеты</a></li><li><a href="../crm/integrations-1c.html">1С:ERP</a></li></ul></details></li><li><details open><summary>Внедрение</summary><ul><li><a href="../crm/deploy.html">Развёртывание</a></li><li><a href="../crm/vscode-dsh.html">VS Code-DSH</a></li></ul></details></li><li><details open><summary>Релизы</summary><ul><li><a href="../crm/changelog.html">Релизы CRM</a></li></ul></details></li></ul></details></aside>
+<main>
+<header class="page-head"><h1>Архитектура</h1><div class="sub">CRM · Блоки и ТЗ · проверено 2026-12-27</div></header>
+<article>
+<figure class="figure"><img src="diagrams/architecture.svg" alt="Общая блок-схема CRM"><figcaption>Общая блок-схема CRM</figcaption></figure>
+<h2>Назначение</h2>
+<p>Одна схема показывает все контуры системы: каналы входа, приём и очередь, ядро задач с БД, проекции (карточки/календарь/портал/1С), ИИ-шину и внешние сервисы. Она же — карта границ: что наше, что внешнее, где проходит периметр доступа.</p>
+<h2>Блоки</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Блок</th><th scope="col">Что делает</th><th scope="col">Каноническая страница</th></tr></thead><tbody><tr><td>Каналы</td><td>бот Телемоста, почта, портал, формы</td><td><a href="channels.html">Каналы</a></td></tr><tr><td>Приём/очередь</td><td>webhook, IMAP-воркер, идемпотентность</td><td><a href="lifecycle.html">Путь задачи</a></td></tr><tr><td>Ядро задач</td><td>статусы, сроки, права, исполнители, аудит</td><td><a href="data-model.html">Данные</a>, <a href="access.html">Права</a></td></tr><tr><td>Проекции</td><td>карточки, календарь, напоминания, портал, 1С</td><td><a href="calendar.html">Календарь</a>, <a href="cabinets.html">Портал</a>, <a href="integrations-1c.html">1С</a></td></tr><tr><td>ИИ-шина</td><td>анонимайзер, адаптер LLM, эмбеддинги, MCP</td><td><a href="ai-bus.html">ИИ-шина</a></td></tr><tr><td>Внедрение</td><td>конфиг, установщик, перенос, сборка</td><td><a href="deploy.html">Развёртывание</a>, <a href="vscode-dsh.html">VS Code-DSH</a></td></tr></tbody></table></div>
+<h2>Входы и выходы</h2>
+<ul><li><strong>Входы:</strong> сообщения бота, письма <code>tasks@</code>, действия в портале, вебхук 1С, таймеры (напоминания, дайджесты, пересборка проекций).</li><li><strong>Выходы:</strong> карточки в чате, события календаря, уведомления, страницы портала, вебхуки 1С, журнал аудита и метрики.</li></ul>
+<h2>Контуры и изоляция</h2>
+<ul><li><strong>Полигон <code>@stratum.is</code></strong> — только тесты; тестовые данные не переносятся в продуктив (скрипт очистки + отчёт).</li><li><strong>Продуктив <code>@norvin.ru</code></strong> — рабочая организация; бот/приложения/календарь создаются заново скриптом установки.</li><li><strong>Тенант = организация.</strong> В БД у всех сущностей <code>org_id</code>; права проверяются в коде; LLM-запросы собираются только из данных текущего тенанта.</li></ul>
+<h2>Границы ответственности</h2>
+<ul><li>Своё: задачи, права, статусы, очередь, аудит, проекции, анонимайзер, установщик.</li><li>Яндекс 360: почта, календарь, Телемост, Вики/Диск (через сервисные приложения и MCP; запись в календарь — от имени сервисного/пользовательского токена).</li><li>1С:ERP: учёт, контрагенты, сделки; обмен по HTTP-сервисам и ИНН.</li><li>LLM-провайдер: только текст через шину; локальная Ollama — резерв и эмбеддинги.</li></ul>
+<h2>Проверка архитектуры</h2>
+<ul><li>Ни один внешний вызов не идёт напрямую из UI/бота в LLM — только через шину.</li><li>Любое изменение задачи проходит через ядро и пишет событие в <code>task_events</code>.</li><li>Календарь — односторонняя проекция из БД; пересборка возможна скриптом.</li><li>Все секреты — в файлах 600/менеджере, в портале только имена переменных.</li></ul>
+<h2>Тесты и откат</h2>
+<ul><li>Архитектурные тесты: попытка доступа к чужому <code>org_id</code>/задаче отклоняется; прямой вызов LLM в обход шины запрещён (линтер/код-ревью).</li><li>Откат блока — предыдущая версия сервиса/конфига; БД мигрируется только вперёд с обратимыми миграциями или из бэкапа.</li></ul>
+<h2>Открытые вопросы</h2>
+<ul><li>Нужен ли отдельный сервис уведомлений (Telegram/почта) как дубль карточек.</li><li>Воркер и API — один процесс или два контейнера (решить на этапе 1 по нагрузке).</li><li>Отдельная БД на тенанта или одна с <code>org_id</code> (для установки у компании — предпочтительно своя БД на инстанс).</li></ul>
+</article>
+<footer>внутренний портал ioainet · <a href="../sitemap.html">карта</a> · v1.0.1 · <code>4757b52</code> · хеш <span id="page-hash">bd2e8096</span> · собрано 2026-12-27 18:19 MSK · <a href="../versions.html">версии</a></footer>
+</main>
+<aside class="section-nav" aria-label="Вкладки раздела CRM"><div class="navtitle">CRM · вкладки</div><div class="tab"><div class="tab-title">Обзор</div><ul><li><a href="index.html">CRM: обзор</a></li></ul></div><div class="tab"><div class="tab-title">План</div><ul><li><a href="plan.html">Общий план</a></li><li><a href="roadmap.html">Дорожная карта</a></li></ul></div><div class="tab"><div class="tab-title">Блоки и ТЗ</div><ul><li><a href="architecture.html" class="active" aria-current="page">Архитектура</a></li><li><a href="lifecycle.html">Путь задачи</a></li><li><a href="channels.html">Каналы</a></li><li><a href="ai-bus.html">ИИ-шина</a></li><li><a href="data-model.html">Данные</a></li><li><a href="access.html">Права и видимость</a></li><li><a href="calendar.html">Календарь</a></li><li><a href="cabinets.html">Портал и кабинеты</a></li><li><a href="integrations-1c.html">1С:ERP</a></li></ul></div><div class="tab"><div class="tab-title">Внедрение</div><ul><li><a href="deploy.html">Развёртывание</a></li><li><a href="vscode-dsh.html">VS Code-DSH</a></li></ul></div><div class="tab"><div class="tab-title">Релизы</div><ul><li><a href="changelog.html">Релизы CRM</a></li></ul></div></aside>
+</div>
+</body>
+</html>

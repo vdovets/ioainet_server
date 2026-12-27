@@ -1,24 +1,32 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ioainet · управление</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Управление — ioainet core</title>
+<link rel="stylesheet" href="style.css">
+<meta name="build-version" content="1.1.0">
+<meta name="build-commit" content="ba61f81">
+<meta name="page-hash" content="4bbc64cb">
 </head>
 <body>
-  <header>
-    <h1>Управление</h1>
-    <p class="muted"><a href="index.html">← на главную</a></p>
-  </header>
-  <main>
-    <p>Владелец управляет через Portainer/UI; агент — API/UI; терминал — только break-glass
+<div class="wrap">
+<aside class="sidenav"><div class="navtitle">Навигатор</div><details open><summary>Панель</summary><ul><li><a href="index.html">Пульт ioainet</a></li><li><a href="sitemap.html">Карта портала</a></li></ul></details><details open><summary>Сервер</summary><ul><li><a href="core.html">Ядро сервера</a></li><li><a href="plan.html">План инфраструктуры</a></li><li><a href="stacks.html">Стеки</a></li><li><a href="control.html" class="active" aria-current="page">Управление</a></li><li><a href="chronos.html">Хронос</a></li></ul></details><details open><summary>CRM</summary><ul><li><details open><summary>Обзор</summary><ul><li><a href="crm/index.html">CRM: обзор</a></li></ul></details></li><li><details open><summary>План</summary><ul><li><a href="crm/plan.html">Общий план</a></li><li><a href="crm/roadmap.html">Дорожная карта</a></li></ul></details></li><li><details open><summary>Блоки и ТЗ</summary><ul><li><a href="crm/architecture.html">Архитектура</a></li><li><a href="crm/lifecycle.html">Путь задачи</a></li><li><a href="crm/channels.html">Каналы</a></li><li><a href="crm/ai-bus.html">ИИ-шина</a></li><li><a href="crm/data-model.html">Данные</a></li><li><a href="crm/access.html">Права и видимость</a></li><li><a href="crm/calendar.html">Календарь</a></li><li><a href="crm/cabinets.html">Портал и кабинеты</a></li><li><a href="crm/integrations-1c.html">1С:ERP</a></li></ul></details></li><li><details open><summary>Внедрение</summary><ul><li><a href="crm/deploy.html">Развёртывание</a></li><li><a href="crm/vscode-dsh.html">VS Code-DSH</a></li></ul></details></li><li><details open><summary>Релизы</summary><ul><li><a href="crm/changelog.html">Релизы CRM</a></li></ul></details></li></ul></details></aside>
+<main>
+<header class="page-head"><h1>Управление</h1><div class="sub">Сервер · проверено 2026-12-21</div></header>
+<article>
+<p>Владелец управляет через Portainer/UI; агент — API/UI; терминал — только break-glass
        (<code>docs/ioainet-operations-rules.md</code>).</p>
     <ul>
       <li>Portainer — через SSH-тоннель: <code>ssh -L 19443:127.0.0.1:9443 ioainet@212.108.82.12</code>, затем <code>https://127.0.0.1:19443</code>.</li>
       <li>NPM — через SSH-тоннель: <code>ssh -L 181:127.0.0.1:81 ioainet@212.108.82.12</code>, затем <code>http://127.0.0.1:181</code>.</li>
       <li>Админ-операции — только скриптами (бэкап → проверка → откат), без ручных правок в проде.</li>
     </ul>
-  </main>
+
+</article>
+<footer>внутренний портал ioainet · <a href="sitemap.html">карта</a> · v1.1.0 · <code>ba61f81</code> · хеш <span id="page-hash">4bbc64cb</span> · собрано 2026-12-27 19:00 MSK · <a href="versions.html">версии</a></footer>
+</main>
+
+</div>
 </body>
 </html>

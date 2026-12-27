@@ -1,0 +1,29 @@
+{
+  "note": "Снимок версии, коммита и page-hash страниц портала core.ioainet.io. Обновляется: node scripts/ioainet-portal-build.mjs --write-claims",
+  "version": "1.1.0",
+  "commit": "ba61f81",
+  "pages": {
+    "index.html": "61040883",
+    "sitemap.html": "39599666",
+    "core.html": "6b49db0f",
+    "plan.html": "94c03c9a",
+    "stacks.html": "b123ea73",
+    "control.html": "4bbc64cb",
+    "chronos.html": "b33171fd",
+    "crm/index.html": "d8002015",
+    "crm/plan.html": "921c02b6",
+    "crm/roadmap.html": "451a16ca",
+    "crm/architecture.html": "bd2e8096",
+    "crm/lifecycle.html": "2e844b91",
+    "crm/channels.html": "b3c91ae4",
+    "crm/ai-bus.html": "4c58a8f5",
+    "crm/data-model.html": "8f30a0b3",
+    "crm/access.html": "a92c46d1",
+    "crm/calendar.html": "092d63fa",
+    "crm/cabinets.html": "872b4255",
+    "crm/integrations-1c.html": "7c1d1015",
+    "crm/deploy.html": "05e003de",
+    "crm/vscode-dsh.html": "1ed46040",
+    "crm/changelog.html": "7079cfa5"
+  }
+}

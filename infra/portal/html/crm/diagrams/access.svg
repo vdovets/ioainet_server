@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" role="img" aria-label="CRM: проверка прав и видимость" font-family="system-ui, Segoe UI, Roboto, sans-serif">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#44506a"/></marker></defs>
+<rect x="0" y="0" width="1000" height="520" fill="#ffffff"/>
+<text x="24" y="34" font-size="18" font-weight="700" fill="#1c2740">CRM: проверка прав и видимость</text>
+<path d="M200,130 L250,130" fill="none" stroke="#44506a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M420,130 L470,150" fill="none" stroke="#44506a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M690,150 L760,97" fill="none" stroke="#44506a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M690,150 L760,167" fill="none" stroke="#44506a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M690,150 L760,237" fill="none" stroke="#44506a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M580,100 L760,307" fill="none" stroke="#44506a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M580,200 L115,290" fill="none" stroke="#44506a" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<text x="347.5" y="239" font-size="11" fill="#44506a" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4">нет прав</text>
+<path d="M580,200 L350,290" fill="none" stroke="#44506a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M580,200 L470,400" fill="none" stroke="#44506a" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<text x="525" y="294" font-size="11" fill="#44506a" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4">sanitized</text>
+<rect x="30" y="100" width="170" height="60" rx="10" fill="#f3f7fd" stroke="#2b3a55" stroke-width="1.5"/>
+<text x="115" y="122" font-size="13" font-weight="600" fill="#1c2740" text-anchor="middle">Запрос</text>
+<text x="115" y="139" font-size="11" fill="#3d4a63" text-anchor="middle">бот / почта / портал / API</text>
+<rect x="250" y="100" width="170" height="60" rx="10" fill="#f3f7fd" stroke="#2b3a55" stroke-width="1.5"/>
+<text x="335" y="122" font-size="13" font-weight="600" fill="#1c2740" text-anchor="middle">Кто это</text>
+<text x="335" y="139" font-size="11" fill="#3d4a63" text-anchor="middle">сессия SSO / токен бота</text>
+<text x="335" y="154" font-size="11" fill="#3d4a63" text-anchor="middle">сервисный аккаунт</text>
+<rect x="470" y="100" width="220" height="100" rx="10" fill="#f3f7fd" stroke="#2b3a55" stroke-width="1.5"/>
+<text x="580" y="122" font-size="13" font-weight="600" fill="#1c2740" text-anchor="middle">Права в коде</text>
+<text x="580" y="139" font-size="11" fill="#3d4a63" text-anchor="middle">роль (boss/admin/manager/user/service)</text>
+<text x="580" y="154" font-size="11" fill="#3d4a63" text-anchor="middle">org_id — обязательный фильтр</text>
+<text x="580" y="169" font-size="11" fill="#3d4a63" text-anchor="middle">manager_id / отдел</text>
+<text x="580" y="184" font-size="11" fill="#3d4a63" text-anchor="middle">правило по умолчанию: запрещено</text>
+<rect x="760" y="70" width="200" height="54" rx="10" fill="#f3f7fd" stroke="#2b3a55" stroke-width="1.5"/>
+<text x="860" y="92" font-size="13" font-weight="600" fill="#1c2740" text-anchor="middle">Свои задачи</text>
+<text x="860" y="109" font-size="11" fill="#3d4a63" text-anchor="middle">автор, исполнитель, наблюдатель</text>
+<rect x="760" y="140" width="200" height="54" rx="10" fill="#f3f7fd" stroke="#2b3a55" stroke-width="1.5"/>
+<text x="860" y="162" font-size="13" font-weight="600" fill="#1c2740" text-anchor="middle">Отдел / подчинённые</text>
+<text x="860" y="179" font-size="11" fill="#3d4a63" text-anchor="middle">manager по manager_id</text>
+<rect x="760" y="210" width="200" height="54" rx="10" fill="#f3f7fd" stroke="#2b3a55" stroke-width="1.5"/>
+<text x="860" y="232" font-size="13" font-weight="600" fill="#1c2740" text-anchor="middle">Вся компания</text>
+<text x="860" y="249" font-size="11" fill="#3d4a63" text-anchor="middle">boss</text>
+<rect x="760" y="280" width="200" height="54" rx="10" fill="#f3f7fd" stroke="#2b3a55" stroke-width="1.5"/>
+<text x="860" y="302" font-size="13" font-weight="600" fill="#1c2740" text-anchor="middle">Сервис</text>
+<text x="860" y="319" font-size="11" fill="#3d4a63" text-anchor="middle">только конкретная операция</text>
+<rect x="250" y="290" width="200" height="54" rx="10" fill="#f3f7fd" stroke="#2b3a55" stroke-width="1.5"/>
+<text x="350" y="312" font-size="13" font-weight="600" fill="#1c2740" text-anchor="middle">Журнал audit / task_events</text>
+<text x="350" y="329" font-size="11" fill="#3d4a63" text-anchor="middle">кто, что, когда</text>
+<rect x="30" y="290" width="170" height="54" rx="10" fill="#f3f7fd" stroke="#2b3a55" stroke-width="1.5"/>
+<text x="115" y="312" font-size="13" font-weight="600" fill="#1c2740" text-anchor="middle">403 / отказ</text>
+<text x="115" y="329" font-size="11" fill="#3d4a63" text-anchor="middle">без раскрытия данных</text>
+<rect x="250" y="400" width="440" height="60" rx="10" fill="#f3f7fd" stroke="#2b3a55" stroke-width="1.5"/>
+<text x="470" y="422" font-size="13" font-weight="600" fill="#1c2740" text-anchor="middle">ИИ-шина: фильтр до промпта</text>
+<text x="470" y="439" font-size="11" fill="#3d4a63" text-anchor="middle">вырезать чужие задачи/людей; тесты утечек; ответ-черновик</text>
+</svg>

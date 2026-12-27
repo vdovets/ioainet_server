@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 430" role="img" aria-label="CRM: жизненный цикл задачи" font-family="system-ui, Segoe UI, Roboto, sans-serif">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#44506a"/></marker></defs>
+<rect x="0" y="0" width="1000" height="430" fill="#ffffff"/>
+<text x="24" y="34" font-size="18" font-weight="700" fill="#1c2740">CRM: жизненный цикл задачи</text>
+<path d="M150,350 L105,146" fill="none" stroke="#44506a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M180,118 L230,118" fill="none" stroke="#44506a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M380,118 L430,118" fill="none" stroke="#44506a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M580,118 L630,118" fill="none" stroke="#44506a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M705,146 L505,250" fill="none" stroke="#44506a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="605" y="192" font-size="11" fill="#44506a" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4">принято</text>
+<path d="M705,146 L705,250" fill="none" stroke="#44506a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M630,278 L505,146" fill="none" stroke="#44506a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="567.5" y="206" font-size="11" fill="#44506a" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4">вернуть в работу</text>
+<path d="M305,146 L305,250" fill="none" stroke="#44506a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M505,146 L230,278" fill="none" stroke="#44506a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M105,146 L105,250" fill="none" stroke="#44506a" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<path d="M505,146 L505,250" fill="none" stroke="#44506a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="505" y="192" font-size="11" fill="#44506a" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4">если без проверки</text>
+<path d="M305,146 L770,350" fill="none" stroke="#44506a" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<path d="M630,375 L580,118" fill="none" stroke="#44506a" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<text x="605" y="240.5" font-size="11" fill="#44506a" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4">Принял</text>
+<rect x="30" y="90" width="150" height="56" rx="10" fill="#f3f7fd" stroke="#2b3a55" stroke-width="1.5"/>
+<text x="105" y="112" font-size="13" font-weight="600" fill="#1c2740" text-anchor="middle">triage</text>
+<text x="105" y="129" font-size="11" fill="#3d4a63" text-anchor="middle">вход/черновик</text>
+<rect x="230" y="90" width="150" height="56" rx="10" fill="#f3f7fd" stroke="#2b3a55" stroke-width="1.5"/>
+<text x="305" y="112" font-size="13" font-weight="600" fill="#1c2740" text-anchor="middle">assigned</text>
+<text x="305" y="129" font-size="11" fill="#3d4a63" text-anchor="middle">назначена</text>
+<rect x="430" y="90" width="150" height="56" rx="10" fill="#f3f7fd" stroke="#2b3a55" stroke-width="1.5"/>
+<text x="505" y="112" font-size="13" font-weight="600" fill="#1c2740" text-anchor="middle">in_progress</text>
+<text x="505" y="129" font-size="11" fill="#3d4a63" text-anchor="middle">в работе</text>
+<rect x="630" y="90" width="150" height="56" rx="10" fill="#f3f7fd" stroke="#2b3a55" stroke-width="1.5"/>
+<text x="705" y="112" font-size="13" font-weight="600" fill="#1c2740" text-anchor="middle">review</text>
+<text x="705" y="129" font-size="11" fill="#3d4a63" text-anchor="middle">на проверке</text>
+<rect x="30" y="250" width="150" height="56" rx="10" fill="#f3f7fd" stroke="#2b3a55" stroke-width="1.5"/>
+<text x="105" y="272" font-size="13" font-weight="600" fill="#1c2740" text-anchor="middle">canceled</text>
+<text x="105" y="289" font-size="11" fill="#3d4a63" text-anchor="middle">отмена с причиной</text>
+<rect x="230" y="250" width="150" height="56" rx="10" fill="#f3f7fd" stroke="#2b3a55" stroke-width="1.5"/>
+<text x="305" y="272" font-size="13" font-weight="600" fill="#1c2740" text-anchor="middle">overdue</text>
+<text x="305" y="289" font-size="11" fill="#3d4a63" text-anchor="middle">срок прошёл (таймер)</text>
+<rect x="630" y="250" width="150" height="56" rx="10" fill="#f3f7fd" stroke="#2b3a55" stroke-width="1.5"/>
+<text x="705" y="272" font-size="13" font-weight="600" fill="#1c2740" text-anchor="middle">rework</text>
+<text x="705" y="289" font-size="11" fill="#3d4a63" text-anchor="middle">доработка</text>
+<rect x="430" y="250" width="150" height="56" rx="10" fill="#f3f7fd" stroke="#2b3a55" stroke-width="1.5"/>
+<text x="505" y="272" font-size="13" font-weight="600" fill="#1c2740" text-anchor="middle">done</text>
+<text x="505" y="289" font-size="11" fill="#3d4a63" text-anchor="middle">выполнена</text>
+<rect x="30" y="350" width="240" height="50" rx="10" fill="#f3f7fd" stroke="#2b3a55" stroke-width="1.5"/>
+<text x="150" y="372" font-size="13" font-weight="600" fill="#1c2740" text-anchor="middle">Карточка автору</text>
+<text x="150" y="389" font-size="11" fill="#3d4a63" text-anchor="middle">Создать / Изменить / Отмена</text>
+<rect x="630" y="350" width="280" height="50" rx="10" fill="#f3f7fd" stroke="#2b3a55" stroke-width="1.5"/>
+<text x="770" y="372" font-size="13" font-weight="600" fill="#1c2740" text-anchor="middle">Карточка исполнителю</text>
+<text x="770" y="389" font-size="11" fill="#3d4a63" text-anchor="middle">Принял / Готово / Делегировать</text>
+</svg>

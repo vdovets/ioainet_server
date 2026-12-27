@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Развёртывание — ioainet core</title>
+<link rel="stylesheet" href="../style.css">
+<meta name="build-version" content="1.0.1">
+<meta name="build-commit" content="4757b52">
+<meta name="page-hash" content="05e003de">
+</head>
+<body class="with-right">
+<div class="wrap">
+<aside class="sidenav"><div class="navtitle">Навигатор</div><details open><summary>Панель</summary><ul><li><a href="../index.html">Пульт ioainet</a></li><li><a href="../sitemap.html">Карта портала</a></li></ul></details><details open><summary>Сервер</summary><ul><li><a href="../core.html">Ядро сервера</a></li><li><a href="../plan.html">План инфраструктуры</a></li><li><a href="../stacks.html">Стеки</a></li><li><a href="../control.html">Управление</a></li><li><a href="../chronos.html">Хронос</a></li></ul></details><details open><summary>CRM</summary><ul><li><details open><summary>Обзор</summary><ul><li><a href="../crm/index.html">CRM: обзор</a></li></ul></details></li><li><details open><summary>План</summary><ul><li><a href="../crm/plan.html">Общий план</a></li><li><a href="../crm/roadmap.html">Дорожная карта</a></li></ul></details></li><li><details open><summary>Блоки и ТЗ</summary><ul><li><a href="../crm/architecture.html">Архитектура</a></li><li><a href="../crm/lifecycle.html">Путь задачи</a></li><li><a href="../crm/channels.html">Каналы</a></li><li><a href="../crm/ai-bus.html">ИИ-шина</a></li><li><a href="../crm/data-model.html">Данные</a></li><li><a href="../crm/access.html">Права и видимость</a></li><li><a href="../crm/calendar.html">Календарь</a></li><li><a href="../crm/cabinets.html">Портал и кабинеты</a></li><li><a href="../crm/integrations-1c.html">1С:ERP</a></li></ul></details></li><li><details open><summary>Внедрение</summary><ul><li><a href="../crm/deploy.html" class="active" aria-current="page">Развёртывание</a></li><li><a href="../crm/vscode-dsh.html">VS Code-DSH</a></li></ul></details></li><li><details open><summary>Релизы</summary><ul><li><a href="../crm/changelog.html">Релизы CRM</a></li></ul></details></li></ul></details></aside>
+<main>
+<header class="page-head"><h1>Развёртывание</h1><div class="sub">CRM · Внедрение · проверено 2026-12-27</div></header>
+<article>
+<figure class="figure"><img src="diagrams/deploy.svg" alt="Развёртывание и перенос"><figcaption>Развёртывание и перенос</figcaption></figure>
+<h2>Назначение</h2>
+<p>Один набор скриптов ставит CRM в компанию «как софт»: на сервер ioainet.io или на сервер компании, в контур @stratum.is (тест) или @norvin.ru (продуктив). Никаких захардкоженных <code>org_id</code>, доменов и токенов — только конфиг.</p>
+<h2>Конфиг (один файл/набор env)</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Ключ</th><th scope="col">Что задаёт</th><th scope="col">Пример-имя (без значения)</th></tr></thead><tbody><tr><td><code>APP_ENV</code></td><td>контур: <code>polygon</code>/<code>prod</code></td><td><code>APP_ENV</code></td></tr><tr><td><code>ORG_ID</code>, <code>ORG_DOMAIN</code></td><td>организация</td><td><code>ORG_ID</code></td></tr><tr><td><code>YANDEX_ORG_ID</code></td><td>id организации в 360</td><td><code>YANDEX_ORG_ID</code></td></tr><tr><td><code>BOT_TOKEN</code></td><td>токен бота Телемоста</td><td><code>BOT_TOKEN</code></td></tr><tr><td><code>MAILBOX</code></td><td><code>tasks@…</code></td><td><code>TASKS_MAILBOX</code></td></tr><tr><td><code>MAIL_OAUTH_*</code></td><td>доступ IMAP/SMTP</td><td><code>MAIL_OAUTH_*</code></td></tr><tr><td><code>CALENDAR_APP_*</code>, <code>COMMON_CALENDAR_ID</code></td><td>сервисное приложение и общий календарь</td><td><code>CALENDAR_*</code></td></tr><tr><td><code>LLM_PROVIDER</code>, <code>LLM_API_KEY</code>, <code>LLM_MODEL</code></td><td>провайдер и ключ</td><td><code>LLM_*</code></td></tr><tr><td><code>OLLAMA_URL</code>, <code>EMBED_MODEL</code></td><td>локальные эмбеддинги</td><td><code>OLLAMA_*</code></td></tr><tr><td><code>DB_PATH</code>, <code>PORT</code>, <code>PUBLIC_URL</code></td><td>данные и сеть</td><td><code>DB_PATH</code></td></tr><tr><td><code>ONEC_URL</code>, <code>ONEC_TOKEN</code></td><td>интеграция 1С</td><td><code>ONEC_*</code></td></tr></tbody></table></div>
+<p>Значения секретов — только в <code>secrets/</code> (600) или env контейнера; в git и портал не попадают.</p>
+<h2>Установщик</h2>
+<p>Шаги (каждый — с проверкой и откатом):</p>
+<ol><li><strong>Проверка окружения:</strong> ОС, Docker/порт, DNS/TLS, доступ к 360/LLM, версии.</li><li><strong>Миграция БД:</strong> создать/обновить схему; бэкап до изменений.</li><li><strong>Настройка интеграций:</strong> бот, сервисные приложения, ящик <code>tasks@</code>, общий календарь; запись ID в конфиг; проверка каждого канала.</li><li><strong>Запуск:</strong> контейнеры/сервисы, healthcheck, вебхук включается последним.</li><li><strong>Проверка:</strong> тестовая задача из бота/почты/портала, событие календаря, карточка, «Готово», удаление тестовых данных.</li><li><strong>Финиш:</strong> запись версии/хешей/тега, отчёт, запись в журнал.</li></ol>
+<p>Откат: выключить сервисы → восстановить БД/конфиг из бэкапа → удалить созданные события календаря/вебхук бота скриптом → вернуть предыдущую версию.</p>
+<h2>Перенос @stratum.is → @norvin.ru</h2>
+<ol><li>Остановить тестовые тесты/бота/вебхук на полигоне.</li><li>Экспортировать/очистить тестовые задачи, события календаря, очередь, индексы; отчёт об очистке сохранить.</li><li>Создать в @norvin.ru бота, сервисные приложения, ящик <code>tasks@</code>, общий календарь; получить токены.</li><li>Заполнить конфиг продуктивного контура; секреты — в секрет-хранилище.</li><li>Прогнать установщик; включить вебхук; пройти проверки.</li><li>Пилот на 10–15 сотрудниках, обратная связь, исправления, затем все.</li><li>Полигон оставить выключенным/архивным; тестовые данные не переносить.</li></ol>
+<h2>Автосборка портала</h2>
+<ul><li><code>node scripts/ioainet-portal-build.mjs</code> — собрать HTML из реестра и docs.</li><li><code>node scripts/ioainet-portal-test.mjs</code> — проверить реестр, ссылки, хеши, тесты.</li><li><code>bash scripts/ioainet-sync-portal-html.sh</code> — сборка+тесты, бэкап, раскладка, проверка через тоннель; тег <code>portal-v&lt;версия&gt;</code> после успеха (чистое дерево).</li><li>CI/таймер: те же команды; деплой — только с чистого дерева.</li></ul>
+<h2>Проверки после установки</h2>
+<ul><li><code>core.ioainet.io/crm/</code> открывается, версия/хеш в подвале совпадает с реестром.</li><li>Бот отвечает на тестовое сообщение, карточка приходит, задача в БД одна.</li><li>Почта <code>tasks@</code> создаёт задачу, дубль отбрасывается.</li><li>Календарь: события созданы без attendees; копия в общем календаре.</li><li>Бэкап БД/статики есть; restore-drill пройден (для прода).</li></ul>
+<h2>Ответственные и без ИИ</h2>
+<ul><li>Установка/миграция/очистка/бэкап — скрипты (0 токенов); ИИ не нужен.</li><li>ИИ — только тексты сообщений/подсказок при ошибках установки.</li></ul>
+</article>
+<footer>внутренний портал ioainet · <a href="../sitemap.html">карта</a> · v1.0.1 · <code>4757b52</code> · хеш <span id="page-hash">05e003de</span> · собрано 2026-12-27 18:19 MSK · <a href="../versions.html">версии</a></footer>
+</main>
+<aside class="section-nav" aria-label="Вкладки раздела CRM"><div class="navtitle">CRM · вкладки</div><div class="tab"><div class="tab-title">Обзор</div><ul><li><a href="index.html">CRM: обзор</a></li></ul></div><div class="tab"><div class="tab-title">План</div><ul><li><a href="plan.html">Общий план</a></li><li><a href="roadmap.html">Дорожная карта</a></li></ul></div><div class="tab"><div class="tab-title">Блоки и ТЗ</div><ul><li><a href="architecture.html">Архитектура</a></li><li><a href="lifecycle.html">Путь задачи</a></li><li><a href="channels.html">Каналы</a></li><li><a href="ai-bus.html">ИИ-шина</a></li><li><a href="data-model.html">Данные</a></li><li><a href="access.html">Права и видимость</a></li><li><a href="calendar.html">Календарь</a></li><li><a href="cabinets.html">Портал и кабинеты</a></li><li><a href="integrations-1c.html">1С:ERP</a></li></ul></div><div class="tab"><div class="tab-title">Внедрение</div><ul><li><a href="deploy.html" class="active" aria-current="page">Развёртывание</a></li><li><a href="vscode-dsh.html">VS Code-DSH</a></li></ul></div><div class="tab"><div class="tab-title">Релизы</div><ul><li><a href="changelog.html">Релизы CRM</a></li></ul></div></aside>
+</div>
+</body>
+</html>

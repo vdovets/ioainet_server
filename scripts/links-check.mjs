@@ -25,7 +25,10 @@ for (const file of files) {
     target = target.split('#')[0];
     if (!target) continue;
     const dest = path.resolve(path.dirname(file), decodeURIComponent(target));
-    if (!fs.existsSync(dest)) {
+    const portalRoot = path.join(root, 'infra', 'portal', 'html');
+    const portalSource = file.startsWith(path.join(root, 'docs', 'portal', 'pages') + path.sep);
+    const portalDest = path.resolve(portalRoot, decodeURIComponent(target));
+    if (!fs.existsSync(dest) && !(portalSource && fs.existsSync(portalDest))) {
       console.error(`MISSING ${path.relative(root, file)} -> ${target}`);
       missing++;
     }

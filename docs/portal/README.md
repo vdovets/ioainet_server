@@ -1,0 +1,108 @@
+# Портал core.ioainet.io — устройство и правила сборки
+
+Портал — статическая «книга проекта» на `core.ioainet.io` (nginx, доступ только
+через тоннель + Authelia). Механики взяты с `core.offlinenet.io`: единый реестр
+страниц, меню-дерево, page-hash, версии/коммит/хеш, теги `portal-v*`, сборка
+скриптом, тесты, секреты не в HTML.
+
+Это репозиторий **ioainet_server** — сервер, стеки, контейнеры и стандарты.
+CRM-проект живёт отдельно: `vdovets/ioainet_io_crm` (`docs/crm/*.md` — там
+канон). На этом портале раздел CRM — **опубликованный снимок**: HTML и SVG
+лежат в `infra/portal/html/crm/`, в реестре у CRM-страниц `source: "@external"`.
+Сборка сервера их не перегенерирует, а проверяет хеши/ссылки и оставляет в меню,
+карте и `/versions.html`.
+
+## Состав
+
+- `docs/portal/registry.json` — единственный список страниц: `slug`, `title`,
+  `group`, `folder`, `tab` (вкладка правого меню CRM), `order`, `source`,
+  `checked`. Источник: путь markdown/html, `@sitemap` или `@external`.
+  Меню, карта и проверки строятся из него.
+- `docs/portal/VERSION` — версия портала (`1.1.0`). minor — новая страница/блок
+  каркаса, patch — правка текста; major — смена каркаса.
+- `docs/portal/pages/` — тела старых страниц (HTML) и `index.md`.
+- `docs/portal/claims.json` — снимок версии и page-hash страниц (сверяется
+  тестом портала; обновляется сборкой с `--write-claims`).
+- `infra/portal/html/` — собранная статика (кладётся в контейнер `portal`).
+  **Руками не правится.** `infra/portal/html/crm/` — внешний снимок CRM из
+  `ioainet_io_crm`; правится только публикацией из CRM-репозитория.
+- `scripts/ioainet-portal-build.mjs` — сборка: markdown → HTML, меню, правое
+  меню CRM, page-hash, `/versions.html`, внешний CRM-снимок.
+- `scripts/ioainet-portal-test.mjs` — проверки (см. ниже).
+- `scripts/ioainet-sync-portal-html.sh` — сборка+тесты → бэкап (3 копии) →
+  раскладка → проверка через тоннель → тег `portal-v<версия>` (при чистом дереве).
+- `docs/portal/portal-ci.example.yml` — шаблон CI для `.github/workflows/portal.yml`.
+
+## Меню
+
+- **Слева:** дерево групп (`Панель`, `Сервер`, `CRM`) → папки (`folder`) →
+  страницы. `<details>/<summary>`, без JS; предки активной страницы раскрыты.
+- **Справа:** для страниц группы `CRM` — колонка с вкладками (`tab`) и
+  подстраницами; активная подсвечена. Работает без JS.
+- `/sitemap.html` строится из того же реестра в том же порядке.
+
+## page-hash
+
+SHA-256 (8 hex) от HTML, в котором заменены на токены: содержимое
+`<meta name="page-hash">` и `<span id="page-hash">`, версия, коммит и время
+сборки. Хеш не зависит от версии/коммита/времени, меняется от текста. В подвале:
+`v<версия> · <коммит> · хеш <8 hex> · собрано <дата> · версии`.
+
+## Сборка и тесты
+
+```bash
+node scripts/ioainet-portal-build.mjs    # собрать infra/portal/html
+node scripts/ioainet-portal-test.mjs     # реестр/ссылки/хеши/меню/секреты/claims
+node scripts/ioainet-portal-build.mjs --write-claims   # обновить claims.json
+```
+
+Через npm: `npm run portal:build`, `npm run portal:test`, `npm run portal:check`.
+`PORTAL_COMMIT` можно передать явно (иначе берётся короткий git HEAD).
+
+Тест портала проверяет:
+
+- реестр валиден, все `slug`/`source` существуют (для `@external` — файл в
+  `infra/portal/html`), число групп ≤ бюджета, страницы = файлы в
+  `infra/portal/html` (+ `versions.html`);
+- каждая страница содержит `meta page-hash` и подвал с версией/коммитом/хешем;
+  хеш пересчитывается и совпадает; внешние CRM-страницы могут иметь свою версию;
+- ссылки `href/src` на внутренние файлы существуют (включая схемы/стиль);
+- меню слева = реестр; карта перечисляет все страницы; правое меню CRM содержит
+  все вкладки/подстраницы;
+- `versions.html` перечисляет все страницы с актуальными хешами и версиями;
+- в HTML нет секретов и нет JS-скриптов;
+- `claims.json` совпадает, если он есть.
+
+## Изменение страниц сервера
+
+1. Правим `docs/portal/pages/<страница>` или `docs/portal/registry.json`.
+2. Поднимаем `docs/portal/VERSION`.
+3. Сборка + тесты; при изменении внешнего CRM-снимка — публикация из
+   `ioainet_io_crm` (исходники `docs/crm/` там).
+4. Коммит/PR; деплой — `scripts/ioainet-sync-portal-html.sh` с чистого дерева.
+
+## Выкладка
+
+- Скрипт `scripts/ioainet-sync-portal-html.sh` собирает и тестирует портал в
+  temp, бэкапит `/opt/stacks/portal/html` (3 копии), кладёт статику, проверяет
+  `plan.html` и `crm/index.html` через тоннель/portal и `403` снаружи.
+- SSH-параметры: `SSH_KEY`, `SSH_HOST`, `SSH_PORT`, `SSH_USER`, `KNOWN_HOSTS`.
+  Если `SSH_KEY` не задан, скрипт ищет ключ по порядку:
+  `secrets/ioainet_server_key` → `/root/ioainet_server_key` →
+  `/tmp/ioainet_server_key` → `secrets/ioainet_server_key_rsa`.
+  Рабочий ключ к `212.108.82.12:2222` (ed25519, `stratum-host-ioainet-mount`)
+  лежит в `secrets/ioainet_server_key` (600, gitignored) этого workspace;
+  проверен 27.12.2026: SSH + sudo OK. `var/known_hosts` — известный host key.
+- Тег `portal-v<версия>` создаётся после успешной выкладки, если дерево чистое и
+  тег ещё не существует. Теги не переписываем.
+- CI: `.github/workflows/portal.yml` в этом репозитории не добавлен (правка
+  CI-путей агенту запрещена). Шаблон — `docs/portal/portal-ci.example.yml`;
+  владелец может положить его в `.github/workflows/portal.yml` через GitHub.
+
+## Стандарты
+
+- Факт — на одной канонической странице; остальные ссылаются.
+- Секреты — только имена переменных/пути; значения в `secrets/` (600)/env.
+- Админ-операции — скриптами, без ИИ; бэкап → проверка → откат.
+- Страница без строки реестра и строка без страницы — ошибка сборки.
+- Серверное и CRM не смешивать: CRM-проект — `vdovets/ioainet_io_crm`.

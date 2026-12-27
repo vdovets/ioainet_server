@@ -1,0 +1,13 @@
+{
+  "name": "ioainet-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ioainet: портал core.ioainet.io и проектные скрипты (CRM/таск-трекер — этап подготовки)",
+  "scripts": {
+    "portal:build": "node scripts/ioainet-portal-build.mjs",
+    "portal:claims": "node scripts/ioainet-portal-build.mjs --write-claims",
+    "portal:test": "node scripts/ioainet-portal-test.mjs",
+    "portal:check": "npm run portal:build && npm run portal:test",
+    "portal:sync": "bash scripts/ioainet-sync-portal-html.sh"
+  }
+}

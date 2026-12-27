@@ -1,18 +1,21 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ioainet · стеки</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Стеки — ioainet core</title>
+<link rel="stylesheet" href="style.css">
+<meta name="build-version" content="1.1.0">
+<meta name="build-commit" content="ba61f81">
+<meta name="page-hash" content="b123ea73">
 </head>
 <body>
-  <header>
-    <h1>Стеки</h1>
-    <p class="muted"><a href="index.html">← на главную</a></p>
-  </header>
-  <main>
-    <p>Рабочие копии compose — в репозитории <code>infra/&lt;стек&gt;/docker-compose.yml</code>;
+<div class="wrap">
+<aside class="sidenav"><div class="navtitle">Навигатор</div><details open><summary>Панель</summary><ul><li><a href="index.html">Пульт ioainet</a></li><li><a href="sitemap.html">Карта портала</a></li></ul></details><details open><summary>Сервер</summary><ul><li><a href="core.html">Ядро сервера</a></li><li><a href="plan.html">План инфраструктуры</a></li><li><a href="stacks.html" class="active" aria-current="page">Стеки</a></li><li><a href="control.html">Управление</a></li><li><a href="chronos.html">Хронос</a></li></ul></details><details open><summary>CRM</summary><ul><li><details open><summary>Обзор</summary><ul><li><a href="crm/index.html">CRM: обзор</a></li></ul></details></li><li><details open><summary>План</summary><ul><li><a href="crm/plan.html">Общий план</a></li><li><a href="crm/roadmap.html">Дорожная карта</a></li></ul></details></li><li><details open><summary>Блоки и ТЗ</summary><ul><li><a href="crm/architecture.html">Архитектура</a></li><li><a href="crm/lifecycle.html">Путь задачи</a></li><li><a href="crm/channels.html">Каналы</a></li><li><a href="crm/ai-bus.html">ИИ-шина</a></li><li><a href="crm/data-model.html">Данные</a></li><li><a href="crm/access.html">Права и видимость</a></li><li><a href="crm/calendar.html">Календарь</a></li><li><a href="crm/cabinets.html">Портал и кабинеты</a></li><li><a href="crm/integrations-1c.html">1С:ERP</a></li></ul></details></li><li><details open><summary>Внедрение</summary><ul><li><a href="crm/deploy.html">Развёртывание</a></li><li><a href="crm/vscode-dsh.html">VS Code-DSH</a></li></ul></details></li><li><details open><summary>Релизы</summary><ul><li><a href="crm/changelog.html">Релизы CRM</a></li></ul></details></li></ul></details></aside>
+<main>
+<header class="page-head"><h1>Стеки</h1><div class="sub">Сервер · проверено 2026-12-21</div></header>
+<article>
+<p>Рабочие копии compose — в репозитории <code>infra/&lt;стек&gt;/docker-compose.yml</code>;
        источник истины на сервере — stack file в Portainer.</p>
     <ul>
       <li><strong>portainer</strong> — Portainer CE 2.45.6 (pinned digest); <code>127.0.0.1:9443</code>, доступ через тоннель.</li>
@@ -30,6 +33,11 @@
       <li><strong>4.4</strong> — Yandex 360 MCP (5 сервисов: disk/calendar/mail/telemost/admin) в 1MCP: <code>OAuth ${VAR}</code>, токены в env Portainer, теги/пресеты <code>yandex-*</code> только у DSH, узкий vscode (scopes docs,thinking) их не видит. Perplexity: pwm на ноутбуке → reverse SSH на VPS (<code>pplx-bridge</code>, permitlisten 172.21.0.1:8410, ufw только egress-подсеть) → <code>perplexity-relay</code> (4 инструмента/1 383 байта против upstream 34/27 482 байта; 1MCP lazy 3 мета-инструмента). Ноутбук: 2 bat (<code>tunnel-offlinenet.bat</code> для old offlinenet, задача <code>dsh-laptop-bridge</code> снова Enabled; <code>tunnel-ioainet.bat</code> для нового VPS) и 2 задачи AtLogOn. Проверено 20.12 ~20:00 MSK: <code>sensor_usage</code> 200 обоими путями (Pro 200/Deep Research 20), <code>calendar.list_calendars</code> 200; подробности — <code>docs/ioainet-mcp.md</code> §10.</li>
     </ul>
     <p>Полная карта — <code>docs/ioainet-stacks.md</code>.</p>
-  </main>
+
+</article>
+<footer>внутренний портал ioainet · <a href="sitemap.html">карта</a> · v1.1.0 · <code>ba61f81</code> · хеш <span id="page-hash">b123ea73</span> · собрано 2026-12-27 19:00 MSK · <a href="versions.html">версии</a></footer>
+</main>
+
+</div>
 </body>
 </html>

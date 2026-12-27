@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Каналы — ioainet core</title>
+<link rel="stylesheet" href="../style.css">
+<meta name="build-version" content="1.0.1">
+<meta name="build-commit" content="4757b52">
+<meta name="page-hash" content="b3c91ae4">
+</head>
+<body class="with-right">
+<div class="wrap">
+<aside class="sidenav"><div class="navtitle">Навигатор</div><details open><summary>Панель</summary><ul><li><a href="../index.html">Пульт ioainet</a></li><li><a href="../sitemap.html">Карта портала</a></li></ul></details><details open><summary>Сервер</summary><ul><li><a href="../core.html">Ядро сервера</a></li><li><a href="../plan.html">План инфраструктуры</a></li><li><a href="../stacks.html">Стеки</a></li><li><a href="../control.html">Управление</a></li><li><a href="../chronos.html">Хронос</a></li></ul></details><details open><summary>CRM</summary><ul><li><details open><summary>Обзор</summary><ul><li><a href="../crm/index.html">CRM: обзор</a></li></ul></details></li><li><details open><summary>План</summary><ul><li><a href="../crm/plan.html">Общий план</a></li><li><a href="../crm/roadmap.html">Дорожная карта</a></li></ul></details></li><li><details open><summary>Блоки и ТЗ</summary><ul><li><a href="../crm/architecture.html">Архитектура</a></li><li><a href="../crm/lifecycle.html">Путь задачи</a></li><li><a href="../crm/channels.html" class="active" aria-current="page">Каналы</a></li><li><a href="../crm/ai-bus.html">ИИ-шина</a></li><li><a href="../crm/data-model.html">Данные</a></li><li><a href="../crm/access.html">Права и видимость</a></li><li><a href="../crm/calendar.html">Календарь</a></li><li><a href="../crm/cabinets.html">Портал и кабинеты</a></li><li><a href="../crm/integrations-1c.html">1С:ERP</a></li></ul></details></li><li><details open><summary>Внедрение</summary><ul><li><a href="../crm/deploy.html">Развёртывание</a></li><li><a href="../crm/vscode-dsh.html">VS Code-DSH</a></li></ul></details></li><li><details open><summary>Релизы</summary><ul><li><a href="../crm/changelog.html">Релизы CRM</a></li></ul></details></li></ul></details></aside>
+<main>
+<header class="page-head"><h1>Каналы</h1><div class="sub">CRM · Блоки и ТЗ · проверено 2026-12-27</div></header>
+<article>
+<figure class="figure"><img src="diagrams/channels.svg" alt="Каналы: Телемост, почта, портал, формы"><figcaption>Каналы: Телемост, почта, портал, формы</figcaption></figure>
+<h2>Назначение</h2>
+<p>Единый приём поручений из всех каналов с одинаковыми правилами идемпотентности и одинаковыми карточками.</p>
+<h2>Каналы</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Канал</th><th scope="col">Вход</th><th scope="col">Приём</th><th scope="col">Статус</th><th scope="col">Ограничения</th></tr></thead><tbody><tr><td>Бот Телемоста</td><td>личка/чат, пересылка</td><td>webhook (<code>forwarded_messages</code>)</td><td>есть бот <code>ioainet_io_bot</code> на полигоне</td><td>ack &lt; 1 c; внешние чаты выключены; пишет только в свои чаты</td></tr><tr><td>Почта <code>tasks@</code></td><td>письмо на ящик</td><td>IMAP-воркер (OAuth/сервисное приложение)</td><td>ящик создан, доступ проверяется</td><td>IMAP XOAUTH2 требует веб-вход/включение IMAP; дубли по Message-ID</td></tr><tr><td>Портал</td><td>форма создания/подтверждения</td><td>API портала</td><td>этап 2</td><td>вход через SSO/Authelia; права на уровне API</td></tr><tr><td>Формы 360</td><td>ответ формы</td><td>webhook/опрос API</td><td>этап 4</td><td>проверить лимиты/схему API</td></tr><tr><td>1С:ERP</td><td>событие сделки</td><td>вебхук от 1С</td><td>этап 4</td><td>подпись/токен; идемпотентность по id события</td></tr></tbody></table></div>
+<h2>Общие правила</h2>
+<ul><li>Каждый вход проходит очередь <code>inbox_queue</code>; ack быстрый, обработка асинхронная.</li><li>Ключ идемпотентности: <code>source</code> + id доставки (<code>message_id</code> бота, Message-ID письма, request-id формы, id события 1С).</li><li>Вложения сохраняются или отклоняются с записью в журнал; ссылки — в задаче.</li><li>Белый список/маршруты пересылки почты: только разрешённые отправители и правила «письмо → задача»; личная переписка в задачу не попадает.</li><li>Ответ канала (карточка, подтверждение) — только в тот же чат/почту автора.</li></ul>
+<h2>Данные</h2>
+<ul><li><code>inbox_queue(id, org_id, source, external_id, raw, parsed_json, status, error, created_at, processed_at)</code>.</li><li>Для почты: Message-ID, From/To, Subject, тело, вложения, тред.</li><li>Для бота: <code>message_id</code>, <code>timestamp</code>, <code>from</code>, <code>text</code>, <code>forwarded_messages</code>.</li></ul>
+<h2>Ошибки и края</h2>
+<ul><li>Повторное сообщение/письмо — ответ «уже обработано», без новой задачи.</li><li>Битое вложение/огромное письмо — отказ с понятной ошибкой, запись в журнал.</li><li>Неизвестный отправитель — задача не создаётся автоматически; карточка админу.</li><li>Канал недоступен — входы копятся на стороне канала/очереди, алерт в Kuma.</li></ul>
+<h2>Лимиты</h2>
+<ul><li>Бот: сообщение до 6000 символов, ответ ack &lt; 1 c, at-least-once доставка.</li><li>Календарь 360: 5 запросов/с на пользователя; почта — лимиты Яндекса.</li><li>Очередь: на старте параллелизм 1, таймаут обработки с ретраем и dead-letter.</li></ul>
+<h2>Тесты</h2>
+<ul><li>Живой webhook/getUpdates бота; дубль доставки; карточки в личке.</li><li>Тестовый ящик <code>tasks@stratum.is</code>: IMAP-логин, письмо → задача, дубль по Message-ID.</li><li>Форма/портал: права, CSRF/токен, идемпотентность.</li><li>1С: подпись, повтор события, недоступность 1С.</li></ul>
+<h2>Откат и ответственный</h2>
+<ul><li>Откат: выключить канал (webhook/воркер), остальные каналы работают.</li><li>Ответственный: блок «Каналы» этапа 1–4; настройка — скриптами, без ИИ.</li></ul>
+</article>
+<footer>внутренний портал ioainet · <a href="../sitemap.html">карта</a> · v1.0.1 · <code>4757b52</code> · хеш <span id="page-hash">b3c91ae4</span> · собрано 2026-12-27 18:19 MSK · <a href="../versions.html">версии</a></footer>
+</main>
+<aside class="section-nav" aria-label="Вкладки раздела CRM"><div class="navtitle">CRM · вкладки</div><div class="tab"><div class="tab-title">Обзор</div><ul><li><a href="index.html">CRM: обзор</a></li></ul></div><div class="tab"><div class="tab-title">План</div><ul><li><a href="plan.html">Общий план</a></li><li><a href="roadmap.html">Дорожная карта</a></li></ul></div><div class="tab"><div class="tab-title">Блоки и ТЗ</div><ul><li><a href="architecture.html">Архитектура</a></li><li><a href="lifecycle.html">Путь задачи</a></li><li><a href="channels.html" class="active" aria-current="page">Каналы</a></li><li><a href="ai-bus.html">ИИ-шина</a></li><li><a href="data-model.html">Данные</a></li><li><a href="access.html">Права и видимость</a></li><li><a href="calendar.html">Календарь</a></li><li><a href="cabinets.html">Портал и кабинеты</a></li><li><a href="integrations-1c.html">1С:ERP</a></li></ul></div><div class="tab"><div class="tab-title">Внедрение</div><ul><li><a href="deploy.html">Развёртывание</a></li><li><a href="vscode-dsh.html">VS Code-DSH</a></li></ul></div><div class="tab"><div class="tab-title">Релизы</div><ul><li><a href="changelog.html">Релизы CRM</a></li></ul></div></aside>
+</div>
+</body>
+</html>

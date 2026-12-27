@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Портал и кабинеты — ioainet core</title>
+<link rel="stylesheet" href="../style.css">
+<meta name="build-version" content="1.0.1">
+<meta name="build-commit" content="4757b52">
+<meta name="page-hash" content="872b4255">
+</head>
+<body class="with-right">
+<div class="wrap">
+<aside class="sidenav"><div class="navtitle">Навигатор</div><details open><summary>Панель</summary><ul><li><a href="../index.html">Пульт ioainet</a></li><li><a href="../sitemap.html">Карта портала</a></li></ul></details><details open><summary>Сервер</summary><ul><li><a href="../core.html">Ядро сервера</a></li><li><a href="../plan.html">План инфраструктуры</a></li><li><a href="../stacks.html">Стеки</a></li><li><a href="../control.html">Управление</a></li><li><a href="../chronos.html">Хронос</a></li></ul></details><details open><summary>CRM</summary><ul><li><details open><summary>Обзор</summary><ul><li><a href="../crm/index.html">CRM: обзор</a></li></ul></details></li><li><details open><summary>План</summary><ul><li><a href="../crm/plan.html">Общий план</a></li><li><a href="../crm/roadmap.html">Дорожная карта</a></li></ul></details></li><li><details open><summary>Блоки и ТЗ</summary><ul><li><a href="../crm/architecture.html">Архитектура</a></li><li><a href="../crm/lifecycle.html">Путь задачи</a></li><li><a href="../crm/channels.html">Каналы</a></li><li><a href="../crm/ai-bus.html">ИИ-шина</a></li><li><a href="../crm/data-model.html">Данные</a></li><li><a href="../crm/access.html">Права и видимость</a></li><li><a href="../crm/calendar.html">Календарь</a></li><li><a href="../crm/cabinets.html" class="active" aria-current="page">Портал и кабинеты</a></li><li><a href="../crm/integrations-1c.html">1С:ERP</a></li></ul></details></li><li><details open><summary>Внедрение</summary><ul><li><a href="../crm/deploy.html">Развёртывание</a></li><li><a href="../crm/vscode-dsh.html">VS Code-DSH</a></li></ul></details></li><li><details open><summary>Релизы</summary><ul><li><a href="../crm/changelog.html">Релизы CRM</a></li></ul></details></li></ul></details></aside>
+<main>
+<header class="page-head"><h1>Портал и кабинеты</h1><div class="sub">CRM · Блоки и ТЗ · проверено 2026-12-27</div></header>
+<article>
+<figure class="figure"><img src="diagrams/portal.svg" alt="Портал и кабинеты"><figcaption>Портал и кабинеты</figcaption></figure>
+<h2>Назначение</h2>
+<p>Личный кабинет сотрудника, кабинет руководителя и админка в одном приложении за <code>core.ioainet.io</code> (раздел CRM) или отдельным сервисом того же контура. Сейчас на портале — только статический план; само приложение — этап 2.</p>
+<h2>Кабинеты</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Кабинет</th><th scope="col">Кто</th><th scope="col">Содержимое</th></tr></thead><tbody><tr><td>Мои задачи</td><td>любой сотрудник</td><td>назначенные мне, на проверке, просрочено, созданные мной, наблюдаемые; создать/подтвердить; фильтры и поиск</td></tr><tr><td>Отдел</td><td><code>manager</code></td><td>задачи подчинённых, загрузка, просрочки, переназначение по правилу</td></tr><tr><td>Компания / мини-пульс</td><td><code>boss</code>, <code>admin</code></td><td>задачи по компании/отделам, просрочка, нагрузка, воронка статусов; цифры из БД</td></tr><tr><td>Админка</td><td><code>admin</code></td><td>сотрудники/отделы/<code>manager_id</code>, роли, подключения 360 (почта/календарь/бот), 1С, Ollama/LLM, журнал аудита</td></tr><tr><td>Чат-помощник</td><td>позже (этап 3.4)</td><td>ответы по доступным источникам со ссылками</td></tr></tbody></table></div>
+<h2>Мини-пульс (без ИИ)</h2>
+<ul><li><strong>Цифры:</strong> всего задач, в работе, на проверке, просрочено, выполнено за день, среднее время выполнения, просрочка по отделам/сотрудникам.</li><li><strong>Нагрузка:</strong> активные задачи на сотрудника, ближайшие сроки, «зависшие».</li><li><strong>Источники:</strong> только БД задач; расчёт кодом (SQL/скрипт); LLM может лишь пересказать готовые цифры.</li><li>Обновление — при загрузке страницы/по таймеру; права — по роли и отделу.</li></ul>
+<h2>Архитектура</h2>
+<ul><li>Backend API (тот же сервис ядра или отдельный) с сессиями SSO/Authelia и проверкой прав на каждом эндпоинте.</li><li>Frontend — статическое SPA/серверные страницы; без секретов в браузере; CSRF-токен; вход только через Authelia 2FA.</li><li>Статический портал <code>core.ioainet.io</code> остаётся книгой проекта; приложение CRM — <code>/crm/</code> или поддомен того же контура (решить при реализации).</li></ul>
+<h2>Экраны (минимум)</h2>
+<ol><li>Вход → «Мои задачи» (список + фильтры).</li><li>Карточка задачи: описание, срок, статус, исполнители, наблюдатели, история.</li><li>Создать задачу: текст + срок + исполнитель/наблюдатели (те же правила, что в боте).</li><li>Подтверждение черновика из бота/почты.</li><li>Пульс: карточки-цифры и таблицы по отделам.</li><li>Админка: пользователи/отделы, подключения, журнал.</li></ol>
+<h2>Ошибки и лимиты</h2>
+<ul><li>Сессия истекла — редирект на вход; черновики не теряются.</li><li>Нет прав — 403 без раскрытия данных; попытка входа в аудит.</li><li>Медленный запрос — индикатор, таймаут; повтор идемпотентен.</li><li>Страница недоступна при лежащей БД — понятная ошибка, статический портал продолжает работать.</li></ul>
+<h2>Тесты</h2>
+<ul><li>Права ролей на каждом экране/API (матрица из <a href="access.html">Права</a>).</li><li>Создание задачи из портала → карточка как из бота; дубль по idempotency.</li><li>Мини-пульс: цифры совпадают с SQL-эталоном.</li><li>Вход/выход, 2FA, CSRF, истечение сессии.</li></ul>
+<h2>Откат</h2>
+<ul><li>Выключить приложение CRM, статический портал остаётся.</li><li>Откат версии frontend/backend; БД миграции — из бэкапа.</li></ul>
+</article>
+<footer>внутренний портал ioainet · <a href="../sitemap.html">карта</a> · v1.0.1 · <code>4757b52</code> · хеш <span id="page-hash">872b4255</span> · собрано 2026-12-27 18:19 MSK · <a href="../versions.html">версии</a></footer>
+</main>
+<aside class="section-nav" aria-label="Вкладки раздела CRM"><div class="navtitle">CRM · вкладки</div><div class="tab"><div class="tab-title">Обзор</div><ul><li><a href="index.html">CRM: обзор</a></li></ul></div><div class="tab"><div class="tab-title">План</div><ul><li><a href="plan.html">Общий план</a></li><li><a href="roadmap.html">Дорожная карта</a></li></ul></div><div class="tab"><div class="tab-title">Блоки и ТЗ</div><ul><li><a href="architecture.html">Архитектура</a></li><li><a href="lifecycle.html">Путь задачи</a></li><li><a href="channels.html">Каналы</a></li><li><a href="ai-bus.html">ИИ-шина</a></li><li><a href="data-model.html">Данные</a></li><li><a href="access.html">Права и видимость</a></li><li><a href="calendar.html">Календарь</a></li><li><a href="cabinets.html" class="active" aria-current="page">Портал и кабинеты</a></li><li><a href="integrations-1c.html">1С:ERP</a></li></ul></div><div class="tab"><div class="tab-title">Внедрение</div><ul><li><a href="deploy.html">Развёртывание</a></li><li><a href="vscode-dsh.html">VS Code-DSH</a></li></ul></div><div class="tab"><div class="tab-title">Релизы</div><ul><li><a href="changelog.html">Релизы CRM</a></li></ul></div></aside>
+</div>
+</body>
+</html>

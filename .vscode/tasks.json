@@ -1,0 +1,43 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Портал: собрать",
+      "type": "shell",
+      "command": "node",
+      "args": [
+        "scripts/ioainet-portal-build.mjs"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Портал: тесты",
+      "type": "shell",
+      "command": "node",
+      "args": [
+        "scripts/ioainet-portal-test.mjs"
+      ],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Портал: собрать + claims + тесты",
+      "type": "shell",
+      "command": "node scripts/ioainet-portal-build.mjs --write-claims && node scripts/ioainet-portal-test.mjs",
+      "problemMatcher": []
+    },
+    {
+      "label": "Портал: синхронизировать на core.ioainet.io",
+      "type": "shell",
+      "command": "bash scripts/ioainet-sync-portal-html.sh",
+      "problemMatcher": []
+    }
+  ]
+}

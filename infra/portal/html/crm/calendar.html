@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Календарь — ioainet core</title>
+<link rel="stylesheet" href="../style.css">
+<meta name="build-version" content="1.0.1">
+<meta name="build-commit" content="4757b52">
+<meta name="page-hash" content="092d63fa">
+</head>
+<body class="with-right">
+<div class="wrap">
+<aside class="sidenav"><div class="navtitle">Навигатор</div><details open><summary>Панель</summary><ul><li><a href="../index.html">Пульт ioainet</a></li><li><a href="../sitemap.html">Карта портала</a></li></ul></details><details open><summary>Сервер</summary><ul><li><a href="../core.html">Ядро сервера</a></li><li><a href="../plan.html">План инфраструктуры</a></li><li><a href="../stacks.html">Стеки</a></li><li><a href="../control.html">Управление</a></li><li><a href="../chronos.html">Хронос</a></li></ul></details><details open><summary>CRM</summary><ul><li><details open><summary>Обзор</summary><ul><li><a href="../crm/index.html">CRM: обзор</a></li></ul></details></li><li><details open><summary>План</summary><ul><li><a href="../crm/plan.html">Общий план</a></li><li><a href="../crm/roadmap.html">Дорожная карта</a></li></ul></details></li><li><details open><summary>Блоки и ТЗ</summary><ul><li><a href="../crm/architecture.html">Архитектура</a></li><li><a href="../crm/lifecycle.html">Путь задачи</a></li><li><a href="../crm/channels.html">Каналы</a></li><li><a href="../crm/ai-bus.html">ИИ-шина</a></li><li><a href="../crm/data-model.html">Данные</a></li><li><a href="../crm/access.html">Права и видимость</a></li><li><a href="../crm/calendar.html" class="active" aria-current="page">Календарь</a></li><li><a href="../crm/cabinets.html">Портал и кабинеты</a></li><li><a href="../crm/integrations-1c.html">1С:ERP</a></li></ul></details></li><li><details open><summary>Внедрение</summary><ul><li><a href="../crm/deploy.html">Развёртывание</a></li><li><a href="../crm/vscode-dsh.html">VS Code-DSH</a></li></ul></details></li><li><details open><summary>Релизы</summary><ul><li><a href="../crm/changelog.html">Релизы CRM</a></li></ul></details></li></ul></details></aside>
+<main>
+<header class="page-head"><h1>Календарь</h1><div class="sub">CRM · Блоки и ТЗ · проверено 2026-12-27</div></header>
+<article>
+<figure class="figure"><img src="diagrams/calendar.svg" alt="Календарь-проекция и напоминания"><figcaption>Календарь-проекция и напоминания</figcaption></figure>
+<h2>Назначение</h2>
+<p>Контроль сроков в календаре (личный исполнителя и общий «Задачи»), напоминания и дайджесты. Источник истины — БД задач; календарь — односторонняя проекция.</p>
+<h2>Схема</h2>
+<ol><li><strong>Личный календарь исполнителя</strong> — событие без <code>attendees</code> (без писем-приглашений).</li><li><strong>Общий календарь «Задачи»</strong> — копия для чтения/подписки сотрудников; владелец — сервисный аккаунт-робот; сотрудники только читают.</li><li><strong>Напоминания</strong> — отдельный планировщик по БД, не только по календарю.</li><li><strong>Дайджест просрочки</strong> — утром владельцу/руководителям, вечером исполнителям.</li></ol>
+<h2>Доступ к 360</h2>
+<ul><li><strong>Сервисные приложения 360</strong> (тариф Основной+, почтовый домен, до 20 приложений, уведомить сотрудников): приложение получает 1-часовой токен пользователя по email/user_id и работает с Календарём (CalDAV), Почтой (IMAP/SMTP), Диском.</li><li>Запасные пути: пароль приложения пользователя (CalDAV) или per-user OAuth.</li><li>Запись события — через токен владельца календаря; <code>attendees</code> не используем.</li><li>Лимит REST API Календаря 360 — 5 запросов/с на пользователя; события VEVENT; «Задачи» (VTODO) API не поддерживает — их ведём в своей БД, а в 360 показываем как событие/напоминание.</li></ul>
+<h2>Поля проекции</h2>
+<ul><li>Заголовок события: <code>[СТАТУС] Задача · срок</code> (префикс статуса пишет только бот).</li><li>Время: срок задачи в поясе исполнителя; «весь день» = «сегодня до 18:00».</li><li>Напоминание: <code>VALARM</code> на личном событии, если задано; внешние уведомления — через наш планировщик.</li><li><code>calendar_links</code>: <code>task_id</code>, <code>user_id</code>, <code>calendar_id</code>, <code>event_id</code>, <code>etag</code>, <code>updated_at</code>; при смене срока/статуса/исполнителя — update/delete строго по ID.</li></ul>
+<h2>Напоминания и анти-спам</h2>
+<ul><li>Тихие часы (по умолчанию 20:00–09:00 MSK) — не беспокоим; копим на утро.</li><li>Повтор одного напоминания — по <code>task_events</code>, не чаще 1 раза в день на задачу.</li><li>Просрочка: при переходе срока — статус <code>overdue</code>, уведомление исполнителю и руководителю; в дайджесте — список.</li><li>Смена часового пояса/DST — расчёт через IANA-базу (<code>Europe/Moscow</code>, пояса пользователей), не фиксированный сдвиг.</li></ul>
+<h2>Ошибки и края</h2>
+<ul><li>360 недоступен — задача/статус сохраняются, проекция в очередь повторной синхронизации; событие создаётся позже.</li><li>Событие удалено вручную — пересоздаём по БД (расхождение лечится).</li><li>Дубли событий — уникальность по <code>calendar_links(task_id, user_id, calendar_id)</code>.</li><li>Правлено в календаре — не считаем источником истины; сверка покажет разницу.</li></ul>
+<h2>Тесты</h2>
+<ul><li>Создание/обновление/удаление события без attendees (писем нет).</li><li>Копия в общий календарь; подписка сотрудника читает.</li><li>Несколько исполнителей — события каждому + копия в общий.</li><li>Срок «сегодня 18:00», «завтра», «до 30 декабря», «в пятницу» (уточнение).</li><li>Тихие часы, анти-спам, DST, смена пояса.</li><li>Пересборка всех проекций скриптом после сбоя.</li></ul>
+<h2>Откат</h2>
+<ul><li>Удалить события по <code>calendar_links</code> скриптом; выключить воркер проекций.</li><li>Задачи и БД не затрагиваются; восстановление событий — повторной проекцией.</li></ul>
+</article>
+<footer>внутренний портал ioainet · <a href="../sitemap.html">карта</a> · v1.0.1 · <code>4757b52</code> · хеш <span id="page-hash">092d63fa</span> · собрано 2026-12-27 18:19 MSK · <a href="../versions.html">версии</a></footer>
+</main>
+<aside class="section-nav" aria-label="Вкладки раздела CRM"><div class="navtitle">CRM · вкладки</div><div class="tab"><div class="tab-title">Обзор</div><ul><li><a href="index.html">CRM: обзор</a></li></ul></div><div class="tab"><div class="tab-title">План</div><ul><li><a href="plan.html">Общий план</a></li><li><a href="roadmap.html">Дорожная карта</a></li></ul></div><div class="tab"><div class="tab-title">Блоки и ТЗ</div><ul><li><a href="architecture.html">Архитектура</a></li><li><a href="lifecycle.html">Путь задачи</a></li><li><a href="channels.html">Каналы</a></li><li><a href="ai-bus.html">ИИ-шина</a></li><li><a href="data-model.html">Данные</a></li><li><a href="access.html">Права и видимость</a></li><li><a href="calendar.html" class="active" aria-current="page">Календарь</a></li><li><a href="cabinets.html">Портал и кабинеты</a></li><li><a href="integrations-1c.html">1С:ERP</a></li></ul></div><div class="tab"><div class="tab-title">Внедрение</div><ul><li><a href="deploy.html">Развёртывание</a></li><li><a href="vscode-dsh.html">VS Code-DSH</a></li></ul></div><div class="tab"><div class="tab-title">Релизы</div><ul><li><a href="changelog.html">Релизы CRM</a></li></ul></div></aside>
+</div>
+</body>
+</html>
