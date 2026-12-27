@@ -71,7 +71,7 @@ check_page() { # check_page <путь> <grep-строка> <имя-для-жур
     ssh_run "$SUDO docker exec portal wget -q -O - http://127.0.0.1$path" > "$TMPD/$label-direct.html"
     grep -q "$needle" "$TMPD/$label-direct.html" || { echo "$path: страница не похожа (portal, $label)" >&2; exit 1; }
     if [ "$wantver" = "@any" ]; then grep -q 'name="build-version"' "$TMPD/$label-direct.html" || { echo "$path: нет build-version (portal)" >&2; exit 1; }; else grep -q "v$wantver" "$TMPD/$label-direct.html" || { echo "$path: версия не v$wantver (portal)" >&2; exit 1; }; fi
-    echo "$path 302→auth (проверено в portal, версия v$VERSION)"
+    if [ "$wantver" = "@any" ]; then echo "$path 302→auth (проверено в portal, build-version есть)"; else echo "$path 302→auth (проверено в portal, версия v$wantver)"; fi
   else
     echo "через тоннель $path: $code" >&2; cat "$TMPD/err" >&2 || true; exit 1
   fi
