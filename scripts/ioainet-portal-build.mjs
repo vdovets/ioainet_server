@@ -278,6 +278,7 @@ function shell(page, body, meta = {}) {
   const hasRight = page.group === 'CRM';
   const ver = meta.version || VERSION;
   const com = meta.commit || COMMIT;
+  const builtAt = meta.builtAt || BUILT_AT;
   const sub = page.slug === 'index.html'
     ? 'внутренняя панель · доступ по списку'
     : [page.title, page.group, page.folder, page.tab && page.tab !== page.folder ? page.tab : '', `проверено ${page.checked}`]
@@ -302,7 +303,7 @@ ${buildLeftNav(page.slug, prefix)}
 <article>
 ${body}
 </article>
-<footer>внутренний портал ioainet · доступ по списку · <a href="${prefix}index.html">пульт</a> · <a href="${prefix}sitemap.html">карта</a> · v${ver} · <code>${escapeHtml(com)}</code> · хеш <span id="page-hash">${PAGE_HASH_TOKEN}</span> · собрано ${BUILT_AT} · <a href="${prefix}versions.html">версии</a></footer>
+<footer>внутренний портал ioainet · доступ по списку · <a href="${prefix}index.html">пульт</a> · <a href="${prefix}sitemap.html">карта</a> · v${ver} · <code>${escapeHtml(com)}</code> · хеш <span id="page-hash">${PAGE_HASH_TOKEN}</span> · собрано ${builtAt} · <a href="${prefix}versions.html">версии</a></footer>
 </main>
 ${hasRight ? buildSectionNav(page.slug) : ''}
 </div>
@@ -387,10 +388,19 @@ function main() {
   const crmVerFile = path.join(CRM_REPO, 'docs', 'crm', 'VERSION');
   const crmVer = fs.existsSync(crmVerFile) ? readFile(crmVerFile).trim() : '1.0.1';
   let crmCom = '—';
+  let crmBuiltAt = BUILT_AT;
   if (PUBLISH_CRM) {
     try {
-      crmCom = execFileSync('git', ['-c', 'safe.directory=*', '-C', CRM_REPO, 'rev-parse', '--short', 'HEAD'],
+      crmCom = execFileSync('git', ['-c', 'safe.directory=*', '-C', CRM_REPO, 'log', '-1', '--format=%h', '--', 'docs'],
         { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || '—';
+      const ct = Number(execFileSync('git', ['-c', 'safe.directory=*', '-C', CRM_REPO, 'log', '-1', '--format=%ct', '--', 'docs'],
+        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim());
+      if (Number.isFinite(ct) && ct > 0) {
+        crmBuiltAt = new Intl.DateTimeFormat('sv-SE', {
+          timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit', day: '2-digit',
+          hour: '2-digit', minute: '2-digit', hour12: false,
+        }).format(new Date(ct * 1000)).replace(',', '') + ' MSK';
+      }
     } catch { crmCom = '—'; }
   }
   const externalMeta = {};
@@ -404,7 +414,7 @@ function main() {
         const crmBody = renderMarkdown(raw, {
           sourceRel: `docs/crm/${mdName}`, slug: p.slug, githubBase: CRM_GITHUB_BASE,
         });
-        const meta = { version: crmVer, commit: crmCom };
+        const meta = { version: crmVer, commit: crmCom, builtAt: crmBuiltAt };
         const html = shell(p, crmBody, meta);
         const { html: finalHtml, hash } = finalize(html, meta);
         const dest = path.join(CRM_SNAPSHOT, p.slug.slice('crm/'.length));

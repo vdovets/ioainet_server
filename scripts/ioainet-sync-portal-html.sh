@@ -79,7 +79,15 @@ check_page() { # check_page <путь> <grep-строка> <имя-для-жур
 check_page "/plan.html" "docs/ioainet-plan-tree.md" plan
 check_page "/crm/index.html" "CRM: обзор" crm "@any"
 ext="$(curl -sS -m 20 -o /dev/null -w '%{http_code}' --resolve "$DOMAIN:443:$SSH_HOST" "https://$DOMAIN/" 2>"$TMPD/err" || echo ERR)"
-[ "$ext" = "403" ] || { echo "снаружи не 403: $ext" >&2; exit 1; }
+if [ "$ext" = "403" ]; then
+  ext_note="403"
+elif [ "$ext" = "302" ] || [ "$ext" = "401" ]; then
+  # Запуск с самого сервера: его IP входит в ACL «Tunnel only», поэтому ожидается
+  # 302/401 на Authelia. Внешний 403 проверяется с другого хоста (контейнер/агент).
+  ext_note="$ext (запрос с сервера, IP в ACL; внешний 403 — с другого хоста)"
+else
+  echo "снаружи не 403/302: $ext" >&2; exit 1
+fi
 
 # 4) Тег версии на коммит сборки (не переписываем)
 TAG="portal-v$VERSION"
@@ -90,6 +98,6 @@ else
   tag_note="создан тег $TAG на $(git -c safe.directory='*' -C "$ROOT" rev-parse --short HEAD)"
 fi
 
-journal "html synced v$VERSION: plan+crm ok, external=403, backup html.bak-$TS, $tag_note"
-echo "OK: портал v$VERSION обновлён; plan+crm проверены; снаружи 403; бэкап html.bak-$TS; $tag_note"
+journal "html synced v$VERSION: plan+crm ok, external=$ext_note, backup html.bak-$TS, $tag_note"
+echo "OK: портал v$VERSION обновлён; plan+crm проверены; снаружи: $ext_note; бэкап html.bak-$TS; $tag_note"
 echo "Напоминание: пуш тега вручную — git push origin $TAG"
