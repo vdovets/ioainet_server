@@ -12,7 +12,7 @@
       "slug": "index.html",
       "title": "Пульт ioainet",
       "group": "Панель",
-      "source": "docs/portal/pages/index.md",
+      "source": "docs/portal/pages/index.html",
       "order": 10,
       "checked": "2026-12-27"
     },
@@ -212,6 +212,22 @@
       "tab": "Релизы",
       "order": 150,
       "source": "@external",
+      "checked": "2026-12-27"
+    },
+    {
+      "slug": "status.html",
+      "title": "Статус работ",
+      "group": "Панель",
+      "source": "docs/portal/pages/status.html",
+      "order": 30,
+      "checked": "2026-12-27"
+    },
+    {
+      "slug": "repos.html",
+      "title": "Репозитории и ключи",
+      "group": "Панель",
+      "source": "docs/portal/pages/repos.html",
+      "order": 40,
       "checked": "2026-12-27"
     }
   ]

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Статус работ — ioainet core</title>
+<link rel="stylesheet" href="style.css">
+<meta name="build-version" content="1.2.0">
+<meta name="build-commit" content="bfe9b19">
+<meta name="page-hash" content="7732fb22">
+</head>
+<body>
+<div class="wrap">
+<div class="shell">
+<aside class="sidenav"><div class="navtitle">навигатор</div><details open><summary>Панель</summary><ul><li><a href="index.html">Пульт ioainet</a></li><li><a href="sitemap.html">Карта портала</a></li><li class="active"><a href="status.html" aria-current="page">Статус работ</a></li><li><a href="repos.html">Репозитории и ключи</a></li></ul></details><details open><summary>Сервер</summary><ul><li><a href="core.html">Ядро сервера</a></li><li><a href="plan.html">План инфраструктуры</a></li><li><a href="stacks.html">Стеки</a></li><li><a href="control.html">Управление</a></li><li><a href="chronos.html">Хронос</a></li></ul></details><details open><summary>CRM</summary><ul><li><details open><summary>Обзор</summary><ul><li><a href="crm/index.html">CRM: обзор</a></li></ul></details></li><li><details open><summary>План</summary><ul><li><a href="crm/plan.html">Общий план</a></li><li><a href="crm/roadmap.html">Дорожная карта</a></li></ul></details></li><li><details open><summary>Блоки и ТЗ</summary><ul><li><a href="crm/architecture.html">Архитектура</a></li><li><a href="crm/lifecycle.html">Путь задачи</a></li><li><a href="crm/channels.html">Каналы</a></li><li><a href="crm/ai-bus.html">ИИ-шина</a></li><li><a href="crm/data-model.html">Данные</a></li><li><a href="crm/access.html">Права и видимость</a></li><li><a href="crm/calendar.html">Календарь</a></li><li><a href="crm/cabinets.html">Портал и кабинеты</a></li><li><a href="crm/integrations-1c.html">1С:ERP</a></li></ul></details></li><li><details open><summary>Внедрение</summary><ul><li><a href="crm/deploy.html">Развёртывание</a></li><li><a href="crm/vscode-dsh.html">VS Code-DSH</a></li></ul></details></li><li><details open><summary>Релизы</summary><ul><li><a href="crm/changelog.html">Релизы CRM</a></li></ul></details></li></ul></details></aside>
+<main>
+<header><h1><a href="index.html">ioainet</a></h1><div class="sub">Статус работ · Панель · проверено 2026-12-27</div></header>
+<article>
+<p>Короткая сводка по проекту ioainet: с чего начали, что уже готово и что делаем дальше. Обновлено 27.12.2026.</p>
+
+<h2>С чего начали</h2>
+<ul>
+  <li>Привести сервер <code>ioainet.io</code> к стандартам <code>offlinenet.io</code>: доступы, стеки, портал, версии, хеши, теги.</li>
+  <li>Подготовить CRM и таск-трекер: полигон <code>@stratum.is</code>, затем перенос в компанию <code>@norvin.ru</code>.</li>
+  <li>Всё хранить в рабочем пространстве <code>ioainet_io</code> и на сервере, а GitHub-репозитории разделить по смыслу: сервер — отдельно, CRM — отдельно.</li>
+</ul>
+
+<h2>Что уже готово</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Направление</th><th scope="col">Сделано</th><th scope="col">Где смотреть</th></tr></thead>
+<tbody>
+<tr>
+  <td>Сервер</td>
+  <td>Туннель NPM-админки, Ollama/локальный ИИ, заметки сессий 27.12. Ветка <code>server-standards</code> запушена в <code>vdovets/ioainet_server</code>; теги <code>portal-v1.1.0</code> и <code>portal-v1.2.0</code>.</td>
+  <td><a href="core.html">Ядро сервера</a>, <a href="plan.html">План инфраструктуры</a></td>
+</tr>
+<tr>
+  <td>CRM</td>
+  <td>Репозиторий <code>vdovets/ioainet_io_crm</code> (ветка <code>main</code>) запушен: 15 страниц, 11 блок-схем, план, дорожная карта, ТЗ блоков, второе мнение, сессии, скрипты Яндекс 360.</td>
+  <td><a href="crm/index.html">CRM: обзор</a>, <a href="crm/roadmap.html">Дорожная карта</a></td>
+</tr>
+<tr>
+  <td>Портал</td>
+  <td>Переделан по лекалам <code>core.offlinenet.io</code>: слева дерево, по центру контент, справа вкладки CRM; светлая типографика, карточки-разделы на главной. Сохранены реестр, <code>page-hash</code>, версии, <code>versions.html</code>, теги <code>portal-v*</code>; выкладка с бэкапом и проверками, снаружи 403.</td>
+  <td><a href="index.html">Пульт ioainet</a>, <a href="versions.html">Версии и хеши</a></td>
+</tr>
+<tr>
+  <td>Workspace и сервер</td>
+  <td>Рабочая папка <code>/root/ioainet_io</code> — это живой том сервера <code>/srv/ioainet/volume/ioainet_io</code>. Внутри — серверный репозиторий и отдельный вложенный <code>ioainet_io_crm</code> (свой <code>.git</code>, в серверный не попадает). Ключи — в <code>secrets/</code>.</td>
+  <td><a href="repos.html">Репозитории и ключи</a></td>
+</tr>
+<tr>
+  <td>GitHub</td>
+  <td>Push работает токеном из <code>secrets/github_pat</code>: отправлены <code>server-standards</code>, теги <code>portal-v1.1.0</code> и <code>portal-v1.2.0</code>, CRM <code>main</code>. Лишний read-only deploy key удалён, в обоих репозиториях deploy keys — 0.</td>
+  <td><a href="repos.html">Репозитории и ключи</a></td>
+</tr>
+<tr>
+  <td>CRM-разработка</td>
+  <td>Документы и схемы готовы; код ещё не начат. Следующий шаг — этап 1.1: схема БД и миграции, затем ядро статусов/прав и вебхук бота.</td>
+  <td><a href="crm/roadmap.html">Дорожная карта</a>, <a href="crm/data-model.html">Данные</a></td>
+</tr>
+</tbody>
+</table></div>
+
+<h2>Что дальше</h2>
+<ul>
+  <li>Открыть PR <code>server-standards</code> → <code>main</code> в GitHub (через веб-интерфейс: у текущего токена нет права <code>Pull requests: write</code>).</li>
+  <li>Автосборка портала: шаблон workflow лежит в <code>docs/portal/portal-ci.example.yml</code>; файл в <code>.github/workflows</code> добавляет владелец в GitHub (агенту правка CI запрещена).</li>
+  <li>CRM: этап 1.1 — схема БД, миграции, tenant-изоляция; далее 1.2–1.5 по <a href="crm/roadmap.html">дорожной карте</a>.</li>
+  <li>Снимок CRM на портале обновляется из CRM-репозитория командой <code>node scripts/ioainet-portal-build.mjs --publish-crm</code>, затем <code>npm run portal:test</code> и <code>npm run portal:sync</code>.</li>
+  <li>После готовности CRM — перенос с <code>@stratum.is</code> на <code>@norvin.ru</code> (этап 5).</li>
+</ul>
+
+</article>
+<footer>внутренний портал ioainet · доступ по списку · <a href="index.html">пульт</a> · <a href="sitemap.html">карта</a> · v1.2.0 · <code>bfe9b19</code> · хеш <span id="page-hash">7732fb22</span> · собрано 2026-12-27 19:25 MSK · <a href="versions.html">версии</a></footer>
+</main>
+
+</div>
+</div>
+</body>
+</html>

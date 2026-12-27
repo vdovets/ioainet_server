@@ -1,16 +1,20 @@
 # Портал core.ioainet.io — устройство и правила сборки
 
 Портал — статическая «книга проекта» на `core.ioainet.io` (nginx, доступ только
-через тоннель + Authelia). Механики взяты с `core.offlinenet.io`: единый реестр
-страниц, меню-дерево, page-hash, версии/коммит/хеш, теги `portal-v*`, сборка
-скриптом, тесты, секреты не в HTML.
+через тоннель + Authelia). Механики и оформление взяты с `core.offlinenet.io`:
+единый реестр страниц, меню-дерево слева, контент по центру, вкладки CRM справа,
+светлая «книжная» типографика (Georgia + моноширинные подписи), карточки-разделы
+на главной, page-hash, версии/коммит/хеш, теги `portal-v*`, сборка скриптом,
+тесты, секреты не в HTML.
 
 Это репозиторий **ioainet_server** — сервер, стеки, контейнеры и стандарты.
 CRM-проект живёт отдельно: `vdovets/ioainet_io_crm` (`docs/crm/*.md` — там
 канон). На этом портале раздел CRM — **опубликованный снимок**: HTML и SVG
 лежат в `infra/portal/html/crm/`, в реестре у CRM-страниц `source: "@external"`.
-Сборка сервера их не перегенерирует, а проверяет хеши/ссылки и оставляет в меню,
-карте и `/versions.html`.
+Обычная сборка сервера их не перегенерирует, а проверяет хеши/ссылки и оставляет в
+меню, карте и `/versions.html`. Обновить снимок из CRM-репозитория:
+`node scripts/ioainet-portal-build.mjs --publish-crm` (нужен соседний
+`ioainet_io_crm`, путь можно задать `CRM_REPO=...`).
 
 ## Состав
 
@@ -18,14 +22,16 @@ CRM-проект живёт отдельно: `vdovets/ioainet_io_crm` (`docs/cr
   `group`, `folder`, `tab` (вкладка правого меню CRM), `order`, `source`,
   `checked`. Источник: путь markdown/html, `@sitemap` или `@external`.
   Меню, карта и проверки строятся из него.
-- `docs/portal/VERSION` — версия портала (`1.1.0`). minor — новая страница/блок
-  каркаса, patch — правка текста; major — смена каркаса.
-- `docs/portal/pages/` — тела старых страниц (HTML) и `index.md`.
+- `docs/portal/VERSION` — версия портала (`1.2.0`). minor — новая страница/блок
+  каркаса или редизайн, patch — правка текста; major — смена каркаса.
+- `docs/portal/pages/` — тела страниц (HTML/markdown); главная — `index.html`,
+  карточки-разделы как на `core.offlinenet.io`.
 - `docs/portal/claims.json` — снимок версии и page-hash страниц (сверяется
   тестом портала; обновляется сборкой с `--write-claims`).
 - `infra/portal/html/` — собранная статика (кладётся в контейнер `portal`).
   **Руками не правится.** `infra/portal/html/crm/` — внешний снимок CRM из
-  `ioainet_io_crm`; правится только публикацией из CRM-репозитория.
+  `ioainet_io_crm`; обновляется только сборкой с `--publish-crm` после коммита
+  исходников в CRM-репозитории (версия снимка — `ioainet_io_crm/docs/crm/VERSION`).
 - `scripts/ioainet-portal-build.mjs` — сборка: markdown → HTML, меню, правое
   меню CRM, page-hash, `/versions.html`, внешний CRM-снимок.
 - `scripts/ioainet-portal-test.mjs` — проверки (см. ниже).
@@ -54,6 +60,7 @@ SHA-256 (8 hex) от HTML, в котором заменены на токены:
 node scripts/ioainet-portal-build.mjs    # собрать infra/portal/html
 node scripts/ioainet-portal-test.mjs     # реестр/ссылки/хеши/меню/секреты/claims
 node scripts/ioainet-portal-build.mjs --write-claims   # обновить claims.json
+node scripts/ioainet-portal-build.mjs --publish-crm --write-claims  # + снимок CRM из ioainet_io_crm
 ```
 
 Через npm: `npm run portal:build`, `npm run portal:test`, `npm run portal:check`.
@@ -80,6 +87,10 @@ node scripts/ioainet-portal-build.mjs --write-claims   # обновить claims
 3. Сборка + тесты; при изменении внешнего CRM-снимка — публикация из
    `ioainet_io_crm` (исходники `docs/crm/` там).
 4. Коммит/PR; деплой — `scripts/ioainet-sync-portal-html.sh` с чистого дерева.
+5. Push обоих репозиториев — `bash scripts/ioainet-github-push.sh` (токен из
+   `secrets/github_pat`, 600, gitignored). PR для серверной ветки открывается
+   вручную в GitHub UI: у токена нет `Pull requests: write`. Deploy keys не
+   используются (удалены из репозиториев).
 
 ## Выкладка
 

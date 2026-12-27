@@ -18,6 +18,9 @@ const CLAIMS_FILE = path.join(ROOT, 'docs', 'portal', 'claims.json');
 const OUT = process.env.PORTAL_OUT || path.join(ROOT, 'infra', 'portal', 'html');
 const WRITE_CLAIMS = process.argv.includes('--write-claims');
 const GITHUB_BASE = 'https://github.com/vdovets/ioainet_server/blob/main/';
+const PUBLISH_CRM = process.argv.includes('--publish-crm') || process.env.PUBLISH_CRM === '1';
+const CRM_REPO = process.env.CRM_REPO || path.join(ROOT, 'ioainet_io_crm');
+const CRM_GITHUB_BASE = 'https://github.com/vdovets/ioainet_io_crm/blob/main/';
 
 function fail(msg) { console.error('portal-build: ' + msg); process.exit(1); }
 const posix = path.posix;
@@ -68,7 +71,12 @@ function loadRegistry() {
 const REG = loadRegistry();
 const PAGES = REG.pages.slice().sort((a, b) => REG.groups.indexOf(a.group) - REG.groups.indexOf(b.group) || a.order - b.order);
 const PAGE_BY_SOURCE = new Map();
-for (const p of PAGES) if (p.source !== '@sitemap' && p.source !== '@external') PAGE_BY_SOURCE.set(posix.normalize(p.source), p);
+for (const p of PAGES) {
+  if (p.source !== '@sitemap' && p.source !== '@external') PAGE_BY_SOURCE.set(posix.normalize(p.source), p);
+  if (p.source === '@external' && p.slug.startsWith('crm/')) {
+    PAGE_BY_SOURCE.set('docs/crm/' + posix.basename(p.slug).replace(/\.html$/, '.md'), p);
+  }
+}
 
 function relPrefix(slug) {
   const dir = posix.dirname(slug);
@@ -79,7 +87,7 @@ function relHref(fromSlug, toSlug) {
   return posix.relative(posix.dirname(fromSlug), toSlug) || posix.basename(toSlug);
 }
 
-function makeHrefResolver(sourceRel, slug) {
+function makeHrefResolver(sourceRel, slug, githubBase = GITHUB_BASE) {
   return (raw) => {
     if (/^(https?:|mailto:|#)/.test(raw)) return raw;
     if (raw.startsWith('diagrams/')) return raw; // схемы лежат рядом со страницей crm/
@@ -90,7 +98,7 @@ function makeHrefResolver(sourceRel, slug) {
       const resolved = posix.normalize(posix.join(posix.dirname(sourceRel), base));
       const target = PAGE_BY_SOURCE.get(resolved);
       if (target) return relHref(slug, target.slug) + hash;
-      return GITHUB_BASE + resolved + hash;
+      return githubBase + resolved + hash;
     }
     if (base.endsWith('.html') || base.endsWith('.svg') || base.endsWith('.css') || base.endsWith('.png')) {
       if (base.startsWith('diagrams/')) return base + hash;
@@ -127,8 +135,8 @@ const isTableSep = (line) => /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)+\|?\s*$/.test(
 const isSpecial = (line) => /^(#{1,6})\s+/.test(line) || /^```/.test(line) || /^>\s?/.test(line) ||
   /^---+$/.test(line.trim()) || /^\s*([-*]|\d+\.)\s+/.test(line) || /^!\[[^\]]*\]\([^)]+\)\s*$/.test(line.trim());
 
-function renderMarkdown(md, { sourceRel, slug }) {
-  const href = makeHrefResolver(sourceRel, slug);
+function renderMarkdown(md, { sourceRel, slug, githubBase }) {
+  const href = makeHrefResolver(sourceRel, slug, githubBase);
   const lines = String(md).replace(/\r\n/g, '\n').split('\n');
   let i = 0;
   while (i < lines.length && lines[i].trim() === '') i++;
@@ -216,7 +224,7 @@ function renderMarkdown(md, { sourceRel, slug }) {
 
 // ---------- shell and menus ----------
 function buildLeftNav(activeSlug, prefix) {
-  const parts = ['<aside class="sidenav"><div class="navtitle">Навигатор</div>'];
+  const parts = ['<aside class="sidenav"><div class="navtitle">навигатор</div>'];
   for (const group of REG.groups) {
     const groupPages = PAGES.filter((p) => p.group === group);
     if (!groupPages.length) continue;
@@ -230,7 +238,7 @@ function buildLeftNav(activeSlug, prefix) {
         openFolder = folder || null;
       }
       const active = p.slug === activeSlug;
-      parts.push(`<li><a href="${escapeHtml(prefix + p.slug)}"${active ? ' class="active" aria-current="page"' : ''}>${escapeHtml(p.title)}</a></li>`);
+      parts.push(`<li${active ? ' class="active"' : ''}><a href="${escapeHtml(prefix + p.slug)}"${active ? ' aria-current="page"' : ''}>${escapeHtml(p.title)}</a></li>`);
     }
     if (openFolder) parts.push('</ul></details></li>');
     parts.push('</ul></details>');
@@ -254,7 +262,7 @@ function buildSectionNav(activeSlug) {
     parts.push(`<div class="tab"><div class="tab-title">${escapeHtml(t.name)}</div><ul>`);
     for (const p of t.pages) {
       const active = p.slug === activeSlug;
-      parts.push(`<li><a href="${escapeHtml(relHref(activeSlug, p.slug))}"${active ? ' class="active" aria-current="page"' : ''}>${escapeHtml(p.title)}</a></li>`);
+      parts.push(`<li${active ? ' class="active"' : ''}><a href="${escapeHtml(relHref(activeSlug, p.slug))}"${active ? ' aria-current="page"' : ''}>${escapeHtml(p.title)}</a></li>`);
     }
     parts.push('</ul></div>');
   }
@@ -262,12 +270,16 @@ function buildSectionNav(activeSlug) {
   return parts.join('');
 }
 
-function shell(page, body) {
+function shell(page, body, meta = {}) {
   const prefix = relPrefix(page.slug);
   const title = escapeHtml(page.title);
   const hasRight = page.group === 'CRM';
-  const sub = [page.group, page.folder, page.tab && page.tab !== page.folder ? page.tab : '', `проверено ${page.checked}`]
-    .filter(Boolean).map(escapeHtml).join(' · ');
+  const ver = meta.version || VERSION;
+  const com = meta.commit || COMMIT;
+  const sub = page.slug === 'index.html'
+    ? 'внутренняя панель · доступ по списку'
+    : [page.title, page.group, page.folder, page.tab && page.tab !== page.folder ? page.tab : '', `проверено ${page.checked}`]
+      .filter(Boolean).map(escapeHtml).join(' · ');
   return `<!doctype html>
 <html lang="ru">
 <head>
@@ -275,21 +287,23 @@ function shell(page, body) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title} — ioainet core</title>
 <link rel="stylesheet" href="${prefix}style.css">
-<meta name="build-version" content="${VERSION}">
-<meta name="build-commit" content="${escapeHtml(COMMIT)}">
+<meta name="build-version" content="${ver}">
+<meta name="build-commit" content="${escapeHtml(com)}">
 <meta name="page-hash" content="${PAGE_HASH_TOKEN}">
 </head>
 <body${hasRight ? ' class="with-right"' : ''}>
 <div class="wrap">
+<div class="shell">
 ${buildLeftNav(page.slug, prefix)}
 <main>
-<header class="page-head"><h1>${title}</h1><div class="sub">${sub}</div></header>
+<header><h1><a href="${prefix}index.html">ioainet</a></h1><div class="sub">${sub}</div></header>
 <article>
 ${body}
 </article>
-<footer>внутренний портал ioainet · <a href="${prefix}sitemap.html">карта</a> · v${VERSION} · <code>${escapeHtml(COMMIT)}</code> · хеш <span id="page-hash">${PAGE_HASH_TOKEN}</span> · собрано ${BUILT_AT} · <a href="${prefix}versions.html">версии</a></footer>
+<footer>внутренний портал ioainet · доступ по списку · <a href="${prefix}index.html">пульт</a> · <a href="${prefix}sitemap.html">карта</a> · v${ver} · <code>${escapeHtml(com)}</code> · хеш <span id="page-hash">${PAGE_HASH_TOKEN}</span> · собрано ${BUILT_AT} · <a href="${prefix}versions.html">версии</a></footer>
 </main>
 ${hasRight ? buildSectionNav(page.slug) : ''}
+</div>
 </div>
 </body>
 </html>
@@ -359,11 +373,44 @@ function main() {
     fs.cpSync(path.join(REPO_HTML, 'crm'), path.join(OUT, 'crm'), { recursive: true });
   }
   fs.copyFileSync(path.join(ROOT, 'docs', 'portal', 'style.css'), path.join(OUT, 'style.css'));
+  if (PUBLISH_CRM) {
+    const crmDiag = path.join(CRM_REPO, 'docs', 'crm', 'diagrams');
+    if (!fs.existsSync(crmDiag)) fail(`CRM-схемы не найдены: ${crmDiag}`);
+    fs.mkdirSync(path.join(OUT, 'crm', 'diagrams'), { recursive: true });
+    fs.cpSync(crmDiag, path.join(OUT, 'crm', 'diagrams'), { recursive: true });
+  }
 
   const hashes = {};
+  const crmVerFile = path.join(CRM_REPO, 'docs', 'crm', 'VERSION');
+  const crmVer = fs.existsSync(crmVerFile) ? readFile(crmVerFile).trim() : '1.0.1';
+  let crmCom = '—';
+  if (PUBLISH_CRM) {
+    try {
+      crmCom = execFileSync('git', ['-c', 'safe.directory=*', '-C', CRM_REPO, 'rev-parse', '--short', 'HEAD'],
+        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || '—';
+    } catch { crmCom = '—'; }
+  }
   const externalMeta = {};
   for (const p of PAGES) {
     if (p.source === '@external') {
+      if (PUBLISH_CRM && p.slug.startsWith('crm/')) {
+        const mdName = posix.basename(p.slug).replace(/\.html$/, '.md');
+        const srcPath = path.join(CRM_REPO, 'docs', 'crm', mdName);
+        if (!fs.existsSync(srcPath)) fail(`CRM-источник не найден: ${srcPath}`);
+        const raw = readFile(srcPath);
+        const crmBody = renderMarkdown(raw, {
+          sourceRel: `docs/crm/${mdName}`, slug: p.slug, githubBase: CRM_GITHUB_BASE,
+        });
+        const meta = { version: crmVer, commit: crmCom };
+        const html = shell(p, crmBody, meta);
+        const { html: finalHtml, hash } = finalize(html, meta);
+        const dest = path.join(OUT, p.slug);
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
+        fs.writeFileSync(dest, finalHtml);
+        hashes[p.slug] = hash;
+        externalMeta[p.slug] = extractPageMeta(finalHtml);
+        continue;
+      }
       const dest = path.join(OUT, p.slug);
       if (!fs.existsSync(dest)) fail(`внешняя страница отсутствует в снимке: ${p.slug} (${path.relative(ROOT, dest)})`);
       const meta = extractPageMeta(readFile(dest));
@@ -408,14 +455,16 @@ function main() {
 </head>
 <body>
 <div class="wrap">
+<div class="shell">
 ${buildLeftNav('versions.html', prefix)}
 <main>
-<header class="page-head"><h1>Версии и хеши</h1><div class="sub">${escapeHtml(sub)}</div></header>
+<header><h1><a href="index.html">ioainet</a></h1><div class="sub">${escapeHtml(sub)}</div></header>
 <article>
 ${body}
 </article>
-<footer>внутренний портал ioainet · <a href="sitemap.html">карта</a> · v${VERSION} · <code>${escapeHtml(COMMIT)}</code> · хеш <span id="page-hash">${PAGE_HASH_TOKEN}</span> · собрано ${BUILT_AT}</footer>
+<footer>внутренний портал ioainet · <a href="index.html">пульт</a> · <a href="sitemap.html">карта</a> · v${VERSION} · <code>${escapeHtml(COMMIT)}</code> · хеш <span id="page-hash">${PAGE_HASH_TOKEN}</span> · собрано ${BUILT_AT}</footer>
 </main>
+</div>
 </div>
 </body>
 </html>

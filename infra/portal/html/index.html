@@ -5,30 +5,86 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Пульт ioainet — ioainet core</title>
 <link rel="stylesheet" href="style.css">
-<meta name="build-version" content="1.1.0">
-<meta name="build-commit" content="ba61f81">
-<meta name="page-hash" content="61040883">
+<meta name="build-version" content="1.2.0">
+<meta name="build-commit" content="bfe9b19">
+<meta name="page-hash" content="08abe079">
 </head>
 <body>
 <div class="wrap">
-<aside class="sidenav"><div class="navtitle">Навигатор</div><details open><summary>Панель</summary><ul><li><a href="index.html" class="active" aria-current="page">Пульт ioainet</a></li><li><a href="sitemap.html">Карта портала</a></li></ul></details><details open><summary>Сервер</summary><ul><li><a href="core.html">Ядро сервера</a></li><li><a href="plan.html">План инфраструктуры</a></li><li><a href="stacks.html">Стеки</a></li><li><a href="control.html">Управление</a></li><li><a href="chronos.html">Хронос</a></li></ul></details><details open><summary>CRM</summary><ul><li><details open><summary>Обзор</summary><ul><li><a href="crm/index.html">CRM: обзор</a></li></ul></details></li><li><details open><summary>План</summary><ul><li><a href="crm/plan.html">Общий план</a></li><li><a href="crm/roadmap.html">Дорожная карта</a></li></ul></details></li><li><details open><summary>Блоки и ТЗ</summary><ul><li><a href="crm/architecture.html">Архитектура</a></li><li><a href="crm/lifecycle.html">Путь задачи</a></li><li><a href="crm/channels.html">Каналы</a></li><li><a href="crm/ai-bus.html">ИИ-шина</a></li><li><a href="crm/data-model.html">Данные</a></li><li><a href="crm/access.html">Права и видимость</a></li><li><a href="crm/calendar.html">Календарь</a></li><li><a href="crm/cabinets.html">Портал и кабинеты</a></li><li><a href="crm/integrations-1c.html">1С:ERP</a></li></ul></details></li><li><details open><summary>Внедрение</summary><ul><li><a href="crm/deploy.html">Развёртывание</a></li><li><a href="crm/vscode-dsh.html">VS Code-DSH</a></li></ul></details></li><li><details open><summary>Релизы</summary><ul><li><a href="crm/changelog.html">Релизы CRM</a></li></ul></details></li></ul></details></aside>
+<div class="shell">
+<aside class="sidenav"><div class="navtitle">навигатор</div><details open><summary>Панель</summary><ul><li class="active"><a href="index.html" aria-current="page">Пульт ioainet</a></li><li><a href="sitemap.html">Карта портала</a></li><li><a href="status.html">Статус работ</a></li><li><a href="repos.html">Репозитории и ключи</a></li></ul></details><details open><summary>Сервер</summary><ul><li><a href="core.html">Ядро сервера</a></li><li><a href="plan.html">План инфраструктуры</a></li><li><a href="stacks.html">Стеки</a></li><li><a href="control.html">Управление</a></li><li><a href="chronos.html">Хронос</a></li></ul></details><details open><summary>CRM</summary><ul><li><details open><summary>Обзор</summary><ul><li><a href="crm/index.html">CRM: обзор</a></li></ul></details></li><li><details open><summary>План</summary><ul><li><a href="crm/plan.html">Общий план</a></li><li><a href="crm/roadmap.html">Дорожная карта</a></li></ul></details></li><li><details open><summary>Блоки и ТЗ</summary><ul><li><a href="crm/architecture.html">Архитектура</a></li><li><a href="crm/lifecycle.html">Путь задачи</a></li><li><a href="crm/channels.html">Каналы</a></li><li><a href="crm/ai-bus.html">ИИ-шина</a></li><li><a href="crm/data-model.html">Данные</a></li><li><a href="crm/access.html">Права и видимость</a></li><li><a href="crm/calendar.html">Календарь</a></li><li><a href="crm/cabinets.html">Портал и кабинеты</a></li><li><a href="crm/integrations-1c.html">1С:ERP</a></li></ul></details></li><li><details open><summary>Внедрение</summary><ul><li><a href="crm/deploy.html">Развёртывание</a></li><li><a href="crm/vscode-dsh.html">VS Code-DSH</a></li></ul></details></li><li><details open><summary>Релизы</summary><ul><li><a href="crm/changelog.html">Релизы CRM</a></li></ul></details></li></ul></details></aside>
 <main>
-<header class="page-head"><h1>Пульт ioainet</h1><div class="sub">Панель · проверено 2026-12-27</div></header>
+<header><h1><a href="index.html">ioainet</a></h1><div class="sub">внутренняя панель · доступ по списку</div></header>
 <article>
-<p>Внутренний командный пункт владельца и агента на <code>core.ioainet.io</code>. Доступ только через тоннель + Authelia 2FA. Портал статический: живые данные — отдельными JSON (позже), книга проекта — здесь.</p>
-<h2>Сервер</h2>
-<ul><li><a href="core.html">Ядро сервера</a> — хост, доступы, стек, состояние на 21.12.2026.</li><li><a href="plan.html">План инфраструктуры</a> — блоки, статусы <code>[x]/[~]/[ ]</code>.</li><li><a href="stacks.html">Стеки</a> — compose-стек, порты, секреты.</li><li><a href="control.html">Управление</a> — Portainer/NPM через тоннель, админ-операции.</li><li><a href="chronos.html">Хронос</a> — append-only журнал событий.</li></ul>
-<h2>CRM и таск-трекер</h2>
-<p>Раздел CRM — опубликованный снимок проекта <code>vdovets/ioainet_io_crm</code> (исходники <code>docs/crm/*.md</code> там). Правый столбец — вкладки и подстраницы. Снимок обновляется из CRM-репозитория; серверная сборка его не перегенерирует. 11 блок-схем.</p>
-<ul><li><a href="crm/index.html">CRM: обзор</a> — статус, границы, что где читать.</li><li><a href="crm/plan.html">Общий план</a> — контуры, архитектура, решения.</li><li><a href="crm/roadmap.html">Дорожная карта</a> — этапы, задачи, критерии готовности.</li><li><a href="crm/architecture.html">Архитектура</a> — общая схема и границы.</li><li><a href="crm/vscode-dsh.html">VS Code-DSH</a> — сборка, задачи VS Code, монтаж в единый контур.</li></ul>
-<h2>Служебное</h2>
-<ul><li><a href="sitemap.html">Карта портала</a> — все страницы из реестра.</li><li><a href="versions.html">Версии и хеши</a> — страница · версия · коммит · хеш · источник.</li></ul>
-<h2>Как ведём проект</h2>
-<ul><li>Исходники страниц сервера — <code>docs/portal/pages/*</code>; реестр — <code>docs/portal/registry.json</code>; готовый HTML — только сборкой. Исходники CRM — в репозитории <code>vdovets/ioainet_io_crm</code>, на портале — их снимок <code>infra/portal/html/crm/</code>.</li><li>Версия портала — <code>docs/portal/VERSION</code>; хеш в подвале каждой страницы.</li><li>Сборка/тесты: <code>npm run portal:build</code>, <code>npm run portal:test</code>.</li><li>Выкладка: <code>npm run portal:sync</code> (только с чистого дерева, с бэкапом).</li><li>Правила и стандарты: <code>docs/portal-rules.md</code>, <code>docs/portal/README.md</code>.</li></ul>
+<div class="grid">
+<section>
+  <h2>Сервер</h2>
+  <ul>
+    <li><a href="core.html">Ядро сервера</a><span class="s">хост, доступы, стек</span></li>
+    <li><a href="plan.html">План инфраструктуры</a><span class="s">блоки и статусы</span></li>
+    <li><a href="stacks.html">Стеки</a><span class="s">compose, порты, секреты</span></li>
+    <li><a href="control.html">Управление</a><span class="s">Portainer, NPM, тоннель</span></li>
+    <li><a href="chronos.html">Хронос</a><span class="s">журнал событий</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2>CRM · план</h2>
+  <ul>
+    <li><a href="crm/index.html">CRM: обзор</a><span class="s">статус, границы</span></li>
+    <li><a href="crm/plan.html">Общий план</a><span class="s">архитектура, решения</span></li>
+    <li><a href="crm/roadmap.html">Дорожная карта</a><span class="s">этапы и задачи</span></li>
+    <li><a href="crm/changelog.html">Релизы CRM</a><span class="s">история версий</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2>CRM · блоки и ТЗ</h2>
+  <ul>
+    <li><a href="crm/architecture.html">Архитектура</a><span class="s">контуры и сервисы</span></li>
+    <li><a href="crm/lifecycle.html">Путь задачи</a><span class="s">от сообщения до «готово»</span></li>
+    <li><a href="crm/channels.html">Каналы</a><span class="s">Telemost, почта, портал</span></li>
+    <li><a href="crm/ai-bus.html">ИИ-шина</a><span class="s">где ИИ, где код</span></li>
+    <li><a href="crm/data-model.html">Данные</a><span class="s">сущности, tenant-изоляция</span></li>
+    <li><a href="crm/access.html">Права и видимость</a><span class="s">роли, эскалация</span></li>
+    <li><a href="crm/calendar.html">Календарь</a><span class="s">проекция и напоминания</span></li>
+    <li><a href="crm/cabinets.html">Портал и кабинеты</a><span class="s">сотрудник, руководитель, админка</span></li>
+    <li><a href="crm/integrations-1c.html">1С:ERP</a><span class="s">контрагенты, сделки</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2>CRM · внедрение</h2>
+  <ul>
+    <li><a href="crm/deploy.html">Развёртывание</a><span class="s">установка, конфиг, @norvin.ru</span></li>
+    <li><a href="crm/vscode-dsh.html">VS Code-DSH</a><span class="s">сборка, репозиторий, теги</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Репозитории</h2>
+  <ul>
+    <li><a href="https://github.com/vdovets/ioainet_server">ioainet_server</a><span class="s">сервер, стандарты, портал</span></li>
+    <li><a href="https://github.com/vdovets/ioainet_io_crm">ioainet_io_crm</a><span class="s">CRM, планы, ТЗ, код</span></li>
+    <li><a href="repos.html">Репозитории и ключи</a><span class="s">куда что писать, доступы</span></li>
+    <li><a href="status.html">Статус работ</a><span class="s">начато, готово, дальше</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Служебное</h2>
+  <ul>
+    <li><a href="sitemap.html">Карта портала</a><span class="s">все страницы реестра</span></li>
+    <li><a href="versions.html">Версии и хеши</a><span class="s">версия, коммит, page-hash</span></li>
+  </ul>
+</section>
+</div>
+
 </article>
-<footer>внутренний портал ioainet · <a href="sitemap.html">карта</a> · v1.1.0 · <code>ba61f81</code> · хеш <span id="page-hash">61040883</span> · собрано 2026-12-27 19:00 MSK · <a href="versions.html">версии</a></footer>
+<footer>внутренний портал ioainet · доступ по списку · <a href="index.html">пульт</a> · <a href="sitemap.html">карта</a> · v1.2.0 · <code>bfe9b19</code> · хеш <span id="page-hash">08abe079</span> · собрано 2026-12-27 19:25 MSK · <a href="versions.html">версии</a></footer>
 </main>
 
+</div>
 </div>
 </body>
 </html>
