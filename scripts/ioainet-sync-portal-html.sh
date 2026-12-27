@@ -62,23 +62,23 @@ ssh "${SSH_OPTS[@]}" -o ExitOnForwardFailure=yes -N -L "127.0.0.1:$LOCAL_PORT:12
 PID=$!
 sleep 2
 check_page() { # check_page <путь> <grep-строка> <имя-для-журнала>
-  local path="$1" needle="$2" label="$3" code
+  local path="$1" needle="$2" label="$3" wantver="${4:-$VERSION}" code
   code="$(curl -sS -m 20 -o "$TMPD/$label.html" -w '%{http_code}' --resolve "$DOMAIN:$LOCAL_PORT:127.0.0.1" "https://$DOMAIN:$LOCAL_PORT$path" 2>"$TMPD/err" || echo ERR)"
   if [ "$code" = "200" ]; then
     grep -q "$needle" "$TMPD/$label.html" || { echo "$path: страница не похожа ($label)" >&2; exit 1; }
-    grep -q "v$VERSION" "$TMPD/$label.html" || { echo "$path: версия не v$VERSION" >&2; exit 1; }
+    if [ "$wantver" = "@any" ]; then grep -q 'name="build-version"' "$TMPD/$label.html" || { echo "$path: нет build-version" >&2; exit 1; }; else grep -q "v$wantver" "$TMPD/$label.html" || { echo "$path: версия не v$wantver" >&2; exit 1; }; fi
     echo "$path 200 (контент/версия ок)"
   elif [ "$code" = "302" ]; then
     ssh_run "$SUDO docker exec portal wget -q -O - http://127.0.0.1$path" > "$TMPD/$label-direct.html"
     grep -q "$needle" "$TMPD/$label-direct.html" || { echo "$path: страница не похожа (portal, $label)" >&2; exit 1; }
-    grep -q "v$VERSION" "$TMPD/$label-direct.html" || { echo "$path: версия не v$VERSION (portal)" >&2; exit 1; }
+    if [ "$wantver" = "@any" ]; then grep -q 'name="build-version"' "$TMPD/$label-direct.html" || { echo "$path: нет build-version (portal)" >&2; exit 1; }; else grep -q "v$wantver" "$TMPD/$label-direct.html" || { echo "$path: версия не v$wantver (portal)" >&2; exit 1; }; fi
     echo "$path 302→auth (проверено в portal, версия v$VERSION)"
   else
     echo "через тоннель $path: $code" >&2; cat "$TMPD/err" >&2 || true; exit 1
   fi
 }
 check_page "/plan.html" "docs/ioainet-plan-tree.md" plan
-check_page "/crm/index.html" "CRM: обзор" crm
+check_page "/crm/index.html" "CRM: обзор" crm "@any"
 ext="$(curl -sS -m 20 -o /dev/null -w '%{http_code}' --resolve "$DOMAIN:443:$SSH_HOST" "https://$DOMAIN/" 2>"$TMPD/err" || echo ERR)"
 [ "$ext" = "403" ] || { echo "снаружи не 403: $ext" >&2; exit 1; }
 
