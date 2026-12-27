@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Репозитории и ключи — ioainet core</title>
 <link rel="stylesheet" href="style.css">
-<meta name="build-version" content="1.2.0">
-<meta name="build-commit" content="bfe9b19">
-<meta name="page-hash" content="ed9159ab">
+<meta name="build-version" content="1.3.0">
+<meta name="build-commit" content="52fbc47">
+<meta name="page-hash" content="166829c7">
 </head>
 <body>
 <div class="wrap">
 <div class="shell">
-<aside class="sidenav"><div class="navtitle">навигатор</div><details open><summary>Панель</summary><ul><li><a href="index.html">Пульт ioainet</a></li><li><a href="sitemap.html">Карта портала</a></li><li><a href="status.html">Статус работ</a></li><li class="active"><a href="repos.html" aria-current="page">Репозитории и ключи</a></li></ul></details><details open><summary>Сервер</summary><ul><li><a href="core.html">Ядро сервера</a></li><li><a href="plan.html">План инфраструктуры</a></li><li><a href="stacks.html">Стеки</a></li><li><a href="control.html">Управление</a></li><li><a href="chronos.html">Хронос</a></li></ul></details><details open><summary>CRM</summary><ul><li><details open><summary>Обзор</summary><ul><li><a href="crm/index.html">CRM: обзор</a></li></ul></details></li><li><details open><summary>План</summary><ul><li><a href="crm/plan.html">Общий план</a></li><li><a href="crm/roadmap.html">Дорожная карта</a></li></ul></details></li><li><details open><summary>Блоки и ТЗ</summary><ul><li><a href="crm/architecture.html">Архитектура</a></li><li><a href="crm/lifecycle.html">Путь задачи</a></li><li><a href="crm/channels.html">Каналы</a></li><li><a href="crm/ai-bus.html">ИИ-шина</a></li><li><a href="crm/data-model.html">Данные</a></li><li><a href="crm/access.html">Права и видимость</a></li><li><a href="crm/calendar.html">Календарь</a></li><li><a href="crm/cabinets.html">Портал и кабинеты</a></li><li><a href="crm/integrations-1c.html">1С:ERP</a></li></ul></details></li><li><details open><summary>Внедрение</summary><ul><li><a href="crm/deploy.html">Развёртывание</a></li><li><a href="crm/vscode-dsh.html">VS Code-DSH</a></li></ul></details></li><li><details open><summary>Релизы</summary><ul><li><a href="crm/changelog.html">Релизы CRM</a></li></ul></details></li></ul></details></aside>
+<aside class="sidenav"><div class="navtitle">навигатор</div><details open><summary>Панель</summary><ul><li><a href="index.html">Пульт ioainet</a></li><li><a href="sitemap.html">Карта портала</a></li><li><a href="status.html">Статус работ</a></li><li class="active"><a href="repos.html" aria-current="page">Репозитории и ключи</a></li></ul></details><details open><summary>Сервер</summary><ul><li><a href="core.html">Ядро сервера</a></li><li><a href="plan.html">План инфраструктуры</a></li><li><a href="stacks.html">Стеки</a></li><li><a href="gap.html">Отставание от offlinenet</a></li><li><a href="control.html">Управление</a></li><li><a href="chronos.html">Хронос</a></li></ul></details><details open><summary>CRM</summary><ul><li><details open><summary>Обзор</summary><ul><li><a href="crm/index.html">CRM: обзор</a></li></ul></details></li><li><details open><summary>План</summary><ul><li><a href="crm/plan.html">Общий план</a></li><li><a href="crm/roadmap.html">Дорожная карта</a></li></ul></details></li><li><details open><summary>Блоки и ТЗ</summary><ul><li><a href="crm/architecture.html">Архитектура</a></li><li><a href="crm/lifecycle.html">Путь задачи</a></li><li><a href="crm/channels.html">Каналы</a></li><li><a href="crm/ai-bus.html">ИИ-шина</a></li><li><a href="crm/data-model.html">Данные</a></li><li><a href="crm/access.html">Права и видимость</a></li><li><a href="crm/calendar.html">Календарь</a></li><li><a href="crm/cabinets.html">Портал и кабинеты</a></li><li><a href="crm/integrations-1c.html">1С:ERP</a></li></ul></details></li><li><details open><summary>Внедрение</summary><ul><li><a href="crm/deploy.html">Развёртывание</a></li><li><a href="crm/vscode-dsh.html">VS Code-DSH</a></li></ul></details></li><li><details open><summary>Релизы</summary><ul><li><a href="crm/changelog.html">Релизы CRM</a></li></ul></details></li></ul></details></aside>
 <main>
 <header><h1><a href="index.html">ioainet</a></h1><div class="sub">Репозитории и ключи · Панель · проверено 2026-12-27</div></header>
 <article>
@@ -60,9 +60,26 @@
 <ul>
   <li><strong>Сервер, портал, доступы, туннели, стеки</strong> — в <code>/root/ioainet_io</code>, ветка <code>server-standards</code>.</li>
   <li><strong>CRM: планы, ТЗ, схемы, код, бот, миграции БД, скрипты Яндекс 360</strong> — в <code>/root/ioainet_io/ioainet_io_crm</code>, ветка <code>main</code>.</li>
-  <li><strong>Страницы CRM на портале</strong> — источник только в CRM-репозитории (<code>docs/crm/*.md</code>), а <code>infra/portal/html/crm/</code> в серверном репозитории — опубликованный снимок. Его не правят руками: он пересобирается командой публикации.</li>
+  <li><strong>Страницы CRM на портале</strong> — источник только в CRM-репозитории (<code>docs/crm/*.md</code>); опубликованный снимок — <code>ioainet_io_crm/portal/crm/</code> (и <code>portal/style.css</code>). В серверном <code>infra/portal/html/crm/</code> — только копия для выкладки (в <code>.gitignore</code>); руками не правится.</li>
   <li><strong>Секреты</strong> — только в <code>secrets/</code>, в git не коммитятся.</li>
 </ul>
+
+<h2>Автообновление портала</h2>
+<p>На сервере <code>ioainet.io</code> включён systemd-таймер
+<code>ioainet-portal-autosync.timer</code> (каждые 60с) + сервис
+<code>ioainet-portal-autosync.service</code>. Логика:</p>
+<ul>
+  <li>чистый новый коммит в серверном репозитории → сборка/тесты в temp → бэкап → выкладка → проверки plan+crm и 403 снаружи → тег <code>portal-v*</code>;</li>
+  <li>чистый новый коммит в CRM-репозитории → пересборка снимка в <code>ioainet_io_crm/portal/crm/</code> → автокоммит <code>portal/</code> в CRM-репо → выкладка портала;</li>
+  <li>best-effort push обоих репозиториев в GitHub после успешной выкладки;</li>
+  <li>грязное дерево — таймер ждёт (не публикует недоделанное).</li>
+</ul>
+<p>Логи и состояние: <code>var/portal-autosync.log</code>, <code>var/portal-autosync.state</code> в
+рабочем пространстве. Скрипт: <code>scripts/ioainet-portal-autosync.sh</code>; установка
+на сервере или будущем dev-сервере: <code>bash scripts/ioainet-host-node-setup.sh</code>,
+затем <code>bash scripts/ioainet-portal-autosync-install.sh</code> (нужны node и
+sudo; сервис работает от владельца рабочего пространства). Останавливается таймер
+командой systemd <code>disable --now</code> (см. docs/portal/README.md).</p>
 
 <h2>Как публикуем портал</h2>
 <pre><code># 1. Серверные страницы и каркас
@@ -70,7 +87,7 @@ cd /root/ioainet_io
 npm run portal:build
 npm run portal:test
 
-# 2. Если менялись страницы CRM — обновить снимок из CRM-репозитория
+# 2. Если менялись страницы CRM — обновить снимок в CRM-репозитории
 node scripts/ioainet-portal-build.mjs --publish-crm
 npm run portal:test
 
@@ -81,10 +98,18 @@ npm run portal:sync
 # 4. Push обоих репозиториев
 bash scripts/ioainet-github-push.sh
 </code></pre>
-<p>Порядок для CRM-репозитория: правки в <code>docs/crm/</code> → коммит и push в <code>main</code>, затем публикация снимка на портал командой выше. Серверные изменения — отдельная ветка и отдельный PR.</p>
+<p>Порядок для CRM-репозитория: правки в <code>docs/crm/</code> → коммит и push в <code>main</code>; снимок и портал обновит автотаймер (или вручную командой выше с коммитом <code>portal/</code> в CRM-репо). Серверные изменения — отдельная ветка и отдельный PR.</p>
+
+<h2 id="ci">CI в GitHub и PR — пошагово</h2>
+<ol>
+  <li>Открыть файл шаблона: <a href="https://github.com/vdovets/ioainet_server/blob/server-standards/docs/portal/portal-ci.example.yml">docs/portal/portal-ci.example.yml</a> (ветка <code>server-standards</code>).</li>
+  <li>В GitHub: <code>Add file → Create new file</code>, имя <code>.github/workflows/portal.yml</code>, вставить содержимое шаблона целиком, <code>Commit changes</code> в ветку <code>server-standards</code>.</li>
+  <li>Открыть PR <code>server-standards → main</code>: <a href="https://github.com/vdovets/ioainet_server/compare/main...server-standards">compare/main...server-standards</a>; после merge workflow начнёт проверять каждый push/PR.</li>
+  <li>Агенту правка <code>.github/workflows</code> запрещена, поэтому этот файл добавляет владелец вручную; остальное (сборка/тесты/выкладка) уже работает через серверный автотаймер.</li>
+</ol>
 
 </article>
-<footer>внутренний портал ioainet · доступ по списку · <a href="index.html">пульт</a> · <a href="sitemap.html">карта</a> · v1.2.0 · <code>bfe9b19</code> · хеш <span id="page-hash">ed9159ab</span> · собрано 2026-12-27 19:25 MSK · <a href="versions.html">версии</a></footer>
+<footer>внутренний портал ioainet · доступ по списку · <a href="index.html">пульт</a> · <a href="sitemap.html">карта</a> · v1.3.0 · <code>52fbc47</code> · хеш <span id="page-hash">166829c7</span> · собрано 2026-12-27 20:22 MSK · <a href="versions.html">версии</a></footer>
 </main>
 
 </div>

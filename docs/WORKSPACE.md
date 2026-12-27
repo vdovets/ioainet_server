@@ -24,7 +24,9 @@ workspace. Если захотите папки рядом — перенесё�
 - **Сервер / портал / туннели / стеки / доступы** → `/root/ioainet_io`, ветка `server-standards`.
 - **CRM: планы, ТЗ, схемы, код, бот, миграции, скрипты Яндекс 360** → `/root/ioainet_io/ioainet_io_crm`, ветка `main`.
 - **Страницы CRM на портале** → источник только `ioainet_io_crm/docs/crm/*.md`;
-  `ioainet_io`/`infra/portal/html/crm/` — опубликованный снимок, руками не правится.
+  опубликованный снимок — `ioainet_io_crm/portal/crm/` (плюс `portal/style.css`),
+  руками не правится; в серверном `infra/portal/html/crm/` только копия для
+  выкладки (в `.gitignore`).
 - **Секреты** → только `secrets/` (600, gitignored); в git, портал и переписку не попадают.
 
 ## 3. Ключи и доступы (проверено 27.12.2026)
@@ -76,12 +78,20 @@ bash scripts/ioainet-github-push.sh
 ## 5. GitHub: что уже сделано и что вручную
 
 - Запушены: `ioainet_server` ветка `server-standards` + теги `portal-v1.1.0`,
-  `portal-v1.2.0`; `ioainet_io_crm` ветка `main`.
+  `portal-v1.2.0`, `portal-v1.3.0`; `ioainet_io_crm` ветка `main` (включая
+  `portal/crm/` — опубликованный снимок CRM).
 - PR `server-standards` → `main` агентом не создан: у токена нет `Pull requests: write`
   (API вернул 403). Открыть вручную: <https://github.com/vdovets/ioainet_server/compare/main...server-standards>.
-- Автосборка/деплой портала: файл `.github/workflows/portal.yml` агенту добавлять
-  нельзя (защита CI). Шаблон лежит в `docs/portal/portal-ci.example.yml`; владелец
-  добавляет его через GitHub UI.
+- Автообновление портала: на сервере включён systemd-таймер
+  `ioainet-portal-autosync.timer` (каждые 60с) — по чистому коммиту сервера или CRM
+  пересобирает снимок CRM (автокоммит `portal/` в CRM-репо), собирает/тестирует,
+  делает бэкап, выкладывает, проверяет и тегирует; best-effort push обоих репо.
+  Лог: `var/portal-autosync.log`, состояние: `var/portal-autosync.state`.
+  Установка на dev-сервере: `scripts/ioainet-host-node-setup.sh` →
+  `scripts/ioainet-portal-autosync-install.sh`. Хост `ioainet.io`: установлен Node 22.
+- CI в GitHub: файл `.github/workflows/portal.yml` агенту добавлять нельзя (защита
+  CI). Шаблон лежит в `docs/portal/portal-ci.example.yml` (уже с checkout CRM-репо);
+  владелец добавляет его через GitHub UI (`docs/portal/pages/repos.html#ci`).
 
 ## 6. Статус на 27.12.2026
 
@@ -93,12 +103,16 @@ workspace `ioainet_io` и на сервере; репозитории разде
 - серверные работы: туннель NPM-админки, Ollama/локальный ИИ, заметки сессий 27.12;
 - два репозитория созданы и запушены; CRM-исходники вынесены из серверного репо;
 - портал переделан по лекалам `core.offlinenet.io` (слева дерево, по центру контент,
-  справа вкладки CRM, главная — карточки-разделы), версия v1.2.0, CRM-снимок v1.0.2;
+  справа вкладки CRM, главная — карточки-разделы), версия v1.3.0, CRM-снимок v1.0.2
+  в `ioainet_io_crm/portal/crm/`; работает автообновление (systemd-таймер);
 - механика хешей/версий/тегов и выкладка с бэкапом и проверками сохранены;
 - все ключи и токены для работы — в workspace; лишний deploy key удалён.
 
 **Дальше:**
-1. PR `server-standards` → `main` (вручную через GitHub UI).
-2. Добавить CI workflow по шаблону (владелец, GitHub UI).
-3. CRM этап 1.1: схема БД и миграции; затем 1.2–1.5.
+1. PR `server-standards` → `main` (вручную через GitHub UI):
+   <https://github.com/vdovets/ioainet_server/compare/main...server-standards>.
+2. Добавить CI workflow по шаблону (владелец, GitHub UI, пошагово — в
+   `docs/portal/pages/repos.html#ci`).
+3. CRM этап 1.1: схема БД и миграции; затем 1.2–1.5 (стартуем на текущем сервере,
+   не дожидаясь паритета с offlinenet).
 4. Перенос на `@norvin.ru` — этап 5 дорожной карты.

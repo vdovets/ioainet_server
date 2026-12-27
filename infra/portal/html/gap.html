@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Отставание от offlinenet — ioainet core</title>
+<link rel="stylesheet" href="style.css">
+<meta name="build-version" content="1.3.0">
+<meta name="build-commit" content="52fbc47">
+<meta name="page-hash" content="ff953fe6">
+</head>
+<body>
+<div class="wrap">
+<div class="shell">
+<aside class="sidenav"><div class="navtitle">навигатор</div><details open><summary>Панель</summary><ul><li><a href="index.html">Пульт ioainet</a></li><li><a href="sitemap.html">Карта портала</a></li><li><a href="status.html">Статус работ</a></li><li><a href="repos.html">Репозитории и ключи</a></li></ul></details><details open><summary>Сервер</summary><ul><li><a href="core.html">Ядро сервера</a></li><li><a href="plan.html">План инфраструктуры</a></li><li><a href="stacks.html">Стеки</a></li><li class="active"><a href="gap.html" aria-current="page">Отставание от offlinenet</a></li><li><a href="control.html">Управление</a></li><li><a href="chronos.html">Хронос</a></li></ul></details><details open><summary>CRM</summary><ul><li><details open><summary>Обзор</summary><ul><li><a href="crm/index.html">CRM: обзор</a></li></ul></details></li><li><details open><summary>План</summary><ul><li><a href="crm/plan.html">Общий план</a></li><li><a href="crm/roadmap.html">Дорожная карта</a></li></ul></details></li><li><details open><summary>Блоки и ТЗ</summary><ul><li><a href="crm/architecture.html">Архитектура</a></li><li><a href="crm/lifecycle.html">Путь задачи</a></li><li><a href="crm/channels.html">Каналы</a></li><li><a href="crm/ai-bus.html">ИИ-шина</a></li><li><a href="crm/data-model.html">Данные</a></li><li><a href="crm/access.html">Права и видимость</a></li><li><a href="crm/calendar.html">Календарь</a></li><li><a href="crm/cabinets.html">Портал и кабинеты</a></li><li><a href="crm/integrations-1c.html">1С:ERP</a></li></ul></details></li><li><details open><summary>Внедрение</summary><ul><li><a href="crm/deploy.html">Развёртывание</a></li><li><a href="crm/vscode-dsh.html">VS Code-DSH</a></li></ul></details></li><li><details open><summary>Релизы</summary><ul><li><a href="crm/changelog.html">Релизы CRM</a></li></ul></details></li></ul></details></aside>
+<main>
+<header><h1><a href="index.html">ioainet</a></h1><div class="sub">Отставание от offlinenet · Сервер · проверено 2026-12-27</div></header>
+<article>
+<p>Оценка на 27.12.2026: насколько серверная часть <code>ioainet.io</code> отстаёт от
+<code>offlinenet.io</code> и что нужно, чтобы быстро начать разработку CRM.</p>
+
+<h2>Короткая оценка</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Срез</th><th scope="col">Оценка</th><th scope="col">Почему</th></tr></thead>
+<tbody>
+<tr><td>Инфраструктурная база</td><td><strong>отставание ~25–35%</strong></td><td>Ядро уже есть: SSH/UFW/DOCKER-USER, Portainer, NPM, Authelia 2FA, socket-proxy, restic + restore-drill, DSH, 1MCP/HITL, code-server, Dozzle/Kuma/Beszel, XRDP, school, spiral, counter, Ollama. Не хватает в основном dev-контура, CI и части автоматизации.</td></tr>
+<tr><td>Портал и документация</td><td><strong>отставание ~50–60%</strong></td><td>У offlinenet 70 страниц в 7 группах; у ioainet 25 страниц в 3 группах (10 серверных/панель + 15 CRM). Многие страницы offlinenet — бот и Stratum One, не всё нужно ioinet; но нет страниц monitoring, backup, security, DSH/AI, releases, debts/incidents, sessions.</td></tr>
+<tr><td>План сервера</td><td><strong>60 [x] / 19 [~] / 17 [ ]</strong></td><td>Открытые пункты в основном поздние и опциональные: VPN, Guacamole, ioainet.tech, финальный аудит, часть долгов владельца (SMTP/PTR, OAuth restic, соц-превью).</td></tr>
+</tbody>
+</table></div>
+
+<h2>Что уже есть (база)</h2>
+<ul>
+  <li>Периметр: SSH только по ключу на 2222, UFW, DOCKER-USER, внешний скан — открыты 2222/80/443 (плюс отдельные порты по решениям).</li>
+  <li>Шлюз и доступ: Nginx Proxy Manager, Let's Encrypt, Authelia SSO+2FA; NPM-админка <code>nginx.ioainet.io</code> — отдельная 2FA + ACL «Tunnel only».</li>
+  <li>Стеки: Portainer (API), socket-proxy без прямого <code>docker.sock</code>, portal, DSH, code-server, 1MCP + HITL + egress, Ollama (локальный ИИ), мониторинг Kuma/Dozzle/Beszel, school, spiral, counter, XRDP.</li>
+  <li>Данные: restic ежедневно на Яндекс Диск + локально, retention, restore-drill, SQLite online-backup; RPO ≤ 24 ч, RTO текущего объёма ~25 с.</li>
+  <li>Портал: реестр, page-hash, версии/теги, выкладка с бэкапом, автообновление systemd-таймером.</li>
+</ul>
+
+<h2>Чего не хватает для паритета</h2>
+<ul>
+  <li><strong>Портальная глубина:</strong> страницы monitoring, backup, security, DSH/AI, releases, debts/incidents, sessions, тесты; единый журнал событий на портале.</li>
+  <li><strong>Автоматизация:</strong> CI-workflow в GitHub (шаблон готов, файл добавляет владелец), алерты (SMTP Hostkey блокирован; Telegram/Телемост в долгах), часть мониторов и отчётности.</li>
+  <li><strong>Dev-контур:</strong> выделенная dev-среда/БД и миграции, CI/CD CRM; интеграция VS Code-DSH (узкий токен, расширения, HITL-очередь) — staged.</li>
+  <li><strong>Поздние пункты плана:</strong> VPN, Guacamole, ioainet.tech, финальный аудит, часть долгов владельца.</li>
+</ul>
+
+<h2>Как быстро догнать базу и начать CRM</h2>
+<ol>
+  <li><strong>Не ждать паритета с offlinenet:</strong> для CRM уже достаточно DSH + workspace + Docker + restic. Начинаем этап 1.1 (схема БД и миграции) на текущем сервере.</li>
+  <li><strong>Параллельно 2–3 фокуса сервера:</strong> CI-workflow по шаблону; страницы мониторинга/бэкапов/безопасности из существующих документов; dev-стек CRM (PostgreSQL + приложение) в отдельной сети.</li>
+  <li><strong>VS Code-DSH не блокирует старт:</strong> код CRM пишем в DSH/через workspace; code-server используем как редактор для ручных правок, интеграцию «единый организм» доделываем по этапам (узкий токен, расширения, HITL).</li>
+  <li><strong>Автоматика уже работает:</strong> автообновление портала (systemd-таймер) и публикация CRM-снимка из CRM-репозитория; следующие шаги — CI в GitHub и алерты.</li>
+</ol>
+
+</article>
+<footer>внутренний портал ioainet · доступ по списку · <a href="index.html">пульт</a> · <a href="sitemap.html">карта</a> · v1.3.0 · <code>52fbc47</code> · хеш <span id="page-hash">ff953fe6</span> · собрано 2026-12-27 20:22 MSK · <a href="versions.html">версии</a></footer>
+</main>
+
+</div>
+</div>
+</body>
+</html>

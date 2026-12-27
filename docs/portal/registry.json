@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Единственный список страниц портала core.ioainet.io: меню, карта и проверки читают только его. slug — путь от корня html, source — источник markdown/html, @sitemap — генерируется, @external — опубликованный снимок из другого репозитория (CRM: vdovets/ioainet_io_crm, файлы в infra/portal/html/crm). Группа = корень левого меню, folder = папка внутри группы, tab = вкладка правого меню CRM. Новая страница — строкой сюда; страница без строки или строка без страницы валят сборку.",
+  "note": "Единственный список страниц портала core.ioainet.io: меню, карта и проверки читают только его. slug — путь от корня html, source — источник markdown/html, @sitemap — генерируется, @external — опубликованный снимок из другого репозитория (CRM: vdovets/ioainet_io_crm, опубликованный снимок в portal/crm). Группа = корень левого меню, folder = папка внутри группы, tab = вкладка правого меню CRM. Новая страница — строкой сюда; страница без строки или строка без страницы валят сборку.",
   "roots_budget": 7,
   "groups": [
     "Панель",
@@ -228,6 +228,14 @@
       "group": "Панель",
       "source": "docs/portal/pages/repos.html",
       "order": 40,
+      "checked": "2026-12-27"
+    },
+    {
+      "slug": "gap.html",
+      "title": "Отставание от offlinenet",
+      "group": "Сервер",
+      "source": "docs/portal/pages/gap.html",
+      "order": 30,
       "checked": "2026-12-27"
     }
   ]

@@ -1,0 +1,13 @@
+[Unit]
+Description=ioainet portal autosync every minute
+Requires=ioainet-portal-autosync.service
+
+[Timer]
+OnActiveSec=10s
+OnUnitActiveSec=60s
+AccuracySec=5s
+Persistent=true
+Unit=ioainet-portal-autosync.service
+
+[Install]
+WantedBy=timers.target

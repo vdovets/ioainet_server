@@ -13,27 +13,27 @@
 <tbody>
 <tr>
   <td>Сервер</td>
-  <td>Туннель NPM-админки, Ollama/локальный ИИ, заметки сессий 27.12. Ветка <code>server-standards</code> запушена в <code>vdovets/ioainet_server</code>; теги <code>portal-v1.1.0</code> и <code>portal-v1.2.0</code>.</td>
+  <td>Туннель NPM-админки, Ollama/локальный ИИ, заметки сессий 27.12. Ветка <code>server-standards</code> запушена в <code>vdovets/ioainet_server</code>; теги <code>portal-v1.1.0</code>, <code>portal-v1.2.0</code>, <code>portal-v1.3.0</code>. Установлен Node.js 22 на хосте для автосборки.</td>
   <td><a href="core.html">Ядро сервера</a>, <a href="plan.html">План инфраструктуры</a></td>
 </tr>
 <tr>
   <td>CRM</td>
-  <td>Репозиторий <code>vdovets/ioainet_io_crm</code> (ветка <code>main</code>) запушен: 15 страниц, 11 блок-схем, план, дорожная карта, ТЗ блоков, второе мнение, сессии, скрипты Яндекс 360.</td>
+  <td>Репозиторий <code>vdovets/ioainet_io_crm</code> (ветка <code>main</code>) запушен: 15 страниц, 11 блок-схем, план, дорожная карта, ТЗ блоков, второе мнение, сессии, скрипты Яндекс 360; опубликованный снимок — <code>portal/crm/</code> (v1.0.2).</td>
   <td><a href="crm/index.html">CRM: обзор</a>, <a href="crm/roadmap.html">Дорожная карта</a></td>
 </tr>
 <tr>
   <td>Портал</td>
-  <td>Переделан по лекалам <code>core.offlinenet.io</code>: слева дерево, по центру контент, справа вкладки CRM; светлая типографика, карточки-разделы на главной. Сохранены реестр, <code>page-hash</code>, версии, <code>versions.html</code>, теги <code>portal-v*</code>; выкладка с бэкапом и проверками, снаружи 403.</td>
+  <td>Переделан по лекалам <code>core.offlinenet.io</code> (v1.3.0): слева дерево, по центру контент, справа вкладки CRM; карточки-разделы на главной. CRM-снимок перенесён в CRM-репозиторий <code>portal/crm/</code>. Работает автообновление: systemd-таймер <code>ioainet-portal-autosync.timer</code> каждые 60с пересобирает/тестирует/выкладывает портал по чистому коммиту сервера или CRM (бэкап, проверки, тег, push).</td>
   <td><a href="index.html">Пульт ioainet</a>, <a href="versions.html">Версии и хеши</a></td>
 </tr>
 <tr>
   <td>Workspace и сервер</td>
-  <td>Рабочая папка <code>/root/ioainet_io</code> — это живой том сервера <code>/srv/ioainet/volume/ioainet_io</code>. Внутри — серверный репозиторий и отдельный вложенный <code>ioainet_io_crm</code> (свой <code>.git</code>, в серверный не попадает). Ключи — в <code>secrets/</code>.</td>
+  <td>Рабочая папка <code>/root/ioainet_io</code> — это живой том сервера <code>/srv/ioainet/volume/ioainet_io</code>. Внутри — серверный репозиторий и отдельный вложенный <code>ioainet_io_crm</code> (свой <code>.git</code>, в серверный не попадает); CRM-снимок — <code>ioainet_io_crm/portal/crm/</code>. Ключи — в <code>secrets/</code>.</td>
   <td><a href="repos.html">Репозитории и ключи</a></td>
 </tr>
 <tr>
   <td>GitHub</td>
-  <td>Push работает токеном из <code>secrets/github_pat</code>: отправлены <code>server-standards</code>, теги <code>portal-v1.1.0</code> и <code>portal-v1.2.0</code>, CRM <code>main</code>. Лишний read-only deploy key удалён, в обоих репозиториях deploy keys — 0.</td>
+  <td>Push работает токеном из <code>secrets/github_pat</code>: отправлены <code>server-standards</code>, теги <code>portal-v1.1.0</code>, <code>portal-v1.2.0</code>, <code>portal-v1.3.0</code>, CRM <code>main</code>; авто-выкладка делает best-effort push. Лишний read-only deploy key удалён, в обоих репозиториях deploy keys — 0.</td>
   <td><a href="repos.html">Репозитории и ключи</a></td>
 </tr>
 <tr>
@@ -47,8 +47,8 @@
 <h2>Что дальше</h2>
 <ul>
   <li>Открыть PR <code>server-standards</code> → <code>main</code> в GitHub (через веб-интерфейс: у текущего токена нет права <code>Pull requests: write</code>).</li>
-  <li>Автосборка портала: шаблон workflow лежит в <code>docs/portal/portal-ci.example.yml</code>; файл в <code>.github/workflows</code> добавляет владелец в GitHub (агенту правка CI запрещена).</li>
+  <li>CI в GitHub: шаблон <code>docs/portal/portal-ci.example.yml</code> (уже с checkout CRM-репозитория); файл <code>.github/workflows/portal.yml</code> добавляет владелец через GitHub UI — пошаговая инструкция в <a href="repos.html#ci">Репозиториях и ключах</a> (агенту правка CI запрещена).</li>
   <li>CRM: этап 1.1 — схема БД, миграции, tenant-изоляция; далее 1.2–1.5 по <a href="crm/roadmap.html">дорожной карте</a>.</li>
-  <li>Снимок CRM на портале обновляется из CRM-репозитория командой <code>node scripts/ioainet-portal-build.mjs --publish-crm</code>, затем <code>npm run portal:test</code> и <code>npm run portal:sync</code>.</li>
+  <li>Снимок CRM и портал обновляются автоматически таймером <code>ioainet-portal-autosync.timer</code> (каждые 60с) по чистому коммиту; вручную — <code>node scripts/ioainet-portal-build.mjs --publish-crm</code>, <code>npm run portal:test</code>, <code>npm run portal:sync</code>. Перед коммитом снимок <code>portal/</code> коммитится в CRM-репозитории (таймер делает это сам).</li>
   <li>После готовности CRM — перенос с <code>@stratum.is</code> на <code>@norvin.ru</code> (этап 5).</li>
 </ul>

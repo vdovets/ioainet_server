@@ -21,6 +21,8 @@ const GITHUB_BASE = 'https://github.com/vdovets/ioainet_server/blob/main/';
 const PUBLISH_CRM = process.argv.includes('--publish-crm') || process.env.PUBLISH_CRM === '1';
 const CRM_REPO = process.env.CRM_REPO || path.join(ROOT, 'ioainet_io_crm');
 const CRM_GITHUB_BASE = 'https://github.com/vdovets/ioainet_io_crm/blob/main/';
+const CRM_PORTAL_DIR = path.join(CRM_REPO, 'portal');
+const CRM_SNAPSHOT = path.join(CRM_PORTAL_DIR, 'crm');
 
 function fail(msg) { console.error('portal-build: ' + msg); process.exit(1); }
 const posix = path.posix;
@@ -347,30 +349,31 @@ function buildVersionsBody(hashes, externalMeta = {}) {
 }
 
 function main() {
-  // чистим только сгенерированный HTML; внешний снимок CRM не трогаем
+  // Снимок CRM живёт в CRM-репозитории (portal/crm); в серверном OUT/crm — только копия для выкладки.
   const REPO_HTML = path.join(ROOT, 'infra', 'portal', 'html');
   const external = PAGES.filter((p) => p.source === '@external');
-  const externalSlugs = new Set(external.map((p) => p.slug));
   const hasExternalCrm = external.some((p) => p.slug.startsWith('crm/'));
+  if (hasExternalCrm && !fs.existsSync(CRM_REPO)) fail(`не найден CRM-репозиторий: ${CRM_REPO} (нужен соседний ioainet_io_crm)`);
   fs.mkdirSync(OUT, { recursive: true });
   if (fs.existsSync(OUT)) {
     for (const name of fs.readdirSync(OUT)) {
       const full = path.join(OUT, name);
-      if (fs.statSync(full).isFile() && /\.(html|svg)$/.test(name) && !externalSlugs.has(name)) fs.rmSync(full);
+      if (fs.statSync(full).isFile() && /\.(html|svg)$/.test(name)) fs.rmSync(full);
     }
   }
-  if (!hasExternalCrm) {
-    for (const dir of [path.join(OUT, 'crm'), path.join(OUT, 'crm', 'diagrams')]) {
-      if (fs.existsSync(dir)) {
-        for (const name of fs.readdirSync(dir)) {
-          const full = path.join(dir, name);
-          if (fs.statSync(full).isFile() && /\.(html|svg)$/.test(name)) fs.rmSync(full);
-        }
-      }
-    }
-  }
-  if (path.resolve(OUT) !== path.resolve(REPO_HTML) && hasExternalCrm && fs.existsSync(path.join(REPO_HTML, 'crm'))) {
-    fs.cpSync(path.join(REPO_HTML, 'crm'), path.join(OUT, 'crm'), { recursive: true });
+  const outCrm = path.join(OUT, 'crm');
+  if (PUBLISH_CRM) {
+    if (!fs.existsSync(path.join(CRM_REPO, 'docs', 'crm'))) fail(`нет docs/crm в ${CRM_REPO}`);
+    fs.rmSync(CRM_SNAPSHOT, { recursive: true, force: true });
+    fs.mkdirSync(CRM_SNAPSHOT, { recursive: true });
+    const crmDiag = path.join(CRM_REPO, 'docs', 'crm', 'diagrams');
+    if (!fs.existsSync(crmDiag)) fail(`CRM-схемы не найдены: ${crmDiag}`);
+    fs.cpSync(crmDiag, path.join(CRM_SNAPSHOT, 'diagrams'), { recursive: true });
+    fs.copyFileSync(path.join(ROOT, 'docs', 'portal', 'style.css'), path.join(CRM_PORTAL_DIR, 'style.css'));
+  } else if (hasExternalCrm) {
+    if (!fs.existsSync(CRM_SNAPSHOT)) fail(`CRM-снимок не найден в CRM-репозитории: ${CRM_SNAPSHOT}`);
+    fs.rmSync(outCrm, { recursive: true, force: true });
+    fs.cpSync(CRM_SNAPSHOT, outCrm, { recursive: true });
   }
   fs.copyFileSync(path.join(ROOT, 'docs', 'portal', 'style.css'), path.join(OUT, 'style.css'));
   if (PUBLISH_CRM) {
@@ -404,7 +407,7 @@ function main() {
         const meta = { version: crmVer, commit: crmCom };
         const html = shell(p, crmBody, meta);
         const { html: finalHtml, hash } = finalize(html, meta);
-        const dest = path.join(OUT, p.slug);
+        const dest = path.join(CRM_SNAPSHOT, p.slug.slice('crm/'.length));
         fs.mkdirSync(path.dirname(dest), { recursive: true });
         fs.writeFileSync(dest, finalHtml);
         hashes[p.slug] = hash;
@@ -433,6 +436,11 @@ function main() {
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.writeFileSync(dest, finalHtml);
     hashes[p.slug] = hash;
+  }
+
+  if (PUBLISH_CRM && hasExternalCrm) {
+    fs.rmSync(outCrm, { recursive: true, force: true });
+    fs.cpSync(CRM_SNAPSHOT, outCrm, { recursive: true });
   }
 
   // /versions.html — служебный индекс (в реестр не входит, ссылка из подвала)

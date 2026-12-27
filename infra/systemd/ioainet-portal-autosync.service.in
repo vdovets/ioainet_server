@@ -1,0 +1,16 @@
+[Unit]
+Description=ioainet portal autosync (clean commit -> build/test/backup/deploy)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=@USER@
+Group=@GROUP@
+WorkingDirectory=@ROOT@
+Environment=HOME=/home/@USER@
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=AUTOSYNC_PUSH=1
+ExecStart=/bin/bash @ROOT@/scripts/ioainet-portal-autosync.sh
+Nice=10
+TimeoutStartSec=300
