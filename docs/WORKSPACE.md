@@ -95,7 +95,11 @@ bash scripts/ioainet-github-push.sh
   CI). Шаблон лежит в `docs/portal/portal-ci.example.yml` (уже с checkout CRM-репо);
   владелец добавляет его через GitHub UI (`docs/portal/pages/repos.html#ci`).
 
-## 6. Статус на 27.12.2026
+## 6. Переезд на DSH ioinet
+
+План: [ioainet-dsh-transition-plan.md](ioainet-dsh-transition-plan.md); стартовый handoff: [sessions/2026-12-27-pereezd-dsh-ioinet.md](sessions/2026-12-27-pereezd-dsh-ioinet.md). Архивы сессий: `var/dsh-sessions-ioainet-20261227.tar.gz` и `var/dsh-sessions-all-20261227.tar.gz`.
+
+## 7. Статус на 27.12.2026
 
 **Начали:** привести сервер `ioainet.io` к стандартам `offlinenet.io`; подготовить
 CRM/таск-трекер на полигоне `@stratum.is` с переносом в `@norvin.ru`; держать всё в

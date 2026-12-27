@@ -237,6 +237,14 @@
       "source": "docs/portal/pages/gap.html",
       "order": 30,
       "checked": "2026-12-27"
+    },
+    {
+      "slug": "transition.html",
+      "title": "План перехода на DSH ioinet",
+      "group": "Панель",
+      "source": "docs/portal/pages/transition.html",
+      "order": 35,
+      "checked": "2026-12-27"
     }
   ]
 }
