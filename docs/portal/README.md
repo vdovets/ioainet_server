@@ -108,7 +108,8 @@ node scripts/ioainet-portal-build.mjs --publish-crm --write-claims  # + сним
   проверки plan+crm/403, тег) → best-effort push обоих репозиториев
   (`scripts/ioainet-github-push.sh`).
 - Лог и состояние: `var/portal-autosync.log`, `var/portal-autosync.state`, блокировка
-  `var/portal-autosync.lock`.
+  `var/portal-autosync.lock`. `docs/portal/claims.json` при изменении хешей снимка
+  обновляется и коммитится в серверный репозиторий автоматически.
 - Установка на сервере или dev-сервере: `bash scripts/ioainet-host-node-setup.sh`
   (Node на хосте), затем `bash scripts/ioainet-portal-autosync-install.sh`
   (нужны node и sudo; сервис работает от владельца рабочего пространства).

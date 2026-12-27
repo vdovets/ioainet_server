@@ -86,7 +86,9 @@ bash scripts/ioainet-github-push.sh
   `ioainet-portal-autosync.timer` (каждые 60с) — по чистому коммиту сервера или CRM
   пересобирает снимок CRM (автокоммит `portal/` в CRM-репо), собирает/тестирует,
   делает бэкап, выкладывает, проверяет и тегирует; best-effort push обоих репо.
-  Лог: `var/portal-autosync.log`, состояние: `var/portal-autosync.state`.
+  Лог: `var/portal-autosync.log`, состояние: `var/portal-autosync.state`;
+  `docs/portal/claims.json` при изменении хешей CRM-снимка обновляется и
+  коммитится в серверный репозиторий автоматически.
   Установка на dev-сервере: `scripts/ioainet-host-node-setup.sh` →
   `scripts/ioainet-portal-autosync-install.sh`. Хост `ioainet.io`: установлен Node 22.
 - CI в GitHub: файл `.github/workflows/portal.yml` агенту добавлять нельзя (защита

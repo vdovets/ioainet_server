@@ -72,6 +72,25 @@ else
   CRM_FINAL="$CRM_STATE"
 fi
 
+# 1b) claims.json серверного репозитория зависит от хешей CRM-снимка: обновить
+# и закоммитить автоматически, иначе portal:test упадёт на расхождении claims.
+TMP_CLAIMS="$(mktemp -d)/html"
+if PORTAL_OUT="$TMP_CLAIMS" node "$ROOT/scripts/ioainet-portal-build.mjs" --write-claims >> "$LOG" 2>&1; then
+  rm -f "$TMP_CLAIMS/index.html" 2>/dev/null || true
+  if [ -n "$(gitc -C "$ROOT" status --porcelain -- docs/portal/claims.json 2>/dev/null || true)" ]; then
+    gitc -C "$ROOT" add docs/portal/claims.json
+    gitc -C "$ROOT" -c user.name='ioainet-portal' -c user.email='portal@ioainet.io' \
+      commit -q -m "portal: claims после снимка CRM $(gitc -C "$CRM" rev-parse --short HEAD 2>/dev/null || echo '—')" >> "$LOG" 2>&1 || true
+    SERVER_FINAL="$(gitc -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo "$SERVER_HEAD")"
+    log "claims.json committed as $SERVER_FINAL"
+  else
+    SERVER_FINAL="$SERVER_HEAD"
+  fi
+else
+  log "FAILED claims update"
+  exit 1
+fi
+
 # 2) Сервер должен оставаться чистым перед выкладкой.
 if [ -n "$(gitc -C "$ROOT" status --porcelain 2>/dev/null || true)" ]; then
   log "skip: server tree became dirty before sync"
@@ -80,8 +99,8 @@ fi
 
 # 3) Сборка, тесты, бэкап, выкладка, проверки, тег.
 if bash "$ROOT/scripts/ioainet-sync-portal-html.sh" >> "$LOG" 2>&1; then
-  printf '%s\n%s\n' "$SERVER_HEAD" "$CRM_FINAL" > "$STATE"
-  log "OK deployed server=$SERVER_HEAD crm=$CRM_FINAL"
+  printf '%s\n%s\n' "$SERVER_FINAL" "$CRM_FINAL" > "$STATE"
+  log "OK deployed server=$SERVER_FINAL crm=$CRM_FINAL"
   if [ "${AUTOSYNC_PUSH:-0}" = "1" ]; then
     if bash "$ROOT/scripts/ioainet-github-push.sh" >> "$LOG" 2>&1; then
       log "OK push to GitHub"
@@ -90,6 +109,6 @@ if bash "$ROOT/scripts/ioainet-sync-portal-html.sh" >> "$LOG" 2>&1; then
     fi
   fi
 else
-  log "FAILED sync for server=$SERVER_HEAD (see log above)"
+  log "FAILED sync for server=$SERVER_FINAL (see log above)"
   exit 1
 fi
