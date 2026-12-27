@@ -113,6 +113,7 @@ on_exit() {
   local rc=$?
   if [ "$rc" -ne 0 ] && [ "$ROLLBACK_ARMED" = 1 ]; then rollback; fi
   unset TOKEN 2>/dev/null || true
+  rm -rf "$TMPD" || true
 }
 trap on_exit EXIT
 
