@@ -78,3 +78,29 @@
 
 ## Автообновление токена 1MCP (20.12.2026)
 - На VPS включён systemd-таймер `ioainet-mcp-token-rotate.timer` (Mon,Thu 04:10 Europe/Moscow): обновляет env `MCP_PROXY_TOKEN` стека dsh, пересоздаёт DSH и проверяет MCP initialize; статус `/var/lib/ioainet/mcp-token-status.json`, лог `/var/log/ioainet-mcp-token-rotate.log`; установка — `scripts/ioainet-43-host-setup.sh`. Подробно — `docs/ioainet-mcp.md` §9. Ручной `scripts/ioainet-mcp-token-refresh.sh` остаётся для внеплановой ротации.
+
+## Переезд проектных сессий ioinet (28.12.2026)
+
+- Перенесены только 14 проектных сессий `--root-ioainet_io--` из
+  `var/dsh-sessions-ioainet-20261227.tar.gz` в `/opt/stacks/dsh/home/sessions/`
+  (`ioainet:ioainet`, каталоги 700, файлы 600, без `session.lock`). 1245 `/workspace`
+  и 14 crypto не переносились.
+- Глобальные правила: `/opt/stacks/dsh/home/AGENTS.md` (600). Скрипт переноса:
+  `scripts/ioainet-dsh-sessions-migrate.sh` (бэкап в `/opt/backups/dsh-sessions-migrate-*`).
+- Состав стека: `infra/dsh/docker-compose.yml` получил `working_dir: /root/ioainet_io`
+  и том `/srv/ioainet/volume:/root` (в образе `/root` — 700 root; поэтому тот же рабочий
+  том монтируется и на `/root`, и на `/workspace`). Постоянная часть применяется
+  `scripts/ioainet-dsh-sessions-mount-apply.sh` после простоя текущей сессии
+  (`scripts/ioainet-dsh-apply-when-idle.cjs`): бэкап stack/profile → stop → привязка
+  сессий к workspace `/root/ioainet_io` → Portainer PUT → healthy/HTTP/права; при ошибке
+  откат stack и `workspace.json`. Статус — `var/dsh-mount-apply.status`.
+- Токен-диета: установлен `dsh-fast` 0.2.45 (профиль `web`, pnpm 10.28.0 добавлен в
+  `infra/dsh/Dockerfile`); встроенные `compaction-basic`/`command-compact`/`tool-result-pruner`
+  уже в пресете `standard`. `@stratum/token-tweaks` в npm не найден (404) и в рабочем
+  пространстве отсутствует — используется встроенный контур; вернуться, если пакет появится.
+- Замер `fast_report` (текущая сессия): system 2847 + tool schema 8660 ≈ 11.5k токенов
+  (цель ≤25k), surface 210569, cache hit 99%, компакций 0 на момент замера.
+- VS Code-DSH: чек-лист — `docs/ioainet-vscode-dsh.md` (проект общий, расширения пока не
+  ставились, `vscode-ro`/HITL проверены, сценарий DSH→VS Code проверен).
+- Обслуживание: `scripts/ioainet-dsh-image-rebuild.sh` пересобирает образ с pnpm без
+  пересоздания контейнера (бэкап тега `*-backup-*`).

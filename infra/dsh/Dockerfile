@@ -12,7 +12,7 @@ ENV NODE_ENV=production \
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       ca-certificates git ripgrep python3 jq procps curl \
- && npm install -g @deepseek-ai/dsh@0.3.0-rc.4 --no-audit --no-fund \
+ && npm install -g @deepseek-ai/dsh@0.3.0-rc.4 pnpm@10.28.0 --no-audit --no-fund \
  && npm cache clean --force \
  && rm -rf /var/lib/apt/lists/* \
  && mkdir -p /home/node/.dsh /workspace \
