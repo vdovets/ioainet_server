@@ -109,3 +109,9 @@
   ставились, `vscode-ro`/HITL проверены, сценарий DSH→VS Code проверен).
 - Обслуживание: `scripts/ioainet-dsh-image-rebuild.sh` пересобирает образ с pnpm и
   symlink-алиасом `/root/ioainet_io` без пересоздания контейнера (бэкап тега `*-backup-*`).
+- Заголовки старых сессий: `scripts/ioainet-dsh-titles-cache-rebuild.mjs` собирает
+  `storages/session_projcache` из последних событий `session/title`; скрипт
+  `scripts/ioainet-dsh-titles-cache-apply.sh` делает бэкап кэша, останавливает DSH,
+  запускает rebuild через Node 24 образа (multi-frame zstd), стартует DSH и проверяет
+  `session/list` через `scripts/ioainet-dsh-verify-titles.cjs`. Статус —
+  `var/dsh-titles-cache.status`. Проверено на копии профиля: 15/15 сессий с title.
