@@ -2,7 +2,7 @@
   "name": "ioainet-server",
   "version": "1.0.0",
   "private": true,
-  "description": "ioainet: портал core.ioainet.io и проектные скрипты (CRM/таск-трекер — этап подготовки)",
+  "description": "ioainet: портал core.ioainet.io и серверные скрипты",
   "scripts": {
     "portal:build": "node scripts/ioainet-portal-build.mjs",
     "portal:claims": "node scripts/ioainet-portal-build.mjs --write-claims",

@@ -1,12 +1,12 @@
-<p>Оценка на 27.12.2026: насколько серверная часть <code>ioainet.io</code> отстаёт от
-<code>offlinenet.io</code> и что нужно, чтобы быстро начать разработку CRM.</p>
+<p>Оценка на 01.01.2027: насколько серверная часть <code>ioainet.io</code> отстаёт от
+<code>offlinenet.io</code> и что нужно, чтобы быстрее начать разработку.</p>
 
 <h2>Короткая оценка</h2>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Срез</th><th scope="col">Оценка</th><th scope="col">Почему</th></tr></thead>
 <tbody>
 <tr><td>Инфраструктурная база</td><td><strong>отставание ~25–35%</strong></td><td>Ядро уже есть: SSH/UFW/DOCKER-USER, Portainer, NPM, Authelia 2FA, socket-proxy, restic + restore-drill, DSH, 1MCP/HITL, code-server, Dozzle/Kuma/Beszel, XRDP, school, spiral, counter, Ollama. Не хватает в основном dev-контура, CI и части автоматизации.</td></tr>
-<tr><td>Портал и документация</td><td><strong>отставание ~50–60%</strong></td><td>У offlinenet 70 страниц в 7 группах; у ioainet 25 страниц в 3 группах (10 серверных/панель + 15 CRM). Многие страницы offlinenet — бот и Stratum One, не всё нужно ioinet; но нет страниц monitoring, backup, security, DSH/AI, releases, debts/incidents, sessions.</td></tr>
+<tr><td>Портал и документация</td><td><strong>отставание ~50–60%</strong></td><td>У offlinenet 70 страниц в 7 группах; у ioainet 11 страниц в 2 группах (панель и сервер). Многие страницы offlinenet — бот и Stratum One, не всё нужно ioinet; но нет страниц monitoring, backup, security, DSH/AI, releases, debts/incidents, sessions.</td></tr>
 <tr><td>План сервера</td><td><strong>60 [x] / 19 [~] / 17 [ ]</strong></td><td>Открытые пункты в основном поздние и опциональные: VPN, Guacamole, ioainet.tech, финальный аудит, часть долгов владельца (SMTP/PTR, OAuth restic, соц-превью).</td></tr>
 </tbody>
 </table></div>
@@ -24,14 +24,14 @@
 <ul>
   <li><strong>Портальная глубина:</strong> страницы monitoring, backup, security, DSH/AI, releases, debts/incidents, sessions, тесты; единый журнал событий на портале.</li>
   <li><strong>Автоматизация:</strong> CI-workflow в GitHub (шаблон готов, файл добавляет владелец), алерты (SMTP Hostkey блокирован; Telegram/Телемост в долгах), часть мониторов и отчётности.</li>
-  <li><strong>Dev-контур:</strong> выделенная dev-среда/БД и миграции, CI/CD CRM; интеграция VS Code-DSH (узкий токен, расширения, HITL-очередь) — staged.</li>
+  <li><strong>Dev-контур:</strong> выделенная dev-среда/БД и миграции, CI/CD нового проекта; интеграция VS Code-DSH (узкий токен, расширения, HITL-очередь) — staged.</li>
   <li><strong>Поздние пункты плана:</strong> VPN, Guacamole, ioainet.tech, финальный аудит, часть долгов владельца.</li>
 </ul>
 
-<h2>Как быстро догнать базу и начать CRM</h2>
+<h2>Как быстро догнать базу</h2>
 <ol>
-  <li><strong>Не ждать паритета с offlinenet:</strong> для CRM уже достаточно DSH + workspace + Docker + restic. Начинаем этап 1.1 (схема БД и миграции) на текущем сервере.</li>
-  <li><strong>Параллельно 2–3 фокуса сервера:</strong> CI-workflow по шаблону; страницы мониторинга/бэкапов/безопасности из существующих документов; dev-стек CRM (PostgreSQL + приложение) в отдельной сети.</li>
-  <li><strong>VS Code-DSH не блокирует старт:</strong> код CRM пишем в DSH/через workspace; code-server используем как редактор для ручных правок, интеграцию «единый организм» доделываем по этапам (узкий токен, расширения, HITL).</li>
-  <li><strong>Автоматика уже работает:</strong> автообновление портала (systemd-таймер) и публикация CRM-снимка из CRM-репозитория; следующие шаги — CI в GitHub и алерты.</li>
+  <li><strong>Не ждать паритета с offlinenet:</strong> для разработки уже достаточно DSH + workspace + Docker + restic. Новый проект стартует в отдельном репозитории и рабочем пространстве.</li>
+  <li><strong>Параллельно 2–3 фокуса сервера:</strong> CI-workflow по шаблону; страницы мониторинга/бэкапов/безопасности из существующих документов; dev-среда в отдельной сети.</li>
+  <li><strong>VS Code-DSH не блокирует старт:</strong> пишем в DSH/через workspace; code-server используем как редактор для ручных правок, интеграцию «единый организм» доделываем по этапам (узкий токен, расширения, HITL).</li>
+  <li><strong>Автоматика уже работает:</strong> автообновление портала (systemd-таймер); следующие шаги — CI в GitHub и алерты.</li>
 </ol>

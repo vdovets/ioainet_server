@@ -1,5 +1,5 @@
 /* Стиль портала core.ioainet.io — по лекалам и шаблону core.offlinenet.io.
-   Тот же каркас (слева дерево, по центру контент, справа вкладки CRM),
+   Тот же каркас (слева дерево, по центру контент),
    та же палитра и типографика: светлый фон, Georgia для текста,
    моноширинный для навигации/подписей, тонкие линии вместо карточек. */
 :root { --ink:#1c1c1c; --muted:#6b6b6b; --line:#dcdcdc; --bg:#fbfaf7; --accent:#2b4a6f; }
@@ -8,7 +8,6 @@ html { scroll-behavior:smooth; }
 body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 Georgia,'Times New Roman',serif; }
 .wrap { width:100%; margin:0 auto; padding:16px 26px 22px; }
 .shell { display:grid; grid-template-columns:216px minmax(0,1fr); gap:26px; align-items:start; }
-body.with-right .shell { grid-template-columns:216px minmax(0,1fr) 205px; gap:22px; }
 main { grid-column:2; grid-row:1; min-width:0; }
 header { border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:8px; }
 h1 { font-size:20px; font-weight:normal; margin:0; letter-spacing:.5px; }
@@ -79,19 +78,6 @@ article pre code { background:none; padding:0; }
 .sidenav li.active a, .sidenav a.active { color:var(--ink); border-left:2px solid var(--accent);
   padding-left:7px; margin-left:-9px; }
 
-/* Правое меню раздела CRM — вкладки и подстраницы */
-.section-nav { grid-column:3; grid-row:1; position:sticky; top:18px;
-  border-left:1px solid var(--line); padding-left:18px; max-height:calc(100vh - 36px);
-  overflow:auto; font:12px/1.55 ui-monospace,Consolas,monospace; }
-.section-nav .tab { margin:0 0 12px; }
-.tab-title { display:block; font:10.5px/1.4 ui-monospace,Consolas,monospace; text-transform:uppercase;
-  letter-spacing:1.1px; color:var(--muted); margin:0 0 4px; padding:0; border:0; background:none; }
-.section-nav ul { list-style:none; margin:0; padding:0; }
-.section-nav li { padding:3px 0; }
-.section-nav li a { color:var(--accent); }
-.section-nav li.active a, .section-nav a.active { color:var(--ink); border-left:2px solid var(--accent);
-  padding-left:7px; margin-left:-9px; }
-
 /* Главная: карточки-разделы как на core.offlinenet.io */
 .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:6px 34px; }
 .grid section { min-width:0; }
@@ -103,11 +89,9 @@ article pre code { background:none; padding:0; }
 .input-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:10px 30px; }
 
 @media (max-width:860px) {
-  .shell, body.with-right .shell { grid-template-columns:1fr; gap:16px; }
-  main, .sidenav, .section-nav { grid-column:auto; grid-row:auto; }
+  .shell { grid-template-columns:1fr; gap:16px; }
+  main, .sidenav { grid-column:auto; grid-row:auto; }
   .sidenav { position:static; border-right:0; border-bottom:1px solid var(--line);
     padding:0 0 10px; max-height:none; overflow:visible; }
-  .section-nav { position:static; border-left:0; border-top:1px solid var(--line);
-    padding:12px 0 0; max-height:none; overflow:visible; }
   .grid { gap:6px 22px; }
 }

@@ -1,9 +1,7 @@
 # Шаблон CI для .github/workflows/portal.yml (серверный репозиторий ioainet_server).
 # Положить в .github/workflows/portal.yml может владелец: правка CI-путей агенту запрещена.
-# Снимок CRM живёт в публичном репозитории vdovets/ioainet_io_crm (portal/crm),
-# поэтому шаблон делает checkout обоих репозиториев: серверный — в корень,
-# CRM — в соседнюю папку ioainet_io_crm. Автовыкладку делает серверный таймер
-# ioinet-portal-autosync; этот workflow — проверка сборки/тестов на GitHub.
+# Сборка серверного портала и тесты на GitHub. Автовыкладку делает серверный
+# таймер ioinet-portal-autosync; этот workflow — проверка сборки/тестов.
 name: portal
 
 on:
@@ -32,15 +30,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Checkout CRM-репозитория (источник снимка portal/crm)
-        uses: actions/checkout@v4
-        with:
-          repository: vdovets/ioainet_io_crm
-          path: ioainet_io_crm
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - name: Сборка портала (серверные страницы + снимок CRM из ioainet_io_crm/portal/crm)
+      - name: Сборка портала (серверные страницы)
         run: node scripts/ioainet-portal-build.mjs
       - name: Тесты портала (реестр, меню, page-hash, ссылки, секреты, claims)
         run: node scripts/ioainet-portal-test.mjs

@@ -1,12 +1,10 @@
 #!/usr/bin/env bash
 # Пуш подготовленных веток в GitHub токеном из secrets/github_pat.
 # 1) ioainet_server: ветка server-standards + тег portal-v<версия>.
-# 2) ioainet_io_crm: ветка main.
 # Токен в workspace: secrets/github_pat (600, gitignored). Переопределить:
 #   GITHUB_TOKEN_FILE=/path/to/token bash scripts/ioainet-github-push.sh
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-CRM_DIR="$ROOT/ioainet_io_crm"
 TOKEN_FILE="${GITHUB_TOKEN_FILE:-$ROOT/secrets/github_pat}"
 VERSION="$(tr -d '[:space:]' < "$ROOT/docs/portal/VERSION")"
 TAG="portal-v$VERSION"
@@ -36,8 +34,6 @@ GIT="git -c safe.directory=* -c credential.helper="
 
 DIRTY="$($GIT -C "$ROOT" status --porcelain)"
 [[ -z "$DIRTY" ]] || { echo "серверное дерево не чистое:" >&2; printf '%s\n' "$DIRTY" >&2; exit 1; }
-DIRTY="$($GIT -C "$CRM_DIR" status --porcelain)"
-[[ -z "$DIRTY" ]] || { echo "CRM-дерево не чистое:" >&2; printf '%s\n' "$DIRTY" >&2; exit 1; }
 
 echo "== ioainet_server: server-standards + $TAG"
 $GIT -C "$ROOT" push "https://github.com/vdovets/ioainet_server.git" \
@@ -49,8 +45,4 @@ else
   echo "нет тега $TAG — тег создаёт успешная выкладка portal:sync" >&2
 fi
 
-echo "== ioainet_io_crm: main"
-$GIT -C "$CRM_DIR" push "https://github.com/vdovets/ioainet_io_crm.git" \
-  main:refs/heads/main
-
-echo "OK: server-standards + $TAG + CRM main отправлены."
+echo "OK: server-standards + $TAG отправлены."

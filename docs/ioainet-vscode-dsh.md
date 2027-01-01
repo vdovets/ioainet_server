@@ -10,7 +10,7 @@
 - [x] Сети: только `ioainet_code_net` (NPM+code) и `ioainet_proxy_net`; Portainer `:9443`
   из code недоступен (проверка `curl` → `000`).
 - [x] Проект: `/srv/ioainet/volume` → `/home/coder/workspace/ioainet_io`; там же
-  `AGENTS.md` и вложенный `ioainet_io_crm` (общий том с DSH — `/srv/ioainet/volume`).
+  `AGENTS.md` (общий том с DSH — `/srv/ioainet/volume`).
 - [x] Расширения: `extensions.json` пустой (ничего не установлено). Реестр и порядок аудита —
   `docs/registries/vscode-plugins.md`; установка только после аудита и с pin версии:
   `code-server --install-extension <id>@<version>`.

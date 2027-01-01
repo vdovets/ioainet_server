@@ -1,11 +1,10 @@
 {
   "version": 1,
-  "note": "Единственный список страниц портала core.ioainet.io: меню, карта и проверки читают только его. slug — путь от корня html, source — источник markdown/html, @sitemap — генерируется, @external — опубликованный снимок из другого репозитория (CRM: vdovets/ioainet_io_crm, опубликованный снимок в portal/crm). Группа = корень левого меню, folder = папка внутри группы, tab = вкладка правого меню CRM. Новая страница — строкой сюда; страница без строки или строка без страницы валят сборку.",
+  "note": "Единственный список страниц портала core.ioainet.io: меню, карта и проверки читают только его. slug — путь от корня html, source — источник markdown/html, @sitemap — генерируется. Группа = корень левого меню, folder = папка внутри группы. Новая страница — строкой сюда; страница без строки или строка без страницы валят сборку.",
   "roots_budget": 7,
   "groups": [
     "Панель",
-    "Сервер",
-    "CRM"
+    "Сервер"
   ],
   "pages": [
     {
@@ -14,7 +13,7 @@
       "group": "Панель",
       "source": "docs/portal/pages/index.html",
       "order": 10,
-      "checked": "2026-12-27"
+      "checked": "2027-01-01"
     },
     {
       "slug": "sitemap.html",
@@ -30,7 +29,7 @@
       "group": "Сервер",
       "source": "docs/portal/pages/core.html",
       "order": 10,
-      "checked": "2026-12-21"
+      "checked": "2027-01-01"
     },
     {
       "slug": "plan.html",
@@ -65,162 +64,12 @@
       "checked": "2026-12-21"
     },
     {
-      "slug": "crm/index.html",
-      "title": "CRM: обзор",
-      "group": "CRM",
-      "folder": "Обзор",
-      "tab": "Обзор",
-      "order": 10,
-      "source": "@external",
-      "checked": "2026-12-27"
-    },
-    {
-      "slug": "crm/plan.html",
-      "title": "Общий план",
-      "group": "CRM",
-      "folder": "План",
-      "tab": "План",
-      "order": 20,
-      "source": "@external",
-      "checked": "2026-12-27"
-    },
-    {
-      "slug": "crm/roadmap.html",
-      "title": "Дорожная карта",
-      "group": "CRM",
-      "folder": "План",
-      "tab": "План",
-      "order": 30,
-      "source": "@external",
-      "checked": "2026-12-27"
-    },
-    {
-      "slug": "crm/architecture.html",
-      "title": "Архитектура",
-      "group": "CRM",
-      "folder": "Блоки и ТЗ",
-      "tab": "Блоки и ТЗ",
-      "order": 40,
-      "source": "@external",
-      "checked": "2026-12-27"
-    },
-    {
-      "slug": "crm/lifecycle.html",
-      "title": "Путь задачи",
-      "group": "CRM",
-      "folder": "Блоки и ТЗ",
-      "tab": "Блоки и ТЗ",
-      "order": 50,
-      "source": "@external",
-      "checked": "2026-12-27"
-    },
-    {
-      "slug": "crm/channels.html",
-      "title": "Каналы",
-      "group": "CRM",
-      "folder": "Блоки и ТЗ",
-      "tab": "Блоки и ТЗ",
-      "order": 60,
-      "source": "@external",
-      "checked": "2026-12-27"
-    },
-    {
-      "slug": "crm/ai-bus.html",
-      "title": "ИИ-шина",
-      "group": "CRM",
-      "folder": "Блоки и ТЗ",
-      "tab": "Блоки и ТЗ",
-      "order": 70,
-      "source": "@external",
-      "checked": "2026-12-27"
-    },
-    {
-      "slug": "crm/data-model.html",
-      "title": "Данные",
-      "group": "CRM",
-      "folder": "Блоки и ТЗ",
-      "tab": "Блоки и ТЗ",
-      "order": 80,
-      "source": "@external",
-      "checked": "2026-12-27"
-    },
-    {
-      "slug": "crm/access.html",
-      "title": "Права и видимость",
-      "group": "CRM",
-      "folder": "Блоки и ТЗ",
-      "tab": "Блоки и ТЗ",
-      "order": 90,
-      "source": "@external",
-      "checked": "2026-12-27"
-    },
-    {
-      "slug": "crm/calendar.html",
-      "title": "Календарь",
-      "group": "CRM",
-      "folder": "Блоки и ТЗ",
-      "tab": "Блоки и ТЗ",
-      "order": 100,
-      "source": "@external",
-      "checked": "2026-12-27"
-    },
-    {
-      "slug": "crm/cabinets.html",
-      "title": "Портал и кабинеты",
-      "group": "CRM",
-      "folder": "Блоки и ТЗ",
-      "tab": "Блоки и ТЗ",
-      "order": 110,
-      "source": "@external",
-      "checked": "2026-12-27"
-    },
-    {
-      "slug": "crm/integrations-1c.html",
-      "title": "1С:ERP",
-      "group": "CRM",
-      "folder": "Блоки и ТЗ",
-      "tab": "Блоки и ТЗ",
-      "order": 120,
-      "source": "@external",
-      "checked": "2026-12-27"
-    },
-    {
-      "slug": "crm/deploy.html",
-      "title": "Развёртывание",
-      "group": "CRM",
-      "folder": "Внедрение",
-      "tab": "Внедрение",
-      "order": 130,
-      "source": "@external",
-      "checked": "2026-12-27"
-    },
-    {
-      "slug": "crm/vscode-dsh.html",
-      "title": "VS Code-DSH",
-      "group": "CRM",
-      "folder": "Внедрение",
-      "tab": "Внедрение",
-      "order": 140,
-      "source": "@external",
-      "checked": "2026-12-27"
-    },
-    {
-      "slug": "crm/changelog.html",
-      "title": "Релизы CRM",
-      "group": "CRM",
-      "folder": "Релизы",
-      "tab": "Релизы",
-      "order": 150,
-      "source": "@external",
-      "checked": "2026-12-27"
-    },
-    {
       "slug": "status.html",
       "title": "Статус работ",
       "group": "Панель",
       "source": "docs/portal/pages/status.html",
       "order": 30,
-      "checked": "2026-12-27"
+      "checked": "2027-01-01"
     },
     {
       "slug": "repos.html",
@@ -228,7 +77,7 @@
       "group": "Панель",
       "source": "docs/portal/pages/repos.html",
       "order": 40,
-      "checked": "2026-12-27"
+      "checked": "2027-01-01"
     },
     {
       "slug": "gap.html",
@@ -236,7 +85,7 @@
       "group": "Сервер",
       "source": "docs/portal/pages/gap.html",
       "order": 30,
-      "checked": "2026-12-27"
+      "checked": "2027-01-01"
     },
     {
       "slug": "transition.html",
@@ -244,7 +93,7 @@
       "group": "Панель",
       "source": "docs/portal/pages/transition.html",
       "order": 35,
-      "checked": "2026-12-27"
+      "checked": "2027-01-01"
     }
   ]
 }

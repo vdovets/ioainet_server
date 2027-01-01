@@ -5,68 +5,55 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>План перехода на DSH ioinet — ioainet core</title>
 <link rel="stylesheet" href="style.css">
-<meta name="build-version" content="1.3.0">
-<meta name="build-commit" content="86b3c82">
-<meta name="page-hash" content="0fc7e92c">
+<meta name="build-version" content="2.0.0">
+<meta name="build-commit" content="2dc3f7a">
+<meta name="page-hash" content="207907b1">
 </head>
 <body>
 <div class="wrap">
 <div class="shell">
-<aside class="sidenav"><div class="navtitle">навигатор</div><details open><summary>Панель</summary><ul><li><a href="index.html">Пульт ioainet</a></li><li><a href="sitemap.html">Карта портала</a></li><li><a href="status.html">Статус работ</a></li><li class="active"><a href="transition.html" aria-current="page">План перехода на DSH ioinet</a></li><li><a href="repos.html">Репозитории и ключи</a></li></ul></details><details open><summary>Сервер</summary><ul><li><a href="core.html">Ядро сервера</a></li><li><a href="plan.html">План инфраструктуры</a></li><li><a href="stacks.html">Стеки</a></li><li><a href="gap.html">Отставание от offlinenet</a></li><li><a href="control.html">Управление</a></li><li><a href="chronos.html">Хронос</a></li></ul></details><details open><summary>CRM</summary><ul><li><details open><summary>Обзор</summary><ul><li><a href="crm/index.html">CRM: обзор</a></li></ul></details></li><li><details open><summary>План</summary><ul><li><a href="crm/plan.html">Общий план</a></li><li><a href="crm/roadmap.html">Дорожная карта</a></li></ul></details></li><li><details open><summary>Блоки и ТЗ</summary><ul><li><a href="crm/architecture.html">Архитектура</a></li><li><a href="crm/lifecycle.html">Путь задачи</a></li><li><a href="crm/channels.html">Каналы</a></li><li><a href="crm/ai-bus.html">ИИ-шина</a></li><li><a href="crm/data-model.html">Данные</a></li><li><a href="crm/access.html">Права и видимость</a></li><li><a href="crm/calendar.html">Календарь</a></li><li><a href="crm/cabinets.html">Портал и кабинеты</a></li><li><a href="crm/integrations-1c.html">1С:ERP</a></li></ul></details></li><li><details open><summary>Внедрение</summary><ul><li><a href="crm/deploy.html">Развёртывание</a></li><li><a href="crm/vscode-dsh.html">VS Code-DSH</a></li></ul></details></li><li><details open><summary>Релизы</summary><ul><li><a href="crm/changelog.html">Релизы CRM</a></li></ul></details></li></ul></details></aside>
+<aside class="sidenav"><div class="navtitle">навигатор</div><details open><summary>Панель</summary><ul><li><a href="index.html">Пульт ioainet</a></li><li><a href="sitemap.html">Карта портала</a></li><li><a href="status.html">Статус работ</a></li><li class="active"><a href="transition.html" aria-current="page">План перехода на DSH ioinet</a></li><li><a href="repos.html">Репозитории и ключи</a></li></ul></details><details open><summary>Сервер</summary><ul><li><a href="core.html">Ядро сервера</a></li><li><a href="plan.html">План инфраструктуры</a></li><li><a href="stacks.html">Стеки</a></li><li><a href="gap.html">Отставание от offlinenet</a></li><li><a href="control.html">Управление</a></li><li><a href="chronos.html">Хронос</a></li></ul></details></aside>
 <main>
-<header><h1><a href="index.html">ioainet</a></h1><div class="sub">План перехода на DSH ioinet · Панель · проверено 2026-12-27</div></header>
+<header><h1><a href="index.html">ioainet</a></h1><div class="sub">План перехода на DSH ioinet · Панель · проверено 2027-01-01</div></header>
 <article>
-<p>План перехода на <code>dsh.ioainet.io</code> и <code>code.ioainet.io</code> до старта CRM:
-перенести рабочие сессии без расхождения среды, закрыть DSH/VS Code-DSH и токен-диету,
-затем сервер и портал — и стартовать этап 1.1 на сервере.</p>
+<p>Переход на <code>dsh.ioainet.io</code> и <code>code.ioainet.io</code> выполнен 27.12.2026:
+рабочие сессии перенесены, среда DSH/VS Code настроена; сервер и портал работают.</p>
 
 <h2>Текущая точка</h2>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Что</th><th scope="col">Сейчас</th></tr></thead>
 <tbody>
-<tr><td>Этот интерфейс</td><td><code>https://agents.offlinenet.io/</code>, DSH 0.2.2-rc.5, cwd <code>/root/ioainet_io</code></td></tr>
-<tr><td>Цель</td><td><code>https://dsh.ioainet.io/</code>, DSH 0.3.0-rc.4 (healthy), профиль <code>web</code> из коробки, своих сессий/AGENTS/токен-плагинов нет</td></tr>
-<tr><td>Рабочие сессии</td><td>в ioinet переносим только <strong>14 ioinet-сессий</strong> (41 МБ); 1245 <code>--workspace--</code> и 14 crypto остаются на offlinenet (локальный архив); формат v4</td></tr>
+<tr><td>DSH</td><td><code>https://dsh.ioainet.io/</code>, DSH 0.3.0-rc.4, cwd <code>/root/ioainet_io</code> (том <code>/workspace/ioainet_io</code>)</td></tr>
 <tr><td>VS Code</td><td><code>https://code.ioainet.io/</code> (code-server 4.146.0), тот же том <code>/srv/ioainet/volume</code></td></tr>
+<tr><td>Рабочие сессии</td><td>15 сессий: 11 серверных и 4 рабочих; старые проектные сессии удалены 01.01.2027</td></tr>
 <tr><td>Токены (замер)</td><td>398k всего; system 13k (3%), tools 6.4k (2%), surface 288k (72%), cache hit 99%, 1 компакция (275k)</td></tr>
 </tbody>
 </table></div>
 
-<h2>Перенос сессий</h2>
-<ol>
-  <li>Добавить в стек DSH mount <code>/srv/ioainet/volume/ioainet_io:/root/ioainet_io</code> и <code>WorkingDir=/root/ioainet_io</code> — тогда cwd совпадает с текущим и история открывается без переписывания. Бэкап compose → проверка → откат.</li>
-  <li>Распаковать в <code>/opt/stacks/dsh/home/sessions/</code> только <code>var/dsh-sessions-ioainet-20261227.tar.gz</code> (owner <code>1000:1000</code>, без <code>session.lock</code>).</li>
-  <li>Точка отсечения: в ioinet — только 14 ioinet-сессий; 1245 <code>--workspace--</code> и 14 crypto в DSH home не грузить (они остаются здесь, общий архив — локальный бэкап).</li>
-  <li>Проверить открытие старых сессий; далее работать короткими новыми сессиями с handoff-файлами.</li>
-</ol>
-
 <h2>Токен-диета на ioinet DSH</h2>
 <ul>
-  <li>Скопировать <code>AGENTS.md</code> в workspace и в <code>/home/node/.dsh/AGENTS.md</code>.</li>
-  <li>В первой сессии поставить <code>dsh-fast</code> и <code>@stratum/token-tweaks</code> (или встроенные compaction/pruner), замерить <code>fast_report</code>.</li>
-  <li>Короткие сессии; новая задача — новая сессия; <code>/compact</code>; handoff ≤40 строк; механику — скриптами; не менять модель посреди сессии (кэш 99%); рабочее хранилище ioinet — только 14 ioinet-сессий.</li>
+  <li><code>AGENTS.md</code> в workspace и в <code>/home/node/.dsh/AGENTS.md</code>.</li>
+  <li>Токен-плагины/compaction, контроль <code>fast_report</code>.</li>
+  <li>Короткие сессии; новая задача — новая сессия; <code>/compact</code>; handoff ≤40 строк; механику — скриптами; не менять модель посреди сессии (кэш 99%).</li>
 </ul>
 
-<h2>Очередь до старта CRM</h2>
-<ol>
-  <li><strong>Сессия 1:</strong> DSH + VS Code-DSH + токен-диета; перенос 14 сессий; чек-лист VS Code-DSH (расширения, <code>vscode-ro</code>/HITL, «DSH пишет — VS Code читает/предлагает»).</li>
-  <li><strong>Сессия 2:</strong> база сервера: бот/уведомления (runtime <code>ioainet_io_bot</code>, Telegram, SMTP-отчёты), CI-workflow (владелец), dev PostgreSQL <code>crm-dev</code> (внутренний, бэкап/restore).</li>
-  <li><strong>Сессия 3:</strong> портал/документация до 100%: monitoring, backup, security, DSH/AI, releases, debts/incidents, sessions — из существующих docs; тесты/ссылки.</li>
-  <li><strong>Сессия 4:</strong> CRM этап 1.1 на ioinet: <code>app/</code>, <code>migrations/</code>, таблицы orgs/users/departments/tasks/task_assignees/task_watchers/task_events/inbox_queue/integrations/calendar_links, tenant-тесты, коммит/автосинк.</li>
-</ol>
+<h2>Дальше</h2>
+<ul>
+  <li>Новый проект: отдельный GitHub-репозиторий, отдельное рабочее пространство и загрузка новой документации.</li>
+  <li>Сервер: CI, страницы monitoring/backup/security, алерты и оставшиеся пункты плана.</li>
+  <li>Портал: проектный раздел добавим после загрузки документации.</li>
+</ul>
 
 <h2>Ссылки</h2>
 <ul>
   <li><a href="https://dsh.ioainet.io/">DSH ioinet</a> · <a href="https://code.ioainet.io/">VS Code (code-server)</a> · <a href="https://core.ioainet.io/">Портал</a></li>
   <li><a href="https://github.com/vdovets/ioainet_server/blob/server-standards/docs/ioainet-dsh-transition-plan.md">План перехода (docs/ioainet-dsh-transition-plan.md)</a></li>
-  <li><a href="https://github.com/vdovets/ioainet_server/blob/server-standards/docs/sessions/2026-12-27-pereezd-dsh-ioinet.md">Handoff для первой сессии на ioinet</a></li>
   <li><a href="https://github.com/vdovets/ioainet_server/blob/server-standards/AGENTS.md">AGENTS.md для ioinet</a></li>
 </ul>
 
 </article>
-<footer>внутренний портал ioainet · доступ по списку · <a href="index.html">пульт</a> · <a href="sitemap.html">карта</a> · v1.3.0 · <code>86b3c82</code> · хеш <span id="page-hash">0fc7e92c</span> · собрано 2026-12-27 21:35 MSK · <a href="versions.html">версии</a></footer>
+<footer>внутренний портал ioainet · доступ по списку · <a href="index.html">пульт</a> · <a href="sitemap.html">карта</a> · v2.0.0 · <code>2dc3f7a</code> · хеш <span id="page-hash">207907b1</span> · собрано 2027-01-01 22:21 MSK · <a href="versions.html">версии</a></footer>
 </main>
-
 </div>
 </div>
 </body>

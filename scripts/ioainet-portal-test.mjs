@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Проверки портала core.ioainet.io (как test_portal.py на core.offlinenet.io):
-// реестр = меню = карта, page-hash, версии, ссылки, правое меню CRM, секреты.
+// реестр = меню = карта, page-hash, версии, ссылки, секреты.
 // Запуск: node scripts/ioainet-portal-test.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -36,10 +36,6 @@ function expectedCommit() {
       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || '—';
   } catch { return '—'; }
 }
-function relHref(fromSlug, toSlug) {
-  return posix.relative(posix.dirname(fromSlug), toSlug) || posix.basename(toSlug);
-}
-
 // 1. Реестр и VERSION
 const reg = readJson(REG_FILE);
 const VERSION = fs.readFileSync(VERSION_FILE, 'utf8').trim();
@@ -64,11 +60,8 @@ else {
   ok('registry');
 }
 const PAGES = reg.pages.slice().sort((a, b) => reg.groups.indexOf(a.group) - reg.groups.indexOf(b.group) || a.order - b.order);
-const crmPages = PAGES.filter((p) => p.group === 'CRM');
-const externalSlugs = new Set(reg.pages.filter((p) => p.source === '@external').map((p) => p.slug));
 const versions = PAGES.filter((p) => p.slug === 'sitemap.html');
 if (!versions.length) bad('registry', 'нет страницы sitemap.html');
-const tabs = [...new Set(crmPages.map((p) => p.tab || 'Раздел'))];
 
 // 2. Файлы вывода = реестр + versions.html
 const outFiles = fs.existsSync(OUT) ? walk(OUT) : [];
@@ -89,7 +82,7 @@ for (const slug of htmlFiles) {
   const meta = extractPageMeta(text);
   if (!meta.hash || !/^[0-9a-f]{8}$/.test(meta.hash)) { bad('page-hash', `${slug}: нет meta page-hash 8 hex`); continue; }
   if (meta.footHash !== meta.hash) bad('page-hash', `${slug}: footer ${meta.footHash} != meta ${meta.hash}`);
-  if (!externalSlugs.has(slug) && meta.version !== VERSION) bad('version', `${slug}: версия ${meta.version} != ${VERSION}`);
+  if (meta.version !== VERSION) bad('version', `${slug}: версия ${meta.version} != ${VERSION}`);
   if (!/^[0-9a-f]{7,40}$/.test(meta.commit || '') && meta.commit !== '—') bad('commit', `${slug}: странный коммит ${meta.commit}`);
   const re = pageHash(text, { version: meta.version, commit: meta.commit });
   if (re !== meta.hash) bad('page-hash', `${slug}: пересчёт ${re} != ${meta.hash}`);
@@ -105,7 +98,7 @@ if (!errors.some((e) => e.startsWith('page-hash') || e.startsWith('version') || 
 
 // 3.1. Хеш не зависит от версии/коммита/времени, но меняется от текста
 {
-  const slug = 'crm/index.html';
+  const slug = PAGES[0].slug;
   const sample = htmlBySlug.get(slug) || '';
   const m = extractPageMeta(sample);
   if (sample && m.hash) {
@@ -153,22 +146,11 @@ for (const [slug, text] of htmlBySlug) {
 }
 if (!errors.some((e) => e.startsWith('nav'))) ok('левое меню = реестр на всех страницах');
 
-// 6. Правое меню CRM
-for (const p of crmPages) {
-  const text = htmlBySlug.get(p.slug) || '';
-  const m = text.match(/<aside class="section-nav"[^>]*>([\s\S]*?)<\/aside>/);
-  if (!m) { bad('crm-nav', `${p.slug}: нет правого меню`); continue; }
-  const nav = m[1];
-  for (const t of tabs) if (!nav.includes(`>${t}</div>`)) bad('crm-nav', `${p.slug}: нет вкладки "${t}"`);
-  for (const q of crmPages) {
-    if (!nav.includes(`href="${relHref(p.slug, q.slug)}"`)) bad('crm-nav', `${p.slug}: нет подстраницы ${q.slug}`);
-  }
+// 6. Правого меню нет
+for (const [slug, text] of htmlBySlug) {
+  if (text.includes('class="section-nav"')) bad('nav-right', `${slug}: найдено правое меню`);
 }
-for (const p of PAGES.filter((x) => x.group !== 'CRM')) {
-  const text = htmlBySlug.get(p.slug) || '';
-  if (text.includes('class="section-nav"')) bad('crm-nav', `${p.slug}: правое меню CRM у не-CRM страницы`);
-}
-if (!errors.some((e) => e.startsWith('crm-nav'))) ok('правое меню CRM: вкладки и подстраницы');
+if (!errors.some((e) => e.startsWith('nav-right'))) ok('правого меню нет');
 
 // 7. Карта и версии
 const sitemap = htmlBySlug.get('sitemap.html') || '';

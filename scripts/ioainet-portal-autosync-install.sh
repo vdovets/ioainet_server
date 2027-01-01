@@ -6,7 +6,6 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SUDO=""; [ "$(id -u)" -ne 0 ] && SUDO="sudo -n"
 command -v node >/dev/null 2>&1 || { echo "нет node: сначала bash scripts/ioainet-host-node-setup.sh" >&2; exit 1; }
-[ -d "$ROOT/ioainet_io_crm/.git" ] || { echo "нет CRM-репозитория: $ROOT/ioainet_io_crm (нужен для снимка)" >&2; exit 1; }
 USER_NAME="${SERVICE_USER:-$(stat -c %U "$ROOT")}"
 GROUP_NAME="${SERVICE_GROUP:-$(stat -c %G "$ROOT")}"
 TMPD="$(mktemp -d)"

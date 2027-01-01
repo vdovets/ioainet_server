@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ядро сервера — ioainet core</title>
 <link rel="stylesheet" href="style.css">
-<meta name="build-version" content="1.3.0">
-<meta name="build-commit" content="86b3c82">
-<meta name="page-hash" content="8a7b08fd">
+<meta name="build-version" content="2.0.0">
+<meta name="build-commit" content="2dc3f7a">
+<meta name="page-hash" content="3c3083b5">
 </head>
 <body>
 <div class="wrap">
 <div class="shell">
-<aside class="sidenav"><div class="navtitle">навигатор</div><details open><summary>Панель</summary><ul><li><a href="index.html">Пульт ioainet</a></li><li><a href="sitemap.html">Карта портала</a></li><li><a href="status.html">Статус работ</a></li><li><a href="transition.html">План перехода на DSH ioinet</a></li><li><a href="repos.html">Репозитории и ключи</a></li></ul></details><details open><summary>Сервер</summary><ul><li class="active"><a href="core.html" aria-current="page">Ядро сервера</a></li><li><a href="plan.html">План инфраструктуры</a></li><li><a href="stacks.html">Стеки</a></li><li><a href="gap.html">Отставание от offlinenet</a></li><li><a href="control.html">Управление</a></li><li><a href="chronos.html">Хронос</a></li></ul></details><details open><summary>CRM</summary><ul><li><details open><summary>Обзор</summary><ul><li><a href="crm/index.html">CRM: обзор</a></li></ul></details></li><li><details open><summary>План</summary><ul><li><a href="crm/plan.html">Общий план</a></li><li><a href="crm/roadmap.html">Дорожная карта</a></li></ul></details></li><li><details open><summary>Блоки и ТЗ</summary><ul><li><a href="crm/architecture.html">Архитектура</a></li><li><a href="crm/lifecycle.html">Путь задачи</a></li><li><a href="crm/channels.html">Каналы</a></li><li><a href="crm/ai-bus.html">ИИ-шина</a></li><li><a href="crm/data-model.html">Данные</a></li><li><a href="crm/access.html">Права и видимость</a></li><li><a href="crm/calendar.html">Календарь</a></li><li><a href="crm/cabinets.html">Портал и кабинеты</a></li><li><a href="crm/integrations-1c.html">1С:ERP</a></li></ul></details></li><li><details open><summary>Внедрение</summary><ul><li><a href="crm/deploy.html">Развёртывание</a></li><li><a href="crm/vscode-dsh.html">VS Code-DSH</a></li></ul></details></li><li><details open><summary>Релизы</summary><ul><li><a href="crm/changelog.html">Релизы CRM</a></li></ul></details></li></ul></details></aside>
+<aside class="sidenav"><div class="navtitle">навигатор</div><details open><summary>Панель</summary><ul><li><a href="index.html">Пульт ioainet</a></li><li><a href="sitemap.html">Карта портала</a></li><li><a href="status.html">Статус работ</a></li><li><a href="transition.html">План перехода на DSH ioinet</a></li><li><a href="repos.html">Репозитории и ключи</a></li></ul></details><details open><summary>Сервер</summary><ul><li class="active"><a href="core.html" aria-current="page">Ядро сервера</a></li><li><a href="plan.html">План инфраструктуры</a></li><li><a href="stacks.html">Стеки</a></li><li><a href="gap.html">Отставание от offlinenet</a></li><li><a href="control.html">Управление</a></li><li><a href="chronos.html">Хронос</a></li></ul></details></aside>
 <main>
-<header><h1><a href="index.html">ioainet</a></h1><div class="sub">Ядро сервера · Сервер · проверено 2026-12-21</div></header>
+<header><h1><a href="index.html">ioainet</a></h1><div class="sub">Ядро сервера · Сервер · проверено 2027-01-01</div></header>
 <article>
 <h2>Сервер</h2>
     <ul>
@@ -26,11 +26,13 @@
     <ul>
       <li>NPM-админка <code>nginx.ioainet.io</code> → <code>npm:81</code>: отдельная 2FA NPM + Access List «Tunnel only», не под Authelia (решение владельца: сбой общего SSO не должен блокировать починку шлюза); <code>nginx.ioainet.io:80/443</code> добавлен в PermitOpen тоннеля.</li>
       <li>Локальный ИИ: контейнер <code>ollama</code> (лимиты 20 GiB RAM / 6 CPU, сеть <code>ioainet_net</code>, порт только <code>127.0.0.1:11434</code>, том <code>ioainet_ollama_models</code>); модели <code>bge-m3</code> и <code>qwen2.5:1.5b-instruct</code>. Тест 50 фраз: chat p50 0.89 c / p95 1.44 c, JSON 50/50, title 50/50, assignee 48/50, priority 21/50 — приоритет считать кодом, не LLM.</li>
-      <li>Портал переделан по лекалам <code>core.offlinenet.io</code> (v1.3.0): слева дерево, по центру контент, справа вкладки CRM, главная — карточки-разделы; page-hash/версии/теги сохранены.</li>
-      <li>CRM-снимок перенесён в CRM-репозиторий <code>ioainet_io_crm/portal/crm/</code> (+ <code>portal/style.css</code>); в серверном <code>infra/portal/html/crm/</code> — только копия для выкладки (в <code>.gitignore</code>).</li>
-      <li>GitHub: запушены <code>ioainet_server</code> (ветка <code>server-standards</code>, теги <code>portal-v1.1.0</code>/<code>portal-v1.2.0</code>/<code>portal-v1.3.0</code>) и <code>ioainet_io_crm</code> (<code>main</code>); push — токеном из <code>secrets/github_pat</code>, лишний read-only deploy key удалён.</li>
-      <li>Автообновление: systemd-таймер <code>ioainet-portal-autosync.timer</code> (каждые 60с). Чистый коммит сервера или CRM → пересборка снимка CRM (с автокоммитом <code>portal/</code> в CRM-репо) → сборка/тесты/бэкап/выкладка/проверки/тег → best-effort push в GitHub. Лог: <code>/srv/ioainet/volume/ioainet_io/var/portal-autosync.log</code>, состояние: <code>var/portal-autosync.state</code>.</li>
-      <li>Хост: установлен Node.js 22 для автосборки портала; рабочее пространство <code>/root/ioainet_io</code> = живой том сервера <code>/srv/ioainet/volume/ioainet_io</code>; CRM-репозиторий вложен как отдельный git.</li>
+    </ul>
+    <h2>Обновление 01.01.2027</h2>
+    <ul>
+      <li>Портал v2.0.0: серверный раздел без проектных вкладок и внешних снимков; слева дерево, по центру контент, карточки-разделы на главной; page-hash/версии/теги сохранены.</li>
+      <li>GitHub: <code>ioainet_server</code> (ветка <code>server-standards</code>, теги <code>portal-v1.1.0</code>…<code>portal-v2.0.0</code>); push — токеном из <code>secrets/github_pat</code>, лишний read-only deploy key удалён.</li>
+      <li>Автообновление: systemd-таймер <code>ioainet-portal-autosync.timer</code> (каждые 60с). Чистый коммит сервера → сборка/тесты/бэкап/выкладка/проверки/тег → best-effort push серверного репозитория. Лог: <code>/srv/ioainet/volume/ioainet_io/var/portal-autosync.log</code>, состояние: <code>var/portal-autosync.state</code>.</li>
+      <li>Хост: установлен Node.js 22 для автосборки портала; рабочее пространство <code>/root/ioainet_io</code> = живой том сервера <code>/srv/ioainet/volume/ioainet_io</code>.</li>
     </ul>
     <h2>Статус (21.12.2026)</h2>
     <ul>
@@ -52,7 +54,7 @@
       <li>21.12 (5.5): school.ioainet.io — статический ai-school в nginx-контейнере (read_only, без портов) за NPM: ACL school (Basic auth; креды secrets/school_acl.txt), LE TLS, снаружи 401, по тоннелю 200; 10 страниц/ассетов 200, manifest type OK, sw.js no-store; план 6.1 закрыт.</li>
       <li>21.12 (5.6): spiral.stratum.is — сайт перенесён на новый VPS (стек spiral-site id=29, read_only, без портов; статика с old host; по Host-заголовку страницы 200), NPM host id=17 HTTP; DNS пока старый (82.23.177.216), старый сайт не тронут; ждём смену A-записи владельцем → 212.108.82.12, затем LE/SSL скриптом ioainet-spiral-tls-setup.sh. Действия владельца и вопросы без ответа — в долгах A/A2.</li>
       <li>21.12 (5.7): counter — стек id=32 на новом VPS (healthy, read_only, без портов/NPM), данные/salt/GeoIP перенесены (total=62, integrity ok), GeoIP-таймер включён; старый counter работает; DNS/NPM/ACL — позже с журналом; план 6.3.1 частично, 6.3.2 закрыт.</li>
-      <li>22.12 (5.8): проверка долгов (DNS spiral старый, SMTP закрыт, soak идёт); план 7.1 VPN — T3 условный GO, предложение WireGuard ow0/UDP 51821, stop/go, внешний baseline-скан (открыты 2222/80/443); 7.2 ждёт go владельца; новые вопросы A2 — VPN и трекер 360/Plane.</li>
+      <li>22.12 (5.8): проверка долгов (DNS spiral старый, SMTP закрыт, soak идёт); план 7.1 VPN — T3 условный GO, предложение WireGuard ow0/UDP 51821, stop/go, внешний baseline-скан (открыты 2222/80/443); 7.2 ждёт go владельца; новый вопрос A2 — VPN.</li>
     </ul>
     <h2>Этапы</h2>
     <ol>
@@ -64,9 +66,8 @@
     </ol>
 
 </article>
-<footer>внутренний портал ioainet · доступ по списку · <a href="index.html">пульт</a> · <a href="sitemap.html">карта</a> · v1.3.0 · <code>86b3c82</code> · хеш <span id="page-hash">8a7b08fd</span> · собрано 2026-12-27 21:35 MSK · <a href="versions.html">версии</a></footer>
+<footer>внутренний портал ioainet · доступ по списку · <a href="index.html">пульт</a> · <a href="sitemap.html">карта</a> · v2.0.0 · <code>2dc3f7a</code> · хеш <span id="page-hash">3c3083b5</span> · собрано 2027-01-01 22:21 MSK · <a href="versions.html">версии</a></footer>
 </main>
-
 </div>
 </div>
 </body>

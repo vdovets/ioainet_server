@@ -23,12 +23,8 @@
 
 ## Репозитории и портал
 - Сервер, портал, доступы, инфраструктура → `ioainet_server`, ветка `server-standards` (`/root/ioainet_io`).
-- CRM: планы, ТЗ, схемы, код, бот, БД, миграции, скрипты Яндекс 360 → `ioainet_io_crm`, ветка `main` (`/root/ioainet_io/ioainet_io_crm`).
-- CRM-снимок для портала: `ioainet_io_crm/portal/crm/` (+ `portal/style.css`); в серверном `infra/portal/html/crm/` — только копия для выкладки (`.gitignore`).
 - Портал `core.ioainet.io` обновляется автоматически systemd-таймером `ioainet-portal-autosync.timer` (каждые 60с) по чистому коммиту; вручную — `build`/`test`/`sync` по `docs/portal/README.md`.
 - `.github/workflows` и PR в GitHub — только владелец через GitHub UI (агенту правка CI запрещена); шаблон — `docs/portal/portal-ci.example.yml`.
 
-## Перед стартом CRM
-Порядок из `docs/ioainet-dsh-transition-plan.md`: DSH/VS Code-DSH и токен-диета → бот/уведомления и база сервера → портал/документация до 100% → CRM этап 1.1 (dev PostgreSQL + `app/` + `migrations/` + tenant-тесты).
-
-Границы переноса: в ioinet DSH переносятся только 14 ioinet-сессий (`--root-ioainet_io--`); 1245 `/workspace` и 14 crypto остаются на offlinenet (локальный архив).
+## Новый проект
+Новый проект ведётся в отдельном GitHub-репозитории и отдельном рабочем пространстве; имена, ветка и пути добавляются после загрузки новой документации. Серверные стандарты выше от проекта не зависят.

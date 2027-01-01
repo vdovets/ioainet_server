@@ -90,7 +90,6 @@ Stratum; старый контур и его данные остаются не�
 | [docs/ioainet-wiki.md](docs/ioainet-wiki.md) | Яндекс Вики как вторичный глоссарий/«где что лежит»: Git→Вики, без секретов |
 | [docs/portal-rules.md](docs/portal-rules.md) | правила ведения проекта на портале `core.ioainet.io`: реестр, меню-дерево, версии/хеши, `/versions.html`, антидубли |
 | [docs/portal/README.md](docs/portal/README.md) | устройство сборки портала ioainet: `registry.json`, Node-сборщик, page-hash, `/versions.html`, тесты, теги `portal-v*` |
-| [ioainet_io_crm](https://github.com/vdovets/ioainet_io_crm) | **CRM/таск-трекер — отдельный репозиторий**: общий план, дорожная карта, ТЗ блоков, 11 SVG-схем; серверный репозиторий его исходники не содержит |
 | [docs/portal-pages.md](docs/portal-pages.md) | все 69 страниц старого портала: что на ней и что берём в ioainet |
 | [docs/sessions/2026-12-19-ioainet-second-opinion.md](docs/sessions/2026-12-19-ioainet-second-opinion.md) | карточка сессии: второе мнение, решения, Вики и Хронос |
 | [docs/sessions/2026-12-19-ioainet-regru-github.md](docs/sessions/2026-12-19-ioainet-regru-github.md) | карточка сессии: выгрузки reg.ru/NPM, DNS/почта, desktop/VPN, GitHub и обживание репо |

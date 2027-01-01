@@ -18,6 +18,3 @@ tmp/
 # Служебное
 node_modules/
 .DS_Store
-
-# CRM-снимок живёт в ioainet_io_crm/portal; здесь только копия для выкладки
-infra/portal/html/crm/

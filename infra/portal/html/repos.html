@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Репозитории и ключи — ioainet core</title>
 <link rel="stylesheet" href="style.css">
-<meta name="build-version" content="1.3.0">
-<meta name="build-commit" content="86b3c82">
-<meta name="page-hash" content="83945ff7">
+<meta name="build-version" content="2.0.0">
+<meta name="build-commit" content="2dc3f7a">
+<meta name="page-hash" content="00dc4810">
 </head>
 <body>
 <div class="wrap">
 <div class="shell">
-<aside class="sidenav"><div class="navtitle">навигатор</div><details open><summary>Панель</summary><ul><li><a href="index.html">Пульт ioainet</a></li><li><a href="sitemap.html">Карта портала</a></li><li><a href="status.html">Статус работ</a></li><li><a href="transition.html">План перехода на DSH ioinet</a></li><li class="active"><a href="repos.html" aria-current="page">Репозитории и ключи</a></li></ul></details><details open><summary>Сервер</summary><ul><li><a href="core.html">Ядро сервера</a></li><li><a href="plan.html">План инфраструктуры</a></li><li><a href="stacks.html">Стеки</a></li><li><a href="gap.html">Отставание от offlinenet</a></li><li><a href="control.html">Управление</a></li><li><a href="chronos.html">Хронос</a></li></ul></details><details open><summary>CRM</summary><ul><li><details open><summary>Обзор</summary><ul><li><a href="crm/index.html">CRM: обзор</a></li></ul></details></li><li><details open><summary>План</summary><ul><li><a href="crm/plan.html">Общий план</a></li><li><a href="crm/roadmap.html">Дорожная карта</a></li></ul></details></li><li><details open><summary>Блоки и ТЗ</summary><ul><li><a href="crm/architecture.html">Архитектура</a></li><li><a href="crm/lifecycle.html">Путь задачи</a></li><li><a href="crm/channels.html">Каналы</a></li><li><a href="crm/ai-bus.html">ИИ-шина</a></li><li><a href="crm/data-model.html">Данные</a></li><li><a href="crm/access.html">Права и видимость</a></li><li><a href="crm/calendar.html">Календарь</a></li><li><a href="crm/cabinets.html">Портал и кабинеты</a></li><li><a href="crm/integrations-1c.html">1С:ERP</a></li></ul></details></li><li><details open><summary>Внедрение</summary><ul><li><a href="crm/deploy.html">Развёртывание</a></li><li><a href="crm/vscode-dsh.html">VS Code-DSH</a></li></ul></details></li><li><details open><summary>Релизы</summary><ul><li><a href="crm/changelog.html">Релизы CRM</a></li></ul></details></li></ul></details></aside>
+<aside class="sidenav"><div class="navtitle">навигатор</div><details open><summary>Панель</summary><ul><li><a href="index.html">Пульт ioainet</a></li><li><a href="sitemap.html">Карта портала</a></li><li><a href="status.html">Статус работ</a></li><li><a href="transition.html">План перехода на DSH ioinet</a></li><li class="active"><a href="repos.html" aria-current="page">Репозитории и ключи</a></li></ul></details><details open><summary>Сервер</summary><ul><li><a href="core.html">Ядро сервера</a></li><li><a href="plan.html">План инфраструктуры</a></li><li><a href="stacks.html">Стеки</a></li><li><a href="gap.html">Отставание от offlinenet</a></li><li><a href="control.html">Управление</a></li><li><a href="chronos.html">Хронос</a></li></ul></details></aside>
 <main>
-<header><h1><a href="index.html">ioainet</a></h1><div class="sub">Репозитории и ключи · Панель · проверено 2026-12-27</div></header>
+<header><h1><a href="index.html">ioainet</a></h1><div class="sub">Репозитории и ключи · Панель · проверено 2027-01-01</div></header>
 <article>
-<p>У каждой смысловой ветки работы — свой GitHub-репозиторий. Так проще проверять, меньше риск случайно смешать серверные стандарты и CRM.</p>
+<p>Сервер, стандарты и портал ioainet.io живут в одном GitHub-репозитории. Новый проект будет вестись в отдельном репозитории и отдельном рабочем пространстве.</p>
 
 <h2>Карта репозиториев</h2>
 <div class="table-wrap"><table>
@@ -27,29 +27,18 @@
   <td><a href="https://github.com/vdovets/ioainet_server">vdovets/ioainet_server</a></td>
   <td><code>server-standards</code></td>
   <td><code>/root/ioainet_io</code><br>= <code>/srv/ioainet/volume/ioainet_io</code></td>
-  <td>инфраструктура, контейнеры, туннели, документация сервера, каркас портала и его сборка/деплой, опубликованный снимок CRM</td>
-</tr>
-<tr>
-  <td>CRM и таск-трекер</td>
-  <td><a href="https://github.com/vdovets/ioainet_io_crm">vdovets/ioainet_io_crm</a></td>
-  <td><code>main</code></td>
-  <td><code>/root/ioainet_io/ioainet_io_crm</code><br>= <code>/srv/ioainet/volume/ioainet_io/ioainet_io_crm</code></td>
-  <td>планы, ТЗ, схемы, код CRM, бот, БД и миграции, скрипты Яндекс 360</td>
+  <td>инфраструктура, контейнеры, туннели, документация сервера, портал и его сборка/деплой</td>
 </tr>
 </tbody>
 </table></div>
-
-<h2>Почему CRM лежит внутри ioainet_io</h2>
-<p>Вы просили, чтобы всё, что происходит в проекте, было в одном рабочем пространстве <code>ioainet_io</code> и одновременно на сервере. Поэтому CRM-репозиторий лежит вложенной папкой, но это <strong>отдельный git-репозиторий</strong> со своей веткой и remote.</p>
-<p>Чтобы серверный git не захватывал вложенную папку, в <code>.git/info/exclude</code> серверного репозитория добавлена строка <code>ioainet_io_crm/</code>. Это локальная настройка, она не коммитится и ничего не меняет в GitHub: там два независимых репозитория. В VS Code-DSH открывайте папку <code>ioainet_io_crm</code> как отдельный workspace. Если захотите, чтобы папки лежали рядом, а не одна внутри другой, — перенесём CRM в <code>/srv/ioainet/volume/ioainet_io_crm</code> и поправим пути.</p>
 
 <h2>Ключи и доступы</h2>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Файл в <code>secrets/</code></th><th scope="col">Зачем</th><th scope="col">Состояние</th></tr></thead>
 <tbody>
 <tr><td><code>ioainet_server_key</code></td><td>SSH-ключ (ed25519) к VPS <code>ioainet@212.108.82.12:2222</code></td><td>рабочий; им выкладывается портал (<code>scripts/ioainet-sync-portal-html.sh</code>)</td></tr>
-<tr><td><code>github_pat</code></td><td>GitHub PAT владельца для push в оба репозитория</td><td>рабочий; права Contents R/W и Administration на оба репо; Pull requests: write нет — PR открывается через GitHub UI</td></tr>
-<tr><td><code>github_ioainet_deploy_ed25519</code> и <code>.pub</code></td><td>Временный deploy key, который пробовали добавить</td><td><strong>удалены</strong>; read-only ключ удалён из <code>ioainet_server</code>; в GitHub-репозиториях deploy keys — 0</td></tr>
+<tr><td><code>github_pat</code></td><td>GitHub PAT владельца для push в <code>ioainet_server</code></td><td>рабочий; права Contents R/W и Administration; Pull requests: write нет — PR открывается через GitHub UI</td></tr>
+<tr><td><code>github_ioainet_deploy_ed25519</code> и <code>.pub</code></td><td>Временный deploy key, который пробовали добавить</td><td><strong>удалены</strong>; read-only ключ удалён из <code>ioainet_server</code>; deploy keys — 0</td></tr>
 <tr><td><code>ioainet_server_key_rsa</code></td><td>Старый RSA-резерв SSH</td><td>не используется основным скриптом (оставлен как резерв); не трогали</td></tr>
 <tr><td><code>ioainet_tunnel_win_ed25519</code></td><td>Ключ туннеля на Windows-машине</td><td>не относится к GitHub; оставлен как есть</td></tr>
 </tbody>
@@ -59,8 +48,7 @@
 <h2>Куда что пишем</h2>
 <ul>
   <li><strong>Сервер, портал, доступы, туннели, стеки</strong> — в <code>/root/ioainet_io</code>, ветка <code>server-standards</code>.</li>
-  <li><strong>CRM: планы, ТЗ, схемы, код, бот, миграции БД, скрипты Яндекс 360</strong> — в <code>/root/ioainet_io/ioainet_io_crm</code>, ветка <code>main</code>.</li>
-  <li><strong>Страницы CRM на портале</strong> — источник только в CRM-репозитории (<code>docs/crm/*.md</code>); опубликованный снимок — <code>ioainet_io_crm/portal/crm/</code> (и <code>portal/style.css</code>). В серверном <code>infra/portal/html/crm/</code> — только копия для выкладки (в <code>.gitignore</code>); руками не правится.</li>
+  <li><strong>Новый проект</strong> — отдельный GitHub-репозиторий и отдельное рабочее пространство; имена и пути добавим после загрузки новой документации.</li>
   <li><strong>Секреты</strong> — только в <code>secrets/</code>, в git не коммитятся.</li>
 </ul>
 
@@ -69,9 +57,8 @@
 <code>ioainet-portal-autosync.timer</code> (каждые 60с) + сервис
 <code>ioainet-portal-autosync.service</code>. Логика:</p>
 <ul>
-  <li>чистый новый коммит в серверном репозитории → сборка/тесты в temp → бэкап → выкладка → проверки plan+crm и 403 снаружи → тег <code>portal-v*</code>;</li>
-  <li>чистый новый коммит в CRM-репозитории → пересборка снимка в <code>ioainet_io_crm/portal/crm/</code> → автокоммит <code>portal/</code> в CRM-репо → выкладка портала;</li>
-  <li>best-effort push обоих репозиториев в GitHub после успешной выкладки;</li>
+  <li>чистый новый коммит в серверном репозитории → сборка/тесты в temp → бэкап → выкладка → проверка plan и 403 снаружи → тег <code>portal-v*</code>;</li>
+  <li>best-effort push серверного репозитория в GitHub после успешной выкладки;</li>
   <li>грязное дерево — таймер ждёт (не публикует недоделанное).</li>
 </ul>
 <p>Логи и состояние: <code>var/portal-autosync.log</code>, <code>var/portal-autosync.state</code> в
@@ -87,18 +74,13 @@ cd /root/ioainet_io
 npm run portal:build
 npm run portal:test
 
-# 2. Если менялись страницы CRM — обновить снимок в CRM-репозитории
-node scripts/ioainet-portal-build.mjs --publish-crm
-npm run portal:test
-
-# 3. Коммит в серверный репозиторий и выкладка (нужно чистое дерево)
+# 2. Коммит в серверный репозиторий и выкладка (нужно чистое дерево)
 git add -A &amp;&amp; git commit -m "portal: ..."
 npm run portal:sync
 
-# 4. Push обоих репозиториев
+# 3. Push серверного репозитория
 bash scripts/ioainet-github-push.sh
 </code></pre>
-<p>Порядок для CRM-репозитория: правки в <code>docs/crm/</code> → коммит и push в <code>main</code>; снимок и портал обновит автотаймер (или вручную командой выше с коммитом <code>portal/</code> в CRM-репо). Серверные изменения — отдельная ветка и отдельный PR.</p>
 
 <h2 id="ci">CI в GitHub и PR — пошагово</h2>
 <ol>
@@ -109,9 +91,8 @@ bash scripts/ioainet-github-push.sh
 </ol>
 
 </article>
-<footer>внутренний портал ioainet · доступ по списку · <a href="index.html">пульт</a> · <a href="sitemap.html">карта</a> · v1.3.0 · <code>86b3c82</code> · хеш <span id="page-hash">83945ff7</span> · собрано 2026-12-27 21:35 MSK · <a href="versions.html">версии</a></footer>
+<footer>внутренний портал ioainet · доступ по списку · <a href="index.html">пульт</a> · <a href="sitemap.html">карта</a> · v2.0.0 · <code>2dc3f7a</code> · хеш <span id="page-hash">00dc4810</span> · собрано 2027-01-01 22:21 MSK · <a href="versions.html">версии</a></footer>
 </main>
-
 </div>
 </div>
 </body>

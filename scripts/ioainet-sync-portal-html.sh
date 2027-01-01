@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Обновить статику портала на сервере (/opt/stacks/portal/html).
 # Порядок: чистое дерево → сборка+тесты в temp → бэкап html (3 копии) →
-# раскладка → проверка через тоннель (plan+crm) и 403 снаружи → тег portal-v<версия>.
+# раскладка → проверка через тоннель (plan) и 403 снаружи → тег portal-v<версия>.
 # Запуск: bash scripts/ioainet-sync-portal-html.sh
 # Переопределяемо: SSH_HOST, SSH_PORT, SSH_USER, SSH_KEY, KNOWN_HOSTS, DOMAIN,
 # PORTAL_COMMIT, ALLOW_DIRTY=1 (только осознанно).
@@ -56,7 +56,7 @@ ssh_run "$SUDO sh -c 'ls -1dt /opt/stacks/portal/html.bak-* 2>/dev/null | tail -
 tar -C "$HTML_SRC" -cf - . | ssh_run "$SUDO tar -C '$HTML_DST' -xf -"
 ssh_run "$SUDO sh -c 'chown -R root:root /opt/stacks/portal && chmod -R a+rX /opt/stacks/portal'"
 
-# 3) Проверка через тоннель: plan и CRM отдаются (200 или 302→auth с проверкой в portal); снаружи — 403
+# 3) Проверка через тоннель: plan отдаётся (200 или 302→auth с проверкой в portal); снаружи — 403
 ssh "${SSH_OPTS[@]}" -o ExitOnForwardFailure=yes -N -L "127.0.0.1:$LOCAL_PORT:127.0.0.1:443" "$SSH_USER@$SSH_HOST" >/dev/null 2>&1 &
 PID=$!
 sleep 2
@@ -77,7 +77,6 @@ check_page() { # check_page <путь> <grep-строка> <имя-для-жур
   fi
 }
 check_page "/plan.html" "docs/ioainet-plan-tree.md" plan
-check_page "/crm/index.html" "CRM: обзор" crm "@any"
 ext="$(curl -sS -m 20 -o /dev/null -w '%{http_code}' --resolve "$DOMAIN:443:$SSH_HOST" "https://$DOMAIN/" 2>"$TMPD/err" || echo ERR)"
 if [ "$ext" = "403" ]; then
   ext_note="403"
@@ -98,6 +97,6 @@ else
   tag_note="создан тег $TAG на $(git -c safe.directory='*' -C "$ROOT" rev-parse --short HEAD)"
 fi
 
-journal "html synced v$VERSION: plan+crm ok, external=$ext_note, backup html.bak-$TS, $tag_note"
-echo "OK: портал v$VERSION обновлён; plan+crm проверены; снаружи: $ext_note; бэкап html.bak-$TS; $tag_note"
+journal "html synced v$VERSION: plan ok, external=$ext_note, backup html.bak-$TS, $tag_note"
+echo "OK: портал v$VERSION обновлён; plan проверен; снаружи: $ext_note; бэкап html.bak-$TS; $tag_note"
 echo "Напоминание: пуш тега вручную — git push origin $TAG"
