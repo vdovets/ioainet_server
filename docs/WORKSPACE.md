@@ -77,8 +77,7 @@ bash scripts/ioainet-github-push.sh
 
 ## 6. Переезд на DSH ioinet
 
-План: [ioainet-dsh-transition-plan.md](ioainet-dsh-transition-plan.md);
-стартовый handoff: [sessions/2026-12-27-pereezd-dsh-ioinet.md](sessions/2026-12-27-pereezd-dsh-ioinet.md).
+План: [ioainet-dsh-transition-plan.md](ioainet-dsh-transition-plan.md).
 Переход выполнен 27.12.2026; 01.01.2027 старый проектный контур удалён.
 DSH и code-server работают на одном томе `/srv/ioainet/volume`.
 В DSH ioinet — 15 рабочих сессий (11 серверных + 4 административных).
