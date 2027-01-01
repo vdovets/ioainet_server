@@ -54,8 +54,11 @@ access_control:
 session:
   name: 'authelia_session'
   same_site: 'lax'
-  inactivity: '5m'
-  expiration: '1h'
+  # Активная работа в DSH/портале не должна требовать 2FA каждые 5 минут:
+  # сессия живёт, пока есть запросы; после 1 ч простоя — повторный вход с 2FA,
+  # абсолютный предел — 12 ч. Галочка «Remember me» на входе даёт 1 месяц.
+  inactivity: '1h'
+  expiration: '12h'
   remember_me: '1M'
   cookies:
     - domain: 'ioainet.io'
